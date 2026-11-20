@@ -47,18 +47,22 @@ const Navbar = () => {
       <div className="container-custom">
         <div className="flex justify-between items-center">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3 group">
+          <Link to="/" className="flex items-center group py-1">
             <motion.div 
-              whileHover={{ rotate: 15 }}
-              className="bg-primary p-2.5 rounded-xl shadow-lg shadow-primary/30"
+              whileHover={{ scale: 1.04 }}
+              transition={{ duration: 0.2 }}
+              className={`flex items-center rounded-2xl transition-all duration-300 ${
+                !isScrolled && location.pathname === '/'
+                  ? 'bg-white/95 px-3 py-1.5 shadow-md backdrop-blur-md border border-white/40' 
+                  : 'p-1'
+              }`}
             >
-              <Gift className="text-white w-6 h-6" />
+              <img 
+                src="/logo-transparent.png" 
+                alt="Soham Gifting" 
+                className="h-10 md:h-12 w-auto object-contain max-w-[200px]" 
+              />
             </motion.div>
-            <span className={`text-2xl font-bold font-display tracking-tight transition-colors duration-300 ${
-              isScrolled ? 'text-slate-900' : location.pathname === '/' ? 'text-white' : 'text-slate-900'
-            }`}>
-              Soham <span className="text-primary">Gift</span>
-            </span>
           </Link>
 
           {/* Desktop Menu */}

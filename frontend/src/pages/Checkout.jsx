@@ -177,7 +177,7 @@ const Checkout = () => {
           currency: "INR",
           name: "Soham Gift",
           description: `Order #${order_id}`,
-          image: "https://res.cloudinary.com/dzt6vks8k/image/upload/v1/media/logo.png", 
+          image: `${window.location.origin}/logo.png`, 
           order_id: razorpay_order_id,
           handler: async function (response) {
             try {

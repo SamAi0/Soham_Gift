@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Gift, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
+import { Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
 
 const FacebookIcon = ({ className }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
@@ -21,11 +21,14 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-8">
           {/* Company Info */}
           <div className="space-y-4">
-            <Link to="/" className="flex items-center space-x-3 group">
-              <div className="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20 transition-transform group-hover:rotate-12">
-                <Gift className="text-white w-5 h-5" />
+            <Link to="/" className="inline-block group">
+              <div className="bg-white px-3.5 py-2 rounded-2xl inline-flex items-center shadow-lg transition-transform group-hover:scale-105">
+                <img 
+                  src="/logo-transparent.png" 
+                  alt="Soham Gifting" 
+                  className="h-9 w-auto object-contain" 
+                />
               </div>
-              <span className="text-xl font-bold tracking-tight">Soham <span className="text-primary">Gift</span></span>
             </Link>
             <p className="text-slate-400 leading-relaxed font-light text-sm max-w-xs">
               Elevating corporate gifting with personalized, premium solutions that leave a lasting impression.
