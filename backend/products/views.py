@@ -51,6 +51,8 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        if not (self.request.user and self.request.user.is_staff):
+            queryset = queryset.filter(is_active=True)
         category = self.request.query_params.get('category', None)
         is_trending = self.request.query_params.get('is_trending', None)
         is_available = self.request.query_params.get('is_available', None)

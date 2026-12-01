@@ -129,9 +129,14 @@ class CartItemViewSet(viewsets.ModelViewSet):
         else:
             instance = serializer.save(cart=cart)
         
-        # Handle multiple logo images
+        # Handle multiple logo images with explicit extension & size validation
+        allowed_logo_exts = {'png', 'jpg', 'jpeg', 'webp', 'bmp', 'tiff', 'tif', 'pdf', 'ai', 'psd', 'cdr'}
+        max_logo_size = 10 * 1024 * 1024
         logos = self.request.FILES.getlist('logo_image')
         for logo in logos:
+            ext = logo.name.rsplit('.', 1)[-1].lower() if '.' in logo.name else ''
+            if ext not in allowed_logo_exts or logo.size > max_logo_size:
+                continue
             CartItemLogo.objects.create(cart_item=instance, file=logo)
 
     @action(detail=True, methods=['post'])
@@ -209,10 +214,10 @@ class CreateOrderView(views.APIView):
         for stale_order in stale_orders:
             try:
                 with transaction.atomic():
-                    stale_order.status = 'CANCELLED'
-                    stale_order.save()
-                    for item in stale_order.items.all():
-                        Product.objects.filter(id=item.product.id).update(stock=F('stock') + item.quantity)
+                    claimed = Order.objects.filter(id=stale_order.id, status='PENDING').update(status='CANCELLED')
+                    if claimed == 1:
+                        for item in stale_order.items.all():
+                            Product.objects.filter(id=item.product.id).update(stock=F('stock') + item.quantity)
             except Exception as e:
                 logger.error(f"Error reverting stock for stale order {stale_order.id}: {str(e)}")
 
@@ -243,6 +248,7 @@ class CreateOrderView(views.APIView):
         coupon_code = request.data.get('coupon_code')
         preferred_delivery_date = request.data.get('preferred_delivery_date')
         
+        cart_snapshot = list(cart.items.values_list('id', 'quantity'))
         subtotal = cart.total_price
         
         coupon = None
@@ -282,6 +288,10 @@ class CreateOrderView(views.APIView):
 
         try:
             with transaction.atomic():
+                locked_cart = Cart.objects.select_for_update().get(id=cart.id)
+                if list(locked_cart.items.values_list('id', 'quantity')) != cart_snapshot:
+                    raise Exception("Cart was modified during checkout. Please retry.")
+
                 # Create local Order
                 order = Order.objects.create(
                     user=request.user,
@@ -349,10 +359,17 @@ class VerifyPaymentView(views.APIView):
         try:
             client = get_razorpay_client()
             client.utility.verify_payment_signature(params_dict)
-            order = Order.objects.get(razorpay_order_id=razorpay_order_id)
-            order.status = 'CONFIRMED' # Fixed: 'PAID' was not in STATUS_CHOICES
-            order.razorpay_payment_id = razorpay_payment_id
-            order.save()
+            with transaction.atomic():
+                order = Order.objects.select_for_update().get(
+                    razorpay_order_id=razorpay_order_id,
+                    user=request.user,
+                    payment_method='ONLINE',
+                    status='PENDING',
+                    razorpay_payment_id__isnull=True,
+                )
+                order.status = 'CONFIRMED'
+                order.razorpay_payment_id = razorpay_payment_id
+                order.save()
             return Response({"message": "Payment successful"})
         except Exception as e:
             logger.error(f"Payment Verification Error: {str(e)}")
@@ -427,17 +444,25 @@ class PreviewLogoView(views.APIView):
         if not file_obj:
             return Response({"error": "No file provided"}, status=status.HTTP_400_BAD_REQUEST)
 
+        max_upload_size = 10 * 1024 * 1024
+        if file_obj.size and file_obj.size > max_upload_size:
+            return Response({"error": "File exceeds 10 MB limit"}, status=status.HTTP_400_BAD_REQUEST)
+
         import base64
         import io
         from PIL import Image
+        Image.MAX_IMAGE_PIXELS = 25_000_000
 
         ext = file_obj.name.rsplit('.', 1)[-1].lower() if '.' in file_obj.name else ''
-        raw_bytes = file_obj.read()
+        raw_bytes = file_obj.read(max_upload_size + 1)
+        if len(raw_bytes) > max_upload_size:
+            return Response({"error": "File exceeds 10 MB limit"}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
             png_bytes = None
             if ext in ('png', 'jpg', 'jpeg', 'bmp', 'tiff', 'tif'):
                 im = Image.open(io.BytesIO(raw_bytes))
+                im.thumbnail((2048, 2048))
                 if im.mode not in ('RGB', 'RGBA'):
                     im = im.convert('RGBA')
                 out = io.BytesIO()
@@ -445,16 +470,22 @@ class PreviewLogoView(views.APIView):
                 png_bytes = out.getvalue()
             elif ext in ('pdf', 'ai'):
                 import fitz
-                doc = fitz.open(stream=raw_bytes, filetype='pdf')
-                if len(doc) == 0:
-                    return Response({"error": "Empty PDF/AI document"}, status=status.HTTP_400_BAD_REQUEST)
-                page = doc.load_page(0)
-                pix = page.get_pixmap(dpi=150, alpha=True)
-                png_bytes = pix.tobytes("png")
+                with fitz.open(stream=raw_bytes, filetype='pdf') as doc:
+                    if len(doc) == 0:
+                        return Response({"error": "Empty PDF/AI document"}, status=status.HTTP_400_BAD_REQUEST)
+                    page = doc.load_page(0)
+                    rect = page.rect
+                    max_dim = max(rect.width, rect.height, 1)
+                    scale = min(150.0 / 72.0, 2048.0 / max_dim)
+                    pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=True)
+                    png_bytes = pix.tobytes("png")
             elif ext == 'psd':
                 from psd_tools import PSDImage
                 psd = PSDImage.open(io.BytesIO(raw_bytes))
+                if psd.width * psd.height > 25_000_000:
+                    return Response({"error": "PSD dimensions exceed safe limit"}, status=status.HTTP_400_BAD_REQUEST)
                 im = psd.composite()
+                im.thumbnail((2048, 2048))
                 out = io.BytesIO()
                 im.save(out, format='PNG')
                 png_bytes = out.getvalue()

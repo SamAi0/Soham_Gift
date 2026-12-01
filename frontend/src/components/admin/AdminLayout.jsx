@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { 
   LayoutDashboard, 
   Package, 
@@ -15,6 +16,7 @@ const AdminLayout = ({ children }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
 
   const menuItems = [
     { name: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/admin-panel' },
@@ -24,8 +26,8 @@ const AdminLayout = ({ children }) => {
     { name: 'Settings', icon: <Settings size={20} />, path: '/admin-panel/settings' },
   ];
 
-  const handleLogout = () => {
-    // Implement logout logic here
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 

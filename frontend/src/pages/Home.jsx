@@ -211,7 +211,7 @@ const Home = () => {
               <div className="space-y-6">
                 {[
                   { title: "Custom Branding", desc: "Advanced printing and engraving technology.", icon: ShieldCheck },
-                  { title: "Maharashtra Logistics", desc: "Reliable delivery to all major cities in Maharashtra.", icon: Truck },
+                  { title: "Pan India", desc: "Reliable delivery to all major cities across India.", icon: Truck },
                   { title: "Personal Concierge", desc: "A dedicated manager to handle your bulk orders.", icon: Clock },
                 ].map((item, idx) => (
                   <div key={idx} className="flex gap-4 group">

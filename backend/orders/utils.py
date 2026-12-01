@@ -40,10 +40,16 @@ def generate_invoice_pdf(order):
     elements.append(Paragraph(f"INVOICE", styles['Title']))
     elements.append(Spacer(1, 0.5*cm))
 
+    from xml.sax.saxutils import escape
+    customer_name = escape(str(order.user.get_full_name() or order.user.username or ''))
+    street_addr = escape(str(order.address.street_address or ''))
+    city = escape(str(order.address.city or ''))
+    pincode = escape(str(order.address.pincode or ''))
+
     # Header Info (Company & Customer)
     header_data = [
         [Paragraph(f"<b>From:</b><br/>Soham Gift Ltd<br/>Maharashtra, India", styles['Normal']),
-         Paragraph(f"<b>To:</b><br/>{order.user.get_full_name() or order.user.username}<br/>{order.address.street_address}<br/>{order.address.city}, {order.address.pincode}", styles['Normal'])]
+         Paragraph(f"<b>To:</b><br/>{customer_name}<br/>{street_addr}<br/>{city}, {pincode}", styles['Normal'])]
     ]
     header_table = Table(header_data, colWidths=[9*cm, 9*cm])
     elements.append(header_table)
@@ -53,7 +59,7 @@ def generate_invoice_pdf(order):
     elements.append(Paragraph(f"<b>Order ID:</b> {order.id}", styles['Normal']))
     elements.append(Paragraph(f"<b>Date:</b> {order.created_at.strftime('%Y-%m-%d %H:%M')}", styles['Normal']))
     if order.gst_number:
-        elements.append(Paragraph(f"<b>GST:</b> {order.gst_number}", styles['Normal']))
+        elements.append(Paragraph(f"<b>GST:</b> {escape(str(order.gst_number))}", styles['Normal']))
     elements.append(Spacer(1, 1*cm))
 
     # Items Table

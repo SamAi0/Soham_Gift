@@ -29,3 +29,4 @@ django-extensions
 Werkzeug
 pymupdf
 psd-tools
+reportlab>=4.0.0
