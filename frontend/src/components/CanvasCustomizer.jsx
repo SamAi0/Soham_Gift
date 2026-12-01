@@ -227,13 +227,19 @@ const CanvasCustomizer = ({ productConfig, textEntries, textColor, logoPreviews,
           let targetType = zone.type || 'text';
           let targetValue = null;
 
-          if (textEntries && i < textEntries.length) {
+          const hasNonEmptyText = textEntries && i < textEntries.length && Boolean(textEntries[i].text && textEntries[i].text.trim());
+          const needsLogoZone = logoPreviews && logoPreviews.length > 0 && i >= totalZones - logoPreviews.length;
+
+          if (hasNonEmptyText) {
             targetType = 'text';
             targetValue = textEntries[i].text;
-          } else if (logoPreviews && logoPreviews.length > 0 && i >= totalZones - logoPreviews.length) {
+          } else if (needsLogoZone) {
             targetType = 'image';
             const logoIdx = i - (totalZones - logoPreviews.length);
             targetValue = logoPreviews[logoIdx];
+          } else if (textEntries && i < textEntries.length) {
+            targetType = 'text';
+            targetValue = textEntries[i].text;
           } else {
             targetType = zone.type || 'text';
             targetValue = null;
