@@ -28,4 +28,4 @@ cloudinary==1.41.0
 django-extensions
 Werkzeug
 pymupdf
-psd-tools
+psd-tools
