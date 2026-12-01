@@ -63,19 +63,19 @@
   }
 
   .container-home {
-    @apply max-w-screen-2xl mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply max-w-full mx-auto w-full px-4 sm:px-[1cm];
   }
 
   .container-custom {
-    @apply max-w-screen-xl mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply max-w-full mx-auto w-full px-4 sm:px-[1cm];
   }
 
   .container-product {
-    @apply max-w-screen-xl mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply max-w-full mx-auto w-full px-4 sm:px-[1cm];
   }
 
   .container-wide {
-    @apply max-w-screen-xl mx-auto w-full px-4 sm:px-6 lg:px-8;
+    @apply max-w-full mx-auto w-full px-4 sm:px-[1cm];
   }
 }
 
