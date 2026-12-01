@@ -53,6 +53,25 @@ const api = axios.create({
   withCredentials: true,
 });
 
+const getCookie = (name) => {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+  return null;
+};
+
+// Request interceptor to attach Django CSRF token on unsafe methods
+api.interceptors.request.use((config) => {
+  const method = (config.method || '').toLowerCase();
+  if (['post', 'put', 'patch', 'delete'].includes(method)) {
+    const csrfToken = getCookie('csrftoken');
+    if (csrfToken) {
+      config.headers['X-CSRFToken'] = csrfToken;
+    }
+  }
+  return config;
+});
+
 // Response interceptor to handle global errors
 api.interceptors.response.use(
   (response) => response,
