@@ -416,3 +416,63 @@ class ValidateCouponView(views.APIView):
             "code": coupon.code,
             "discount_percent": coupon.discount_percent,
         })
+
+
+class PreviewLogoView(views.APIView):
+    """Convert uploaded design/raster formats (.pdf, .ai, .psd, .tiff, .tif, etc.) into a PNG data URL for live canvas preview."""
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        file_obj = request.FILES.get('file')
+        if not file_obj:
+            return Response({"error": "No file provided"}, status=status.HTTP_400_BAD_REQUEST)
+
+        import base64
+        import io
+        from PIL import Image
+
+        ext = file_obj.name.rsplit('.', 1)[-1].lower() if '.' in file_obj.name else ''
+        raw_bytes = file_obj.read()
+
+        try:
+            png_bytes = None
+            if ext in ('png', 'jpg', 'jpeg', 'bmp', 'tiff', 'tif'):
+                im = Image.open(io.BytesIO(raw_bytes))
+                if im.mode not in ('RGB', 'RGBA'):
+                    im = im.convert('RGBA')
+                out = io.BytesIO()
+                im.save(out, format='PNG')
+                png_bytes = out.getvalue()
+            elif ext in ('pdf', 'ai'):
+                import fitz
+                doc = fitz.open(stream=raw_bytes, filetype='pdf')
+                if len(doc) == 0:
+                    return Response({"error": "Empty PDF/AI document"}, status=status.HTTP_400_BAD_REQUEST)
+                page = doc.load_page(0)
+                pix = page.get_pixmap(dpi=150, alpha=True)
+                png_bytes = pix.tobytes("png")
+            elif ext == 'psd':
+                from psd_tools import PSDImage
+                psd = PSDImage.open(io.BytesIO(raw_bytes))
+                im = psd.composite()
+                out = io.BytesIO()
+                im.save(out, format='PNG')
+                png_bytes = out.getvalue()
+            elif ext == 'cdr':
+                return Response({
+                    "preview_available": False,
+                    "message": "CorelDRAW (.cdr) live preview is not available in browser, but your file is saved for printing."
+                }, status=status.HTTP_200_OK)
+            else:
+                return Response({"error": f"Unsupported format: .{ext}"}, status=status.HTTP_400_BAD_REQUEST)
+
+            encoded = base64.b64encode(png_bytes).decode('ascii')
+            return Response({
+                "preview_available": True,
+                "preview_url": f"data:image/png;base64,{encoded}"
+            })
+        except Exception as e:
+            return Response({
+                "preview_available": False,
+                "error": f"Could not generate preview for .{ext}: {str(e)}"
+            }, status=status.HTTP_422_UNPROCESSABLE_ENTITY)

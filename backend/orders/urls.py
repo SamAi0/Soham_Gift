@@ -4,7 +4,7 @@ from .views import (
     CartView, CartItemViewSet, AddressViewSet, 
     CreateOrderView, VerifyPaymentView, OrderViewSet,
     UserOrderListView, PincodeCheckView, MergeCartView, ValidateCouponView,
-    SaveForLaterViewSet
+    SaveForLaterViewSet, PreviewLogoView
 )
 
 router = DefaultRouter()
@@ -22,4 +22,5 @@ urlpatterns = [
     path('check-pincode/', PincodeCheckView.as_view(), name='check-pincode'),
     path('merge-cart/', MergeCartView.as_view(), name='merge-cart'),
     path('coupons/validate/', ValidateCouponView.as_view(), name='validate-coupon'),
+    path('preview-logo/', PreviewLogoView.as_view(), name='preview-logo'),
 ]

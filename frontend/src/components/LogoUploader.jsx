@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { Upload, X, FileText, File as FileIcon, AlertCircle, Info, ChevronDown } from 'lucide-react';
+import api from '../api';
 
 const LogoUploader = ({ files, onFilesChange, onPreviewChange }) => {
   const [dragActive, setDragActive] = useState(false);
@@ -61,25 +62,44 @@ const LogoUploader = ({ files, onFilesChange, onPreviewChange }) => {
   };
 
   const updatePreview = async (allFiles) => {
-    const imageFiles = allFiles.filter(f => 
-      ['.png', '.jpeg', '.jpg', '.bmp'].includes('.' + f.name.split('.').pop().toLowerCase())
-    );
-    
-    if (imageFiles.length === 0) {
+    const browserNative = ['.png', '.jpeg', '.jpg', '.bmp'];
+    const serverConvertible = ['.tiff', '.tif', '.pdf', '.psd', '.ai'];
+
+    const previewableFiles = allFiles.filter((f) => {
+      const ext = '.' + f.name.split('.').pop().toLowerCase();
+      return browserNative.includes(ext) || serverConvertible.includes(ext);
+    });
+
+    if (previewableFiles.length === 0) {
       onPreviewChange(null, []);
       return;
     }
 
-    const previewPromises = imageFiles.map(file => {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.readAsDataURL(file);
-      });
+    const previewPromises = previewableFiles.map(async (file) => {
+      const ext = '.' + file.name.split('.').pop().toLowerCase();
+      if (browserNative.includes(ext)) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await api.post('orders/preview-logo/', fd, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        return res.data?.preview_available ? res.data.preview_url : null;
+      } catch (err) {
+        console.error('Preview conversion failed for', file.name, err);
+        return null;
+      }
     });
 
-    const allPreviews = await Promise.all(previewPromises);
-    onPreviewChange(allPreviews[0], allPreviews);
+    const allPreviews = (await Promise.all(previewPromises)).filter(Boolean);
+    onPreviewChange(allPreviews[0] || null, allPreviews);
   };
 
   const handleDrag = (e) => {
