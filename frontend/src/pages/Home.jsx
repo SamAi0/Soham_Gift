@@ -1,675 +1,400 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Gift,
-  ShieldCheck,
-  Truck,
-  Clock,
-  ArrowRight,
-  Sparkles,
-  Award,
-  Briefcase,
-  Coffee,
-  BookOpen,
-  PenTool,
-  Package,
-  Layers,
-  Quote,
-  CheckCircle2,
-  Palette,
-} from 'lucide-react';
-import {
-  fetchProducts,
-  fetchCategories,
-  fetchTestimonials,
-} from '../api';
+import { Gift, ShieldCheck, Truck, Clock, ArrowRight, Star, ChevronRight, CheckCircle2, User } from 'lucide-react';
+import { fetchProducts, getImageUrl } from '../api';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import heroImage from '../assets/hero.png';
-import ProductCard from '../components/ProductCard';
-import BestSellersCarousel from '../components/BestSellersCarousel';
 
 // Import all client logos dynamically using Vite's glob import
 const clientLogos = import.meta.glob('../assets/CLINT Logo/*.{jpg,jpeg,png}', { eager: true });
-const logosArray = Object.values(clientLogos).map((module) => module.default);
-
-const getCategoryIcon = (name = '') => {
-  const lower = name.toLowerCase();
-  if (lower.includes('drink') || lower.includes('bottle') || lower.includes('mug')) return Coffee;
-  if (lower.includes('diar') || lower.includes('notebook') || lower.includes('stationery')) return BookOpen;
-  if (lower.includes('pen') || lower.includes('keychain')) return PenTool;
-  if (lower.includes('office')) return Briefcase;
-  if (lower.includes('set') || lower.includes('hamper')) return Gift;
-  return Package;
-};
+const logosArray = Object.values(clientLogos).map(module => module.default);
 
 const Home = () => {
-  const [allProducts, setAllProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeFeaturedTab, setActiveFeaturedTab] = useState('all');
+  const [trendingProducts, setTrendingProducts] = useState([]);
+
 
   useEffect(() => {
-    let isMounted = true;
     const loadData = async () => {
-      setLoading(true);
       try {
-        const [prodRes, catRes, testRes] = await Promise.allSettled([
-          fetchProducts({ page_size: 48 }),
-          fetchCategories(),
-          fetchTestimonials(),
-        ]);
-
-        if (!isMounted) return;
-
-        if (prodRes.status === 'fulfilled') {
-          const prods = prodRes.value.data?.results || prodRes.value.data || [];
-          setAllProducts(prods);
-        }
-        if (catRes.status === 'fulfilled') {
-          const cats = catRes.value.data?.results || catRes.value.data || [];
-          setCategories(cats);
-        }
-        if (testRes.status === 'fulfilled') {
-          const tests = testRes.value.data?.results || testRes.value.data || [];
-          setTestimonials(Array.isArray(tests) ? tests : []);
-        }
+        const prodRes = await fetchProducts({ page_size: 24 }); // Fetch enough products for variety
+        const products = prodRes.data.results || prodRes.data;
+        // Randomly shuffle products to show a diverse selection
+        const shuffled = [...products].sort(() => 0.5 - Math.random());
+        setTrendingProducts(shuffled.slice(0, 12));
       } catch (error) {
-        console.error('Error loading home data:', error);
-      } finally {
-        if (isMounted) setLoading(false);
+        console.error("Error loading home data:", error);
       }
     };
     loadData();
-    return () => {
-      isMounted = false;
-    };
   }, []);
 
-  // Best Sellers: prioritize trending & high popularity
-  const bestSellers = useMemo(() => {
-    if (!allProducts.length) return [];
-    const sorted = [...allProducts].sort((a, b) => {
-      if (a.is_trending !== b.is_trending) return a.is_trending ? -1 : 1;
-      return (b.popularity_score || 0) - (a.popularity_score || 0);
-    });
-    return sorted.slice(0, 10);
-  }, [allProducts]);
-
-  // Corporate Gifting Collection: prioritize gift sets & office gifts
-  const corporateProducts = useMemo(() => {
-    if (!allProducts.length) return [];
-    const corp = allProducts.filter((p) => {
-      const cat = (p.category_name || '').toLowerCase();
-      return cat.includes('corporate') || cat.includes('set') || cat.includes('office') || cat.includes('hamper');
-    });
-    return (corp.length >= 4 ? corp : allProducts).slice(0, 4);
-  }, [allProducts]);
-
-  // Featured Products filtered by selected category tab
-  const featuredProducts = useMemo(() => {
-    if (!allProducts.length) return [];
-    if (activeFeaturedTab === 'all') return allProducts.slice(0, 8);
-    const filtered = allProducts.filter((p) => p.category_name === activeFeaturedTab);
-    return filtered.slice(0, 8);
-  }, [allProducts, activeFeaturedTab]);
-
-  // Customized Gifts showcase
-  const customizedProducts = useMemo(() => {
-    if (!allProducts.length) return [];
-    return allProducts.slice(0, 4);
-  }, [allProducts]);
-
-  const featuredTabs = useMemo(() => {
-    const uniqueNames = Array.from(
-      new Set(allProducts.map((p) => p.category_name).filter(Boolean))
-    );
-    return ['all', ...uniqueNames.slice(0, 4)];
-  }, [allProducts]);
-
   return (
-    <div className="bg-white overflow-x-clip">
+    <div className="overflow-hidden bg-white">
       <Helmet>
-        <title>Soham Gifting | Thoughtful Corporate & Customized Gifts</title>
-        <meta
-          name="description"
-          content="Thoughtful gifts and memorable connections. Discover premium corporate gifting, custom-branded merchandise, and bulk gifting solutions across India."
-        />
-        <link rel="canonical" href="https://sohamgifting.com/" />
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'Soham Gifting',
-            url: 'https://sohamgifting.com',
-            logo: 'https://sohamgifting.com/logo.png',
-          })}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'WebSite',
-            name: 'Soham Gifting',
-            url: 'https://sohamgifting.com',
-            potentialAction: {
-              '@type': 'SearchAction',
-              target: 'https://sohamgifting.com/products?search={search_term_string}',
-              'query-input': 'required name=search_term_string',
-            },
-          })}
-        </script>
+        <title>Soham Gift | Premium Corporate Gifting Solutions India</title>
+        <meta name="description" content="Discover premium corporate gifts for employees, clients, and partners. Customizable bulk gifting solutions with exclusive delivery in Maharashtra." />
       </Helmet>
 
-      {/* 1. PREMIUM HERO BANNER */}
-      <section className="relative bg-gradient-to-br from-slate-50 via-white to-rose-50/60 border-b border-slate-100 overflow-hidden">
-        {/* Subtle decorative background accents */}
-        <div
-          className="hidden sm:block absolute -top-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="hidden sm:block absolute -bottom-24 -left-24 w-80 h-80 bg-secondary/5 rounded-full blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
+      {/* Hero Section */}
+      <section className="relative min-h-[60vh] flex items-center bg-secondary overflow-hidden">
+        {/* Abstract Background Elements */}
+        <div className="absolute top-0 right-0 w-1/2 h-full z-0 opacity-20 hidden lg:block">
+          <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-primary rounded-full blur-[120px] animate-pulse"></div>
+          <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-blue-500 rounded-full blur-[100px]"></div>
+        </div>
 
-        <div className="container-home py-8 sm:py-14 md:py-20 lg:py-24 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
-            {/* Hero Copy */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-r from-secondary via-secondary/95 to-secondary/40 z-10"></div>
+          <img
+            src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&q=80&w=2000"
+            className="w-full h-full object-cover"
+            alt="Premium Corporate Gifting"
+          />
+        </div>
+
+        <div className="relative z-20 w-full px-6 md:px-16 lg:px-24 pt-16 pb-12 md:pt-32 md:pb-16">
+          <div className="max-w-4xl text-left">
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="lg:col-span-6 text-left"
+              transition={{ duration: 0.6 }}
             >
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3.5 sm:mb-5">
-                <Sparkles size={13} />
-                Premium Corporate & Custom Gifting
-              </span>
-
-              <h1 className="text-[1.75rem] min-[375px]:text-[2rem] sm:text-5xl lg:text-[3.5rem] font-bold text-secondary leading-[1.12] tracking-tight mb-3.5 sm:mb-5">
-                Thoughtful Gifts.{' '}
-                <span className="text-primary">Memorable Connections.</span>
+              <div className="flex flex-col gap-4 mb-6">
+                <span className="inline-flex items-center gap-2 py-2 px-4 rounded-full bg-white/10 backdrop-blur-md text-primary-light border border-white/10 text-[10px] font-black uppercase tracking-widest w-fit">
+                  <Star size={12} className="fill-primary-light" /> #1 Corporate Gifting Partner
+                </span>
+                <span className="text-primary font-black uppercase tracking-[0.4em] text-[10px] ml-1">Premium Corporate Gifting</span>
+              </div>
+              <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-[1.1] tracking-tight">
+                Crafting <span className="text-primary italic font-serif">Unforgettable</span> Corporate Moments
               </h1>
-
-              <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-6 sm:mb-8">
-                Elevate employee onboarding, client appreciation, and festive milestones with
-                curated corporate gift hampers, custom-branded merchandise, and seamless
-                pan-India bulk delivery.
+              <p className="text-lg text-slate-300 mb-8 max-w-xl leading-relaxed font-light">
+                Premium, customizable gifting solutions that transform professional relationships into lasting partnerships.
               </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-7 sm:mb-10">
-                <Link
-                  to="/products"
-                  className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-primary/25 transition-all sm:hover:-translate-y-0.5 active:scale-95 text-sm sm:text-base w-full sm:w-auto"
-                >
-                  <span>Explore Collection</span>
-                  <ArrowRight size={18} />
+              <div className="flex flex-col sm:flex-row gap-5">
+                <Link to="/products" className="btn-primary py-5 px-10 text-lg group">
+                  Explore Collections <ChevronRight size={20} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link
-                  to="/bulk-orders"
-                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-secondary text-secondary hover:text-white font-bold px-6 py-3.5 rounded-xl border border-slate-200 hover:border-secondary shadow-sm transition-all text-sm sm:text-base w-full sm:w-auto"
-                >
-                  <Package size={18} />
-                  <span>Bulk Orders</span>
+                <Link to="/contact" className="btn-outline border-white/20 text-white hover:bg-white hover:text-secondary py-5 px-10 text-lg">
+                  Get a Free Consultation
                 </Link>
-              </div>
-
-              {/* Quick Trust Strip */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 border-t border-slate-200/70 text-xs sm:text-sm font-medium text-slate-600">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-primary shrink-0" /> Custom Logo Branding
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-primary shrink-0" /> Low MOQ & Bulk Pricing
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={15} className="text-primary shrink-0" /> Pan-India Delivery
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Hero Imagery */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45, delay: 0.08 }}
-              className="lg:col-span-6 relative"
-            >
-              <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-white p-2 sm:p-3 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.14)] border border-slate-100">
-                <img
-                  src={heroImage}
-                  alt="Soham Gifting premium corporate gift box and customized merchandise"
-                  className="w-full h-[210px] min-[375px]:h-[240px] sm:h-[360px] lg:h-[430px] object-cover rounded-xl sm:rounded-2xl"
-                />
-
-                {/* Floating Stat Card */}
-                <div className="hidden sm:flex items-center gap-3 bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl shadow-lg border border-slate-100 absolute bottom-7 left-7">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <Award size={20} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-secondary">500+ Corporate Clients</p>
-                    <p className="text-xs text-slate-500">Trusted across India</p>
-                  </div>
-                </div>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* 2. BEST SELLERS CAROUSEL */}
-      <BestSellersCarousel products={bestSellers} loading={loading} />
-
-      {/* 3. SHOP BY CATEGORY */}
-      <section className="py-14 md:py-20 bg-slate-50/70 border-y border-slate-100">
+      {/* Featured Stats */}
+      <section className="relative z-30 -mt-12 mb-6">
         <div className="container-home">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-10">
-            <div>
-              <span className="inline-block text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
-                Curated Aisles
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary">
-                Shop By Category
-              </h2>
-            </div>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-dark transition-colors"
-            >
-              <span>Browse All Categories</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          {categories.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              {categories.slice(0, 6).map((cat) => {
-                const Icon = getCategoryIcon(cat.name);
-                return (
-                  <Link
-                    key={cat.id}
-                    to={`/products?category=${cat.id}`}
-                    className="group bg-white rounded-2xl p-5 border border-slate-100 hover:border-primary/30 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center"
-                  >
-                    <div className="w-14 h-14 rounded-2xl bg-rose-50 text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center mb-3.5 transition-colors duration-300">
-                      <Icon size={26} />
-                    </div>
-                    <h3 className="font-display font-semibold text-sm text-secondary group-hover:text-primary transition-colors line-clamp-2">
-                      {cat.name}
-                    </h3>
-                    {typeof cat.product_count === 'number' && cat.product_count > 0 && (
-                      <span className="text-[11px] text-slate-400 mt-1">
-                        {cat.product_count} {cat.product_count === 1 ? 'item' : 'items'}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((n) => (
-                <div key={n} className="h-36 rounded-2xl bg-slate-200/70 animate-pulse" />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 4. CORPORATE GIFTING COLLECTION */}
-      <section className="py-14 md:py-20 bg-white">
-        <div className="container-home">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-10">
-            <div>
-              <span className="inline-block text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
-                Executive & Onboarding
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary">
-                Corporate Gifting Collection
-              </h2>
-              <p className="text-slate-500 text-sm sm:text-base mt-1.5 max-w-xl">
-                Ready-to-brand executive gift sets, welcome kits, and desk essentials crafted for lasting brand recall.
-              </p>
-            </div>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold bg-secondary text-white hover:bg-primary transition-colors shrink-0 self-start sm:self-auto"
-            >
-              <span>Explore All</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            {loading
-              ? [1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-100 animate-pulse" />
-                ))
-              : corporateProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} ctaLabel="Explore" />
-                ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. FEATURED PRODUCTS (WITH CATEGORY FILTER TABS) */}
-      <section className="py-14 md:py-20 bg-slate-50/70 border-y border-slate-100">
-        <div className="container-home">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 md:mb-10">
-            <div>
-              <span className="inline-block text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
-                Handpicked Selection
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary">
-                Featured Products
-              </h2>
-            </div>
-
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter featured products">
-              {featuredTabs.map((tab) => {
-                const isActive = activeFeaturedTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setActiveFeaturedTab(tab)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                      isActive
-                        ? 'bg-secondary text-white shadow-sm'
-                        : 'bg-white text-slate-600 border border-slate-200 hover:border-primary hover:text-primary'
-                    }`}
-                  >
-                    {tab === 'all' ? 'All Gifts' : tab}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            {loading
-              ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <div key={n} className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-200/70 animate-pulse" />
-                ))
-              : featuredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} ctaLabel="Explore" />
-                ))}
-          </div>
-
-          <div className="mt-10 text-center">
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-slate-200 hover:border-primary text-secondary hover:text-primary font-bold text-sm shadow-sm transition-all"
-            >
-              <span>View Full Catalog</span>
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. CUSTOMIZED GIFTS */}
-      <section className="py-14 md:py-20 bg-white">
-        <div className="container-home">
-          <div className="rounded-3xl bg-gradient-to-br from-rose-50/80 via-white to-slate-50 border border-rose-100/80 p-6 sm:p-10 lg:p-12 mb-10">
-            <div className="grid lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7">
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-3">
-                  <Palette size={14} /> Personalization Studio
-                </span>
-                <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-4">
-                  Customized Gifts That Carry Your Brand
-                </h2>
-                <p className="text-slate-600 text-base leading-relaxed max-w-2xl mb-6">
-                  Upload your company logo, add recipient names, and preview your branding live before ordering. We offer precision laser engraving, UV printing, and custom gift box packaging.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    to="/products"
-                    className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md shadow-primary/20 transition-all"
-                  >
-                    <span>Customize Products</span>
-                    <ArrowRight size={16} />
-                  </Link>
-                  <Link
-                    to="/bulk-orders"
-                    className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-secondary font-bold px-6 py-3 rounded-xl text-sm border border-slate-200 transition-all"
-                  >
-                    <span>Request Free Mockup</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
-                {[
-                  { title: 'Laser Engraving', desc: 'Crisp metallic & wood finish', icon: Sparkles },
-                  { title: 'UV Color Print', desc: 'Vibrant full-color logos', icon: Palette },
-                  { title: 'Custom Packaging', desc: 'Branded sleeves & boxes', icon: Layers },
-                  { title: 'Digital Proofing', desc: 'Preview before production', icon: CheckCircle2 },
-                ].map((feat) => (
-                  <div
-                    key={feat.title}
-                    className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-2.5">
-                      <feat.icon size={18} />
-                    </div>
-                    <h3 className="font-display font-bold text-sm text-secondary mb-0.5">
-                      {feat.title}
-                    </h3>
-                    <p className="text-xs text-slate-500">{feat.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            {loading
-              ? [1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-100 animate-pulse" />
-                ))
-              : customizedProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} ctaLabel="Customize" />
-                ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. WHY CHOOSE SOHAM GIFTING? + CLIENT LOGOS */}
-      <section className="py-14 md:py-20 bg-slate-50/70 border-t border-slate-100">
-        <div className="container-home">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
-              The Soham Advantage
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-3">
-              Why Choose Soham Gifting?
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base">
-              Built for HR teams, procurement leaders, and founders who value quality, reliability, and effortless execution.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
             {[
-              {
-                title: 'Precision Branding',
-                desc: 'In-house UV printing, laser engraving, and embossing tailored to your brand guidelines.',
-                icon: ShieldCheck,
-              },
-              {
-                title: 'Pan-India Delivery',
-                desc: 'Reliable, tracked doorstep shipping to offices and remote employees across India.',
-                icon: Truck,
-              },
-              {
-                title: 'Dedicated Concierge',
-                desc: 'A single point of contact from product curation and mockups to final dispatch.',
-                icon: Clock,
-              },
-              {
-                title: 'Bulk Value Pricing',
-                desc: 'Transparent tiered discounts and GST-compliant invoicing for corporate orders.',
-                icon: Award,
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow"
+              { label: 'Happy Clients', value: '500+', icon: User },
+              { label: 'Gifts Delivered', value: '25k+', icon: Gift },
+              { label: 'Success Rate', value: '99.9%', icon: CheckCircle2 },
+              { label: 'Custom Designs', value: '1000+', icon: ShieldCheck },
+            ].map((stat, idx) => (
+              <motion.div
+                key={idx}
+                whileHover={{ y: -5 }}
+                className="glass-card p-8 text-center flex flex-col items-center justify-center border-t-4 border-t-primary"
               >
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-                  <item.icon size={22} />
+                <div className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary mb-4">
+                  <stat.icon size={24} />
                 </div>
-                <h3 className="font-display font-bold text-lg text-secondary mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
-              </div>
+                <h4 className="text-3xl font-bold text-slate-900 mb-1">{stat.value}</h4>
+                <p className="text-slate-500 text-sm font-medium">{stat.label}</p>
+              </motion.div>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* Trusted Corporate Clients Marquee */}
-          {logosArray.length > 0 && (
-            <div className="pt-10 border-t border-slate-200/70">
-              <p className="text-center text-xs font-extrabold uppercase tracking-[0.25em] text-slate-400 mb-6">
-                Trusted by 100+ Leading Organizations
-              </p>
-              <style
-                dangerouslySetInnerHTML={{
-                  __html: `
-                  @keyframes marquee-scroll {
-                    0% { transform: translateX(0%); }
-                    100% { transform: translateX(-50%); }
-                  }
-                  .sg-marquee {
-                    display: flex;
-                    width: fit-content;
-                    animation: marquee-scroll 55s linear infinite;
-                  }
-                  .sg-marquee:hover {
-                    animation-play-state: paused;
-                  }
-                  @media (prefers-reduced-motion: reduce) {
-                    .sg-marquee { animation: none; flex-wrap: wrap; justify-content: center; width: 100%; }
-                  }
-                `,
-                }}
-              />
-              <div className="relative w-full overflow-hidden">
-                <div className="absolute top-0 left-0 w-16 h-full bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none" />
-                <div className="absolute top-0 right-0 w-16 h-full bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none" />
-                <div className="sg-marquee items-center">
-                  {[...logosArray.slice(0, 24), ...logosArray.slice(0, 24)].map((logoUrl, idx) => (
-                    <div
-                      key={`client-${idx}`}
-                      className="shrink-0 w-[110px] md:w-[140px] h-[64px] mx-4 md:mx-6 flex items-center justify-center grayscale hover:grayscale-0 opacity-75 hover:opacity-100 transition-all"
-                    >
-                      <img
-                        src={logoUrl}
-                        alt={`Corporate client ${idx + 1}`}
-                        loading="lazy"
-                        className="max-w-full max-h-full object-contain mix-blend-multiply"
-                      />
+      {/* Trending Products */}
+      <section className="py-6 md:py-8 bg-slate-50/50 bg-pattern">
+        <div className="container-home">
+          <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-6">
+            <div className="text-center md:text-left">
+              <h2 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900">Trending Collections</h2>
+              <p className="text-slate-500 text-lg max-w-xl">Curated excellence for modern professionals. Explore our most popular corporate gifts.</p>
+            </div>
+            <Link to="/products" className="btn-secondary group">
+              View All Collections <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {trendingProducts.length > 0 ? (
+              trendingProducts.map((product, idx) => (
+                <motion.div
+                  key={product.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.1 }}
+                  viewport={{ once: true }}
+                  className="group"
+                >
+                  <Link to={`/products/${product.slug}`} className="group block">
+                    <div className="relative bg-white rounded-2xl md:rounded-3xl overflow-hidden shadow-premium hover-lift transition-all duration-500">
+                      <div className="aspect-square p-4 sm:p-6 overflow-hidden bg-white flex items-center justify-center relative">
+                        <img
+                          src={getImageUrl(product.image) || "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=1000"}
+                          className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
+                          alt={product.name}
+                        />
+                        <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                          <span className="bg-white text-slate-900 font-bold px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-xs transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">View Details</span>
+                        </div>
+                      </div>
+
+                      {/* Badges */}
+                      <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-1.5">
+                        {product.badge_text && (
+                          <span
+                            className="text-[8px] sm:text-[10px] font-black px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full uppercase tracking-widest shadow-lg text-white"
+                            style={{ backgroundColor: product.badge_color || 'var(--color-primary)' }}
+                          >
+                            {product.badge_text}
+                          </span>
+                        )}
+                        {product.customization_config && (
+                          <span className="bg-white/90 backdrop-blur-md text-primary text-[8px] sm:text-[10px] font-extrabold px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full uppercase tracking-widest shadow-sm border border-primary/10">
+                            Customizable
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="p-4 sm:p-6">
+                        <p className="text-primary text-[8px] sm:text-[10px] font-black uppercase tracking-[0.2em] mb-1.5 sm:mb-2">{product.category_name}</p>
+                        <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
+                        <div className="flex justify-between items-center pt-3 sm:pt-4 border-t border-slate-100">
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <span className="text-base sm:text-lg md:text-xl font-bold text-slate-900">₹{product.price}</span>
+                            {product.discount_price && (
+                              <span className="text-[10px] sm:text-xs text-slate-400 line-through">₹{product.discount_price}</span>
+                            )}
+                          </div>
+                          <div className="text-primary-light font-black text-[9px] sm:text-[10px] uppercase tracking-widest">
+                            Explore
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  ))}
-                </div>
+                  </Link>
+                </motion.div>
+              ))
+            ) : (
+              [1, 2, 3, 4].map(n => (
+                <div key={n} className="h-[320px] sm:h-[400px] bg-slate-200 animate-pulse rounded-2xl md:rounded-3xl"></div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="py-6 md:py-8 bg-white overflow-hidden">
+        <div className="container-home">
+          <div className="grid lg:grid-cols-2 gap-10 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <h2 className="text-3xl md:text-4xl font-bold mb-6 leading-tight text-slate-900">
+                Why Corporate Leaders <span className="text-primary italic">Trust</span> Soham Gift
+              </h2>
+              <p className="text-lg text-slate-500 mb-8 leading-relaxed">
+                We don't just deliver products; we deliver experiences that reinforce your brand values and appreciation.
+              </p>
+
+              <div className="space-y-6">
+                {[
+                  { title: "Custom Branding", desc: "Advanced printing and engraving technology.", icon: ShieldCheck },
+                  { title: "Maharashtra Logistics", desc: "Reliable delivery to all major cities in Maharashtra.", icon: Truck },
+                  { title: "Personal Concierge", desc: "A dedicated manager to handle your bulk orders.", icon: Clock },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex gap-4 group">
+                    <div className="flex-shrink-0 w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 shadow-sm">
+                      <item.icon size={22} />
+                    </div>
+                    <div>
+                      <h4 className="text-xl font-bold text-slate-900 mb-1">{item.title}</h4>
+                      <p className="text-slate-600 text-base leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              className="relative flex justify-center lg:justify-end"
+            >
+              <div className="relative z-10 rounded-[2rem] overflow-hidden shadow-xl max-w-md w-full">
+                <img
+                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1200"
+                  alt="Team Collaboration"
+                  className="w-full h-full object-cover aspect-square"
+                />
+              </div>
+              {/* Floating elements */}
+              <div className="absolute -bottom-4 -left-4 bg-white p-5 rounded-2xl shadow-premium z-20 hidden md:block">
+                <p className="text-3xl font-bold text-primary mb-1">98%</p>
+                <p className="text-slate-500 font-bold text-[10px] uppercase tracking-widest">Retention Rate</p>
+              </div>
+              <div className="absolute top-10 -right-5 w-40 h-40 bg-primary/10 rounded-full blur-3xl z-0"></div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Client Logos Section */}
+      <section className="py-12 md:py-16 bg-white border-t border-slate-100 overflow-hidden relative">
+        <div className="container-home mb-10 text-center">
+          <span className="text-primary font-black uppercase tracking-[0.3em] text-[10px] mb-3 inline-block">Voices of Trust</span>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-slate-900">Our Trusted Corporate Clients</h2>
+          <div className="w-16 h-1 bg-primary mx-auto rounded-full mb-4"></div>
+          <p className="text-slate-500 text-sm md:text-base max-w-2xl mx-auto">
+            We are proud to have delivered premium gifting experiences to over 100+ esteemed organizations.
+          </p>
+        </div>
+
+        {/* Marquee Animation Styles */}
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+          }
+          @keyframes marquee-reverse {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0%); }
+          }
+          .marquee-container {
+            display: flex;
+            width: fit-content;
+            animation: marquee 60s linear infinite;
+          }
+          .marquee-container-reverse {
+            display: flex;
+            width: fit-content;
+            animation: marquee-reverse 60s linear infinite;
+          }
+          .marquee-container:hover, .marquee-container-reverse:hover {
+            animation-play-state: paused;
+          }
+        `}} />
+
+        <div className="relative w-full overflow-hidden flex flex-col gap-6">
+          {/* Top fade gradients for smooth edges */}
+          <div className="absolute top-0 left-0 w-24 h-full bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
+          <div className="absolute top-0 right-0 w-24 h-full bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
+
+          {/* Marquee Wrappers */}
+          {logosArray.length > 0 ? (
+            <div className="flex flex-col gap-6">
+              {/* Row 1: Left to Right */}
+              <div className="marquee-container items-center">
+                {/* Double the array for seamless infinite scroll */}
+                {[...logosArray.slice(0, Math.ceil(logosArray.length / 2)), ...logosArray.slice(0, Math.ceil(logosArray.length / 2))].map((logoUrl, idx) => (
+                  <div 
+                    key={`row1-${idx}`} 
+                    className="flex-shrink-0 w-[120px] md:w-[160px] h-[80px] md:h-[100px] mx-4 sm:mx-8 flex items-center justify-center transition-transform duration-300 hover:scale-110"
+                  >
+                    <img 
+                      src={logoUrl} 
+                      alt={`Client Logo ${idx}`} 
+                      className="max-w-full max-h-full object-contain drop-shadow-sm mix-blend-multiply" 
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Row 2: Right to Left */}
+              <div className="marquee-container-reverse items-center">
+                {[...logosArray.slice(Math.ceil(logosArray.length / 2)), ...logosArray.slice(Math.ceil(logosArray.length / 2))].map((logoUrl, idx) => (
+                  <div 
+                    key={`row2-${idx}`} 
+                    className="flex-shrink-0 w-[120px] md:w-[160px] h-[80px] md:h-[100px] mx-4 sm:mx-8 flex items-center justify-center transition-transform duration-300 hover:scale-110"
+                  >
+                    <img 
+                      src={logoUrl} 
+                      alt={`Client Logo ${idx}`} 
+                      className="max-w-full max-h-full object-contain drop-shadow-sm mix-blend-multiply" 
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-10 text-slate-500">
+              Loading client logos...
             </div>
           )}
         </div>
       </section>
 
-      {/* 8. BULK ORDER PROMOTION BANNER */}
-      <section className="py-12 md:py-16 bg-white">
+      {/* CTA Section */}
+      <section className="py-6 md:py-8 bg-white relative">
         <div className="container-home">
-          <div className="relative rounded-3xl bg-secondary text-white p-8 sm:p-12 lg:p-14 overflow-hidden shadow-2xl">
-            <div
-              className="absolute -top-24 -right-24 w-80 h-80 bg-primary/30 rounded-full blur-[100px] pointer-events-none"
-              aria-hidden="true"
-            />
-            <div
-              className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-[100px] pointer-events-none"
-              aria-hidden="true"
-            />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="relative rounded-[2rem] bg-slate-900 p-8 md:p-12 text-center text-white overflow-hidden shadow-2xl border border-slate-800"
+          >
+            {/* Enhanced Background Effects */}
+            <div className="absolute inset-0 z-0">
+              <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+              <div className="absolute -top-[50%] -left-[10%] w-[60%] h-[150%] bg-primary/20 rounded-full blur-[120px] mix-blend-screen transform rotate-12"></div>
+              <div className="absolute -bottom-[50%] -right-[10%] w-[60%] h-[150%] bg-blue-600/20 rounded-full blur-[120px] mix-blend-screen transform -rotate-12"></div>
+            </div>
 
-            <div className="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-primary-light text-xs font-bold uppercase tracking-wider mb-4">
-                  <Gift size={14} /> Corporate & Festive Bulk Orders
-                </span>
-                <h2 className="text-3xl sm:text-4xl font-bold leading-tight mb-3">
-                  Planning Bulk Gifting for Your Team or Event?
-                </h2>
-                <p className="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-                  Unlock volume discounts, complimentary digital logo mockups, custom packaging, and priority dispatch for orders of 25+ units.
-                </p>
+            <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+              <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 border border-primary/20 backdrop-blur-sm">
+                <Gift className="w-7 h-7 text-primary animate-pulse" />
+              </div>
+              
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight tracking-tight">
+                Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">Elevate</span> Your Gifting Experience?
+              </h2>
+              
+              <p className="text-base md:text-lg mb-8 text-slate-300 max-w-2xl mx-auto font-light leading-relaxed">
+                Join 100+ top companies that trust us for their premium corporate requirements. Let's create something memorable for your team and clients.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row justify-center gap-4 w-full sm:w-auto">
+                <Link to="/products" className="group relative inline-flex items-center justify-center bg-primary hover:bg-primary-dark text-white font-bold px-8 py-3.5 rounded-xl text-base transition-all duration-300 overflow-hidden shadow-[0_0_20px_rgba(var(--color-primary-rgb),0.3)] hover:shadow-[0_0_30px_rgba(var(--color-primary-rgb),0.5)] hover:-translate-y-0.5">
+                  <span className="relative z-10 flex items-center gap-2">Browse Catalog <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></span>
+                </Link>
+                
+                <Link to="/contact" className="group inline-flex items-center justify-center bg-white/5 backdrop-blur-md hover:bg-white/10 text-white font-bold px-8 py-3.5 rounded-xl text-base transition-all duration-300 border border-white/10 hover:border-white/20 hover:-translate-y-0.5">
+                  <span className="flex items-center gap-2">Request Custom Quote</span>
+                </Link>
               </div>
 
-              <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
-                <Link
-                  to="/bulk-orders"
-                  className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold px-7 py-3.5 rounded-xl shadow-lg shadow-primary/30 transition-all w-full sm:w-auto lg:w-full"
-                >
-                  <span>Request Bulk Quote</span>
-                  <ArrowRight size={18} />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-7 py-3.5 rounded-xl border border-white/15 transition-all w-full sm:w-auto lg:w-full"
-                >
-                  <span>Talk to Our Team</span>
-                </Link>
+              {/* Trust Indicators */}
+              <div className="flex flex-wrap justify-center gap-x-6 gap-y-3 mt-8 pt-6 border-t border-white/10">
+                {[
+                  { text: 'Custom Branding', icon: Star },
+                  { text: 'Pan India Delivery', icon: Truck },
+                  { text: 'Dedicated Account Manager', icon: ShieldCheck },
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-slate-400 text-xs md:text-sm font-medium">
+                    <item.icon size={14} className="text-primary-light" />
+                    <span>{item.text}</span>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
-
-      {/* 9. CUSTOMER TESTIMONIALS (ONLY IF GENUINE DATA EXISTS) */}
-      {testimonials.length > 0 && (
-        <section className="py-14 md:py-20 bg-slate-50/70 border-t border-slate-100">
-          <div className="container-home">
-            <div className="text-center max-w-2xl mx-auto mb-10">
-              <span className="inline-block text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
-                Client Stories
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-secondary">
-                What Our Clients Say
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {testimonials.slice(0, 3).map((t) => (
-                <div
-                  key={t.id}
-                  className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-100 shadow-sm flex flex-col justify-between"
-                >
-                  <div>
-                    <Quote size={24} className="text-primary/30 mb-3" />
-                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
-                      "{t.message}"
-                    </p>
-                  </div>
-                  <div className="pt-4 border-t border-slate-100">
-                    <p className="font-display font-bold text-secondary text-sm">{t.name}</p>
-                    <p className="text-xs text-slate-500">
-                      {[t.designation, t.company].filter(Boolean).join(' • ')}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   );
 };
 
 export default Home;
+
