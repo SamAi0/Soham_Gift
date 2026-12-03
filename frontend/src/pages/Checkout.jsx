@@ -29,6 +29,7 @@ const Checkout = () => {
   });
   const [pincodeError, setPincodeError] = useState("");
   const [isValidatingPincode, setIsValidatingPincode] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
 
   async function fetchAddresses() {
     try {
@@ -131,8 +132,9 @@ const Checkout = () => {
   const [paymentMethod, setPaymentMethod] = useState('ONLINE');
 
   const handleCheckout = async () => {
+    setCheckoutError("");
     if (!selectedAddress) {
-      alert("Please select or add a shipping address");
+      setCheckoutError("Please select or add a shipping address.");
       return;
     }
 
@@ -142,7 +144,7 @@ const Checkout = () => {
       try {
         const checkRes = await api.get(`orders/check-pincode/?pincode=${addr.pincode}`);
         if (!checkRes.data.is_serviceable) {
-          alert("The selected address is outside Maharashtra. Please choose a different address.");
+          setCheckoutError("The selected address is not serviceable yet. Please choose a different address.");
           setIsProcessing(false);
           return;
         }
@@ -158,7 +160,7 @@ const Checkout = () => {
       if (paymentMethod === 'ONLINE') {
         const res = await loadRazorpay();
         if (!res) {
-          alert("Razorpay SDK failed to load. Are you online?");
+          setCheckoutError("Razorpay SDK failed to load. Please check your internet connection.");
           setIsProcessing(false);
           return;
         }
@@ -189,7 +191,7 @@ const Checkout = () => {
               setOrderComplete(true);
               fetchCart(); 
             } catch {
-              alert("Payment verification failed");
+              setCheckoutError("Payment verification failed. Please contact support if amount was deducted.");
             }
           },
           prefill: {
@@ -209,7 +211,7 @@ const Checkout = () => {
         const rzp1 = new window.Razorpay(options);
         rzp1.on('payment.failed', (response) => {
           setIsProcessing(false);
-          alert(response?.error?.description || "Payment failed. Please try again.");
+          setCheckoutError(response?.error?.description || "Payment failed. Please try again.");
         });
         rzp1.open();
       } else {
@@ -225,7 +227,7 @@ const Checkout = () => {
     } catch (err) {
       console.error("Checkout initiation failed", err);
       const errorMessage = err.response?.data?.error || "Error starting checkout process";
-      alert(errorMessage);
+      setCheckoutError(errorMessage);
     } finally {
       setIsProcessing(false);
     }
