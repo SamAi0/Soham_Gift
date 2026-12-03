@@ -73,13 +73,13 @@ const Footer = () => {
             <h4 className="text-white font-bold mb-4 uppercase tracking-widest text-xs">Collections</h4>
             <ul className="space-y-2">
               {[
-                { name: 'Corporate Gift Sets', id: '16' },
-                { name: 'Drinkware', id: '2' },
-                { name: 'Tech & Gadgets', id: '6' },
-                { name: 'Office Gifts', id: '11' },
+                { name: 'Corporate Gift Sets', search: 'Gift Set' },
+                { name: 'Drinkware & Bottles', search: 'Bottle' },
+                { name: 'Diaries & Stationery', search: 'Diary' },
+                { name: 'Pen & Keychain Sets', search: 'Pen' },
               ].map((cat) => (
-                <li key={cat.id}>
-                  <Link to={`/products?category=${cat.id}`} className="text-slate-400 hover:text-white transition-colors flex items-center justify-between group text-sm font-medium">
+                <li key={cat.name}>
+                  <Link to={`/products?search=${encodeURIComponent(cat.search)}`} className="text-slate-400 hover:text-white transition-colors flex items-center justify-between group text-sm font-medium">
                     {cat.name}
                     <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-all -translate-x-1 group-hover:translate-x-0" />
                   </Link>
