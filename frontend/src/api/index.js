@@ -64,7 +64,7 @@ const getCookie = (name) => {
 api.interceptors.request.use((config) => {
   const method = (config.method || '').toLowerCase();
   if (['post', 'put', 'patch', 'delete'].includes(method)) {
-    const csrfToken = getCookie('csrftoken');
+    const csrfToken = getCookie('csrftoken') || sessionStorage.getItem('csrf_token');
     if (csrfToken) {
       config.headers['X-CSRFToken'] = csrfToken;
     }
@@ -74,7 +74,12 @@ api.interceptors.request.use((config) => {
 
 // Response interceptor to handle global errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response?.data?.csrf_token) {
+      sessionStorage.setItem('csrf_token', response.data.csrf_token);
+    }
+    return response;
+  },
   (error) => {
     if (error.response) {
       const status = error.response.status;

@@ -4,6 +4,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.models import User
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.middleware.csrf import get_token
 from .serializers import RegisterSerializer, UserSerializer, MyTokenObtainPairSerializer
 
 class MyTokenObtainPairView(TokenObtainPairView):
@@ -47,6 +48,7 @@ class MyTokenObtainPairView(TokenObtainPairView):
             # Add a clear success indicator
             response.data['status'] = 'success'
             response.data['message'] = 'Authentication successful'
+            response.data['csrf_token'] = get_token(request)
             
         return response
 
