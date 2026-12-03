@@ -413,10 +413,10 @@ const ProductDetail = () => {
 
   return (
     <>
-      <div className="pt-24 md:pt-28 pb-12 bg-slate-50 min-h-screen">
-        <div className="container-product px-4 sm:px-6 lg:px-8">
+      <div className="pt-6 md:pt-10 pb-12 bg-slate-50 min-h-screen">
+        <div className="container-product px-3 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
-          <nav className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-6 overflow-x-auto whitespace-nowrap scrollbar-hide">
+          <nav className="flex items-center gap-2 sm:gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap no-scrollbar">
             <Link to="/" className="hover:text-primary transition-colors">Home</Link>
             <ChevronRight size={12} />
             <Link to="/products" className="hover:text-primary transition-colors">Catalog</Link>
@@ -426,12 +426,12 @@ const ProductDetail = () => {
             <span className="text-slate-900 truncate">{product.name}</span>
           </nav>
 
-          <div className="grid lg:grid-cols-[42%_58%] gap-12 items-start">
+          <div className="grid lg:grid-cols-[42%_58%] gap-6 lg:gap-12 items-start">
             {/* Visual Area */}
-            <div className="lg:sticky lg:top-32">
+            <div className="lg:sticky lg:top-24">
               <motion.div
                 layout
-                className="glass-card overflow-hidden relative border-slate-200/50 bg-white min-h-[300px] md:min-h-[400px] lg:min-h-[480px] flex items-center justify-center"
+                className="glass-card overflow-hidden relative border-slate-200/50 bg-white min-h-[260px] sm:min-h-[360px] lg:min-h-[480px] flex items-center justify-center rounded-2xl sm:rounded-3xl"
               >
                 {isCustomizing && customizationConfig ? (
                   <CanvasCustomizer
@@ -454,31 +454,33 @@ const ProductDetail = () => {
                 )}
 
                 {/* Status Badges */}
-                <div className="absolute top-8 left-8 flex flex-col gap-3">
+                <div className="absolute top-3 left-3 sm:top-6 sm:left-6 flex flex-col gap-2">
                   {product.is_bulk_only && (
-                    <span className="bg-slate-900 text-white text-[10px] font-black px-4 py-2 rounded-full uppercase tracking-[0.2em] shadow-xl">Bulk Exclusive</span>
+                    <span className="bg-slate-900 text-white text-[9px] sm:text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-xl">Bulk Exclusive</span>
                   )}
                   {customizationConfig && (
-                    <span className="bg-primary/10 backdrop-blur-md text-primary text-[10px] font-black px-4 py-2 rounded-full uppercase tracking-[0.2em] border border-primary/20 shadow-sm">Customizable</span>
+                    <span className="bg-primary/10 backdrop-blur-md text-primary text-[9px] sm:text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest border border-primary/20 shadow-sm">Customizable</span>
                   )}
                 </div>
 
                 {/* Floating Actions */}
-                <div className="absolute top-8 right-8 flex flex-col gap-3">
+                <div className="absolute top-3 right-3 sm:top-6 sm:right-6 flex flex-col gap-2">
                   <button
                     onClick={handleToggleWishlist}
-                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center transition-all shadow-sm ${isInWishlist
+                    aria-label="Toggle wishlist"
+                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center transition-all shadow-sm ${isInWishlist
                       ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
                       : 'bg-white border-slate-100 text-slate-400 hover:text-primary hover:border-primary/20'
                       }`}
                   >
-                    <Heart size={20} fill={isInWishlist ? "currentColor" : "none"} />
+                    <Heart size={18} fill={isInWishlist ? "currentColor" : "none"} />
                   </button>
                   <button
                     onClick={handleShare}
-                    className="w-12 h-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/20 transition-all shadow-sm"
+                    aria-label="Share product"
+                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/20 transition-all shadow-sm"
                   >
-                    <Share2 size={20} />
+                    <Share2 size={18} />
                   </button>
                 </div>
 
@@ -487,7 +489,7 @@ const ProductDetail = () => {
                     initial={{ y: 20, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     onClick={() => setIsCustomizing(true)}
-                    className="absolute bottom-8 right-8 btn-primary px-8 py-4 text-sm z-20 shadow-2xl"
+                    className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 btn-primary px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm z-20 shadow-2xl"
                   >
                     <Wand2 size={18} /> Visualize Your Logo
                   </motion.button>

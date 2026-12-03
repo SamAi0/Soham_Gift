@@ -255,22 +255,22 @@ const Checkout = () => {
   }
 
   return (
-    <div className="pt-20 pb-20 bg-slate-50 min-h-screen">
-      <div className="container-wide px-4 sm:px-8 lg:px-12">
-        <div className="flex items-center justify-between mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">Secure <span className="text-primary">Checkout</span></h1>
-          <Link to="/cart" className="text-slate-400 hover:text-primary font-bold text-sm flex items-center gap-2 transition-colors">
-            <ChevronLeft size={18} /> Return to Cart
+    <div className="pt-6 md:pt-10 pb-16 bg-slate-50 min-h-screen">
+      <div className="container-wide px-3 sm:px-8 lg:px-12">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-10">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">Secure <span className="text-primary">Checkout</span></h1>
+          <Link to="/cart" className="text-slate-500 hover:text-primary font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors">
+            <ChevronLeft size={16} /> Return to Cart
           </Link>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-8 space-y-10">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+          <div className="lg:col-span-8 space-y-6 sm:space-y-10">
             {/* Address Selection */}
             <motion.section 
                initial={{ opacity: 0, y: 20 }}
                animate={{ opacity: 1, y: 0 }}
-               className="bg-white rounded-[3rem] p-8 md:p-12 shadow-premium border border-slate-100"
+               className="bg-white rounded-2xl md:rounded-[2.5rem] p-5 sm:p-8 md:p-12 shadow-premium border border-slate-100"
             >
               <div className="flex items-center gap-4 mb-10">
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">

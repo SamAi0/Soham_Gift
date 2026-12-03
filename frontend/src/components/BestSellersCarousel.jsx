@@ -4,9 +4,9 @@ import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import ProductCard from './ProductCard';
 
 /**
- * PrintMine-inspired Best Sellers horizontal carousel.
- * Uses native scroll-snap, 4 visible cards on desktop, accessible Prev/Next controls,
- * and polite live-region announcements.
+ * Mobile-first Best Sellers horizontal carousel.
+ * Displays 1.5–2 cards on mobile (touch swipeable), 3 on tablet, 4 on desktop.
+ * Hides Prev/Next buttons on mobile where touch swipe is primary.
  */
 const BestSellersCarousel = ({ products = [], loading = false }) => {
   const trackRef = useRef(null);
@@ -70,7 +70,7 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
     const track = trackRef.current;
     if (!track) return;
     const firstCard = track.firstElementChild;
-    const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : track.clientWidth * 0.75;
+    const step = firstCard ? firstCard.getBoundingClientRect().width + 16 : track.clientWidth * 0.75;
     const delta = direction === 'next' ? step * 2 : -step * 2;
     track.scrollBy({ left: delta });
     const nextIdx = Math.max(
@@ -91,31 +91,31 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
 
   return (
     <section
-      className="py-14 md:py-20 bg-white"
+      className="py-10 sm:py-14 md:py-20 bg-white overflow-x-clip"
       aria-roledescription="carousel"
       aria-label="Best Sellers"
     >
       <div className="container-home">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 md:mb-10">
+        <div className="flex items-end justify-between gap-3 mb-6 sm:mb-8 md:mb-10">
           <div>
-            <span className="inline-block text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-2">
+            <span className="inline-block text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-1.5">
               Customer Favorites
             </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-secondary flex items-center gap-2.5">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-secondary flex items-center gap-2">
               <span aria-hidden="true">🔥</span> Best Sellers
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Carousel Prev / Next Controls */}
-            <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5 shrink-0">
+            {/* Carousel Prev / Next Controls (hidden on mobile, touch swipe is native) */}
+            <div className="hidden sm:flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => scrollByCards('prev')}
                 disabled={!canScrollPrev}
                 aria-label="Previous best sellers"
-                className="w-11 h-11 rounded-full border border-slate-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95 touch-manipulation"
+                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-slate-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95 touch-manipulation"
               >
                 <ChevronLeft size={20} />
               </button>
@@ -124,7 +124,7 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
                 onClick={() => scrollByCards('next')}
                 disabled={!canScrollNext}
                 aria-label="Next best sellers"
-                className="w-11 h-11 rounded-full border border-slate-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95 touch-manipulation"
+                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-slate-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95 touch-manipulation"
               >
                 <ChevronRight size={20} />
               </button>
@@ -132,21 +132,21 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
 
             <Link
               to="/products?ordering=-popularity_score"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold text-primary bg-primary/5 hover:bg-primary hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold text-primary bg-primary/5 hover:bg-primary hover:text-white transition-colors"
             >
               <span>View All</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </Link>
           </div>
         </div>
 
         {/* Horizontal Scroll-Snap Track */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-[380px] rounded-2xl bg-slate-100 animate-pulse border border-slate-100"
+                className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-100 animate-pulse border border-slate-100"
               />
             ))}
           </div>
@@ -157,7 +157,7 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
               tabIndex={0}
               role="group"
               aria-label="Best selling products"
-              className="carousel-track no-scrollbar gap-5 pb-3"
+              className="carousel-track no-scrollbar gap-3 sm:gap-4 md:gap-5 pb-2"
             >
               {products.map((product, idx) => (
                 <div
@@ -165,17 +165,17 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${idx + 1} of ${products.length}`}
-                  className="flex-none w-[82%] sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] snap-start"
+                  className="flex-none w-[58%] min-[375px]:w-[48%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-13.5px)] lg:w-[calc(25%-15px)] snap-start"
                 >
                   <ProductCard product={product} ctaLabel="Order Now" />
                 </div>
               ))}
             </div>
 
-            {/* Marker Dots (desktop/tablet/mobile quick jump) */}
+            {/* Marker Dots */}
             {products.length > 4 && (
               <nav
-                className="flex items-center justify-center gap-1.5 mt-6"
+                className="flex items-center justify-center gap-1.5 mt-4 sm:mt-6"
                 aria-label="Best sellers pagination"
               >
                 {products.slice(0, Math.min(products.length, 8)).map((p, idx) => {

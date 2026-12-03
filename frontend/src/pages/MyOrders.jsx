@@ -48,7 +48,7 @@ const MyOrders = () => {
   }
 
   return (
-    <div className="pt-32 pb-32 bg-slate-50 min-h-screen">
+    <div className="pt-8 md:pt-12 pb-16 bg-slate-50 min-h-screen">
       <div className="container-custom">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>

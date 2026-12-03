@@ -43,7 +43,7 @@ const Wishlist = () => {
   }
 
   return (
-    <div className="pt-20 pb-20 bg-slate-50 min-h-screen">
+    <div className="pt-8 md:pt-12 pb-16 bg-slate-50 min-h-screen">
       <div className="container-custom px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
            <div>

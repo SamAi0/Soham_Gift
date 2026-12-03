@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 const Contact = () => {
 
   return (
-    <div className="pt-32 bg-slate-50 min-h-screen">
+    <div className="pt-8 md:pt-12 bg-slate-50 min-h-screen">
       {/* Header Section */}
       <section className="py-6 md:py-10 bg-white border-b border-slate-100 overflow-hidden relative">
          {/* Decorative Glow */}

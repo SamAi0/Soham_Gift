@@ -142,50 +142,50 @@ const Home = () => {
       <section className="relative bg-gradient-to-br from-slate-50 via-white to-rose-50/60 border-b border-slate-100 overflow-hidden">
         {/* Subtle decorative background accents */}
         <div
-          className="absolute -top-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none"
+          className="hidden sm:block absolute -top-24 -right-24 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none"
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-24 -left-24 w-80 h-80 bg-secondary/5 rounded-full blur-3xl pointer-events-none"
+          className="hidden sm:block absolute -bottom-24 -left-24 w-80 h-80 bg-secondary/5 rounded-full blur-3xl pointer-events-none"
           aria-hidden="true"
         />
 
-        <div className="container-home py-12 md:py-20 lg:py-24 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="container-home py-8 sm:py-14 md:py-20 lg:py-24 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
             {/* Hero Copy */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.4 }}
               className="lg:col-span-6 text-left"
             >
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-5">
-                <Sparkles size={14} />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3.5 sm:mb-5">
+                <Sparkles size={13} />
                 Premium Corporate & Custom Gifting
               </span>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-secondary leading-[1.1] tracking-tight mb-5">
+              <h1 className="text-[1.75rem] min-[375px]:text-[2rem] sm:text-5xl lg:text-[3.5rem] font-bold text-secondary leading-[1.12] tracking-tight mb-3.5 sm:mb-5">
                 Thoughtful Gifts.{' '}
                 <span className="text-primary">Memorable Connections.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8">
+              <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-6 sm:mb-8">
                 Elevate employee onboarding, client appreciation, and festive milestones with
                 curated corporate gift hampers, custom-branded merchandise, and seamless
                 pan-India bulk delivery.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-4 mb-10">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-7 sm:mb-10">
                 <Link
                   to="/products"
-                  className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold px-7 py-3.5 rounded-xl shadow-lg shadow-primary/25 transition-all hover:-translate-y-0.5 active:scale-95 text-sm sm:text-base"
+                  className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-primary/25 transition-all sm:hover:-translate-y-0.5 active:scale-95 text-sm sm:text-base w-full sm:w-auto"
                 >
                   <span>Explore Collection</span>
                   <ArrowRight size={18} />
                 </Link>
                 <Link
                   to="/bulk-orders"
-                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-secondary text-secondary hover:text-white font-bold px-7 py-3.5 rounded-xl border border-slate-200 hover:border-secondary shadow-sm transition-all text-sm sm:text-base"
+                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-secondary text-secondary hover:text-white font-bold px-6 py-3.5 rounded-xl border border-slate-200 hover:border-secondary shadow-sm transition-all text-sm sm:text-base w-full sm:w-auto"
                 >
                   <Package size={18} />
                   <span>Bulk Orders</span>
@@ -193,31 +193,31 @@ const Home = () => {
               </div>
 
               {/* Quick Trust Strip */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-6 border-t border-slate-200/70 text-xs sm:text-sm font-medium text-slate-600">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-5 border-t border-slate-200/70 text-xs sm:text-sm font-medium text-slate-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={16} className="text-primary" /> Custom Logo Branding
+                  <CheckCircle2 size={15} className="text-primary shrink-0" /> Custom Logo Branding
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={16} className="text-primary" /> Low MOQ & Bulk Pricing
+                  <CheckCircle2 size={15} className="text-primary shrink-0" /> Low MOQ & Bulk Pricing
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 size={16} className="text-primary" /> Pan-India Delivery
+                  <CheckCircle2 size={15} className="text-primary shrink-0" /> Pan-India Delivery
                 </span>
               </div>
             </motion.div>
 
             {/* Hero Imagery */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
+              transition={{ duration: 0.45, delay: 0.08 }}
               className="lg:col-span-6 relative"
             >
-              <div className="relative rounded-3xl overflow-hidden bg-white p-3 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)] border border-slate-100">
+              <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-white p-2 sm:p-3 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.14)] border border-slate-100">
                 <img
                   src={heroImage}
                   alt="Soham Gifting premium corporate gift box and customized merchandise"
-                  className="w-full h-[300px] sm:h-[380px] lg:h-[430px] object-cover rounded-2xl"
+                  className="w-full h-[210px] min-[375px]:h-[240px] sm:h-[360px] lg:h-[430px] object-cover rounded-xl sm:rounded-2xl"
                 />
 
                 {/* Floating Stat Card */}
@@ -319,10 +319,10 @@ const Home = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {loading
               ? [1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-[380px] rounded-2xl bg-slate-100 animate-pulse" />
+                  <div key={n} className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-100 animate-pulse" />
                 ))
               : corporateProducts.map((product) => (
                   <ProductCard key={product.id} product={product} ctaLabel="Explore" />
@@ -368,10 +368,10 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {loading
               ? [1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <div key={n} className="h-[380px] rounded-2xl bg-slate-200/70 animate-pulse" />
+                  <div key={n} className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-200/70 animate-pulse" />
                 ))
               : featuredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} ctaLabel="Explore" />
@@ -446,10 +446,10 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {loading
               ? [1, 2, 3, 4].map((n) => (
-                  <div key={n} className="h-[380px] rounded-2xl bg-slate-100 animate-pulse" />
+                  <div key={n} className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-100 animate-pulse" />
                 ))
               : customizedProducts.map((product) => (
                   <ProductCard key={product.id} product={product} ctaLabel="Customize" />

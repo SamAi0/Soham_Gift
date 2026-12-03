@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 const About = () => {
   return (
-    <div className="pt-32 bg-slate-50 min-h-screen">
+    <div className="pt-8 md:pt-12 bg-slate-50 min-h-screen">
       {/* Hero Section */}
       <section className="py-10 md:py-16 container-custom overflow-hidden relative">
          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -mr-40 -mt-40"></div>

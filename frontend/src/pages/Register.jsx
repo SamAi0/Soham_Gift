@@ -29,28 +29,28 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 flex items-center justify-center bg-slate-50 relative overflow-hidden">
+    <div className="min-h-[85vh] py-10 sm:py-16 flex items-center justify-center bg-slate-50 relative overflow-hidden">
       {/* Background Decor */}
-      <div className="absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -ml-60 -mt-60"></div>
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] -mr-40 -mb-40"></div>
+      <div className="hidden sm:block absolute top-0 left-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -ml-60 -mt-60"></div>
+      <div className="hidden sm:block absolute bottom-0 right-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] -mr-40 -mb-40"></div>
       
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="max-w-2xl w-full mx-4 z-10 py-12"
+        className="max-w-2xl w-full mx-3 sm:mx-4 z-10"
       >
-        <div className="bg-white rounded-[3rem] shadow-premium p-10 md:p-16 border border-slate-100 relative overflow-hidden">
+        <div className="bg-white rounded-2xl sm:rounded-[3rem] shadow-premium p-6 sm:p-10 md:p-16 border border-slate-100 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-2 bg-primary"></div>
           
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-slate-50 text-primary mb-6 shadow-sm">
-              <UserPlus size={36} />
+          <div className="text-center mb-8 sm:mb-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-slate-50 text-primary mb-4 sm:mb-6 shadow-sm">
+              <UserPlus size={28} />
             </div>
-            <h2 className="text-4xl font-bold text-slate-900 tracking-tight">Create Enterprise Account</h2>
-            <p className="text-slate-400 mt-3 font-medium">Join our ecosystem of premium corporate partners</p>
+            <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">Create Enterprise Account</h2>
+            <p className="text-slate-400 text-sm sm:text-base mt-2 font-medium">Join our ecosystem of premium corporate partners</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-8">
             {error && (
               <motion.div 
                 initial={{ opacity: 0, y: -10 }}
@@ -62,7 +62,7 @@ const Register = () => {
               </motion.div>
             )}
             
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-5 sm:gap-8">
                 <div className="space-y-2 group">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 group-focus-within:text-primary transition-colors">First Name</label>
                     <input

@@ -22,28 +22,28 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen pt-20 flex items-center justify-center bg-slate-50 relative overflow-hidden">
+    <div className="min-h-[85vh] py-10 sm:py-16 flex items-center justify-center bg-slate-50 relative overflow-hidden">
       {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -mr-60 -mt-60"></div>
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] -ml-40 -mb-40"></div>
+      <div className="hidden sm:block absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -mr-60 -mt-60"></div>
+      <div className="hidden sm:block absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] -ml-40 -mb-40"></div>
       
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="max-w-xl w-full mx-4 z-10"
+        className="max-w-xl w-full mx-3 sm:mx-4 z-10"
       >
-        <div className="bg-white rounded-[3rem] shadow-premium p-10 md:p-16 border border-slate-100 relative overflow-hidden">
+        <div className="bg-white rounded-2xl sm:rounded-[3rem] shadow-premium p-6 sm:p-10 md:p-16 border border-slate-100 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-2 bg-primary"></div>
           
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-slate-50 text-primary mb-6 shadow-sm">
-              <LogIn size={36} />
+          <div className="text-center mb-8 sm:mb-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-slate-50 text-primary mb-4 sm:mb-6 shadow-sm">
+              <LogIn size={28} />
             </div>
-            <h2 className="text-4xl font-bold text-slate-900 tracking-tight">Corporate Portal</h2>
-            <p className="text-slate-400 mt-3 font-medium">Access your personalized gifting dashboard</p>
+            <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">Corporate Portal</h2>
+            <p className="text-slate-400 text-sm sm:text-base mt-2 font-medium">Access your personalized gifting dashboard</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-8">
             {error && (
               <motion.div 
                 initial={{ opacity: 0, y: -10 }}
@@ -64,7 +64,7 @@ const Login = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-8 py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all outline-none text-slate-700 font-bold"
+                  className="w-full px-5 sm:px-8 py-4 sm:py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all outline-none text-slate-700 font-bold text-sm sm:text-base"
                   placeholder="e.g. corporate_admin"
                   required
                 />
@@ -83,7 +83,7 @@ const Login = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-8 py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all outline-none text-slate-700 font-bold"
+                  className="w-full px-5 sm:px-8 py-4 sm:py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all outline-none text-slate-700 font-bold text-sm sm:text-base"
                   placeholder="••••••••"
                   required
                 />
@@ -92,7 +92,7 @@ const Login = () => {
 
             <button
               type="submit"
-              className="w-full btn-primary py-6 text-xl flex items-center justify-center gap-3 group shadow-2xl shadow-primary/30"
+              className="w-full btn-primary py-4 sm:py-5 text-base sm:text-xl flex items-center justify-center gap-3 group shadow-2xl shadow-primary/30"
             >
               Authorize Access <ArrowRight size={22} className="group-hover:translate-x-2 transition-transform" />
             </button>

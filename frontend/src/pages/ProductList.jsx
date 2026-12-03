@@ -254,10 +254,10 @@ const ProductList = () => {
   );
 
   return (
-    <div className="pt-24 md:pt-28 pb-20 bg-slate-50 min-h-screen">
-      <div className="max-w-screen-2xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+    <div className="pt-6 md:pt-10 pb-16 bg-slate-50 min-h-screen">
+      <div className="max-w-screen-2xl mx-auto w-full px-3 sm:px-6 lg:px-8">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-8">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
           <div className="max-w-2xl">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -328,7 +328,7 @@ const ProductList = () => {
           {/* Product Grid Area */}
           <main className="flex-grow">
             {/* Unified Toolbar */}
-            <div className="flex flex-col md:flex-row justify-between items-center bg-white p-2 pl-6 rounded-2xl border border-slate-200 shadow-sm mb-8 gap-4 relative z-40">
+            <div className="flex flex-col md:flex-row justify-between items-center bg-white p-3 sm:pl-5 rounded-2xl border border-slate-200 shadow-sm mb-6 gap-3 relative z-40">
                <div className="flex items-center justify-between w-full md:w-auto gap-4">
                  <span className="text-slate-500 font-bold text-xs uppercase tracking-widest whitespace-nowrap">
                     {totalCount} Products
@@ -460,7 +460,7 @@ const ProductList = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6"
+                  className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5"
                 >
                    {[1,2,3,4,5,6,7,8,9,10,11,12].map(n => <ProductCardSkeleton key={n} />)}
                 </motion.div>
@@ -471,8 +471,8 @@ const ProductList = () => {
                   animate={{ opacity: 1 }}
                   className={`${
                     viewMode === 'grid' 
-                      ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6' 
-                      : 'flex flex-col gap-6'
+                      ? 'grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-5' 
+                      : 'flex flex-col gap-4 sm:gap-6'
                   }`}
                 >
                   {products.map((product, idx) => (

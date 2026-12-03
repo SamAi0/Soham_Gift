@@ -63,22 +63,22 @@ const BulkOrderForm = () => {
       </div>
 
       <div className="container-home relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-20 items-center">
           
           {/* Left Text Side */}
           <div className="text-left">
             <span className="inline-block py-1.5 px-4 bg-primary/10 text-primary rounded-full text-[10px] font-black uppercase tracking-widest mb-4">
               Bulk Orders
             </span>
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">
-              Solutions For Your Business, <br/>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 sm:mb-6 leading-tight">
+              Solutions For Your Business, <br className="hidden sm:inline" />
               <span className="text-primary italic font-serif">One at a Time.</span>
             </h2>
-            <p className="text-lg text-slate-500 leading-relaxed mb-8 font-light">
+            <p className="text-base sm:text-lg text-slate-500 leading-relaxed mb-6 sm:mb-8 font-light">
               We understand the unique needs of each industry, and that's why we're the go-to partner for Event Planners, Illustrators, Corporates, Restaurant Chains, Retail Stores & Consumer Brands alike!
             </p>
             
-            <div className="grid grid-cols-2 gap-6 mb-8">
+            <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-primary">
                   <Building2 size={18} />

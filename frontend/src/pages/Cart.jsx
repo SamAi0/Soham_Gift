@@ -9,9 +9,9 @@ const Cart = () => {
 
   if (loading && !cart) {
     return (
-      <div className="pt-40 pb-40 text-center bg-slate-50 min-h-screen flex flex-col items-center justify-center">
-        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-6"></div>
-        <h2 className="text-2xl font-bold text-slate-900 animate-pulse">Loading Your Selection...</h2>
+      <div className="py-20 text-center bg-slate-50 min-h-[70vh] flex flex-col items-center justify-center px-4">
+        <div className="w-14 h-14 border-4 border-primary border-t-transparent rounded-full animate-spin mb-5"></div>
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 animate-pulse">Loading Your Selection...</h2>
       </div>
     );
   }
@@ -20,13 +20,13 @@ const Cart = () => {
 
   if (isEmpty) {
     return (
-      <div className="pt-40 pb-40 text-center bg-slate-50 min-h-screen flex flex-col items-center justify-center px-4">
-        <div className="w-32 h-32 bg-white rounded-full shadow-premium flex items-center justify-center text-slate-200 mb-8">
-          <ShoppingBag size={64} />
+      <div className="py-20 text-center bg-slate-50 min-h-[70vh] flex flex-col items-center justify-center px-4">
+        <div className="w-24 h-24 sm:w-32 sm:h-32 bg-white rounded-full shadow-premium flex items-center justify-center text-slate-200 mb-6">
+          <ShoppingBag size={48} />
         </div>
-        <h2 className="text-4xl font-bold text-slate-900 mb-4 tracking-tight">Your cart is currently empty</h2>
-        <p className="text-slate-500 mb-10 max-w-sm mx-auto font-light">Explore our curated collections and add some premium gifts to your cart.</p>
-        <Link to="/products" className="btn-primary px-10 py-5 text-lg">
+        <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 mb-3 tracking-tight">Your cart is currently empty</h2>
+        <p className="text-slate-500 text-sm sm:text-base mb-8 max-w-sm mx-auto font-light">Explore our curated collections and add some premium gifts to your cart.</p>
+        <Link to="/products" className="btn-primary px-8 py-4 text-base">
           Browse Catalog
         </Link>
       </div>
@@ -34,16 +34,16 @@ const Cart = () => {
   }
 
   return (
-    <div className="pt-20 pb-20 bg-slate-50 min-h-screen">
-      <div className="container-custom px-4 sm:px-8 lg:px-12">
-        <div className="flex items-center justify-between mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Your <span className="text-primary">Selection</span></h1>
-          <Link to="/products" className="text-slate-400 hover:text-primary font-bold text-sm flex items-center gap-2 transition-colors">
-            <ChevronLeft size={18} /> Continue Shopping
+    <div className="pt-6 md:pt-10 pb-16 bg-slate-50 min-h-screen">
+      <div className="container-custom px-3 sm:px-8 lg:px-12">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-10">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Your <span className="text-primary">Selection</span></h1>
+          <Link to="/products" className="text-slate-500 hover:text-primary font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-colors">
+            <ChevronLeft size={16} /> Continue Shopping
           </Link>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
           {/* Cart Items */}
           <div className="lg:col-span-8 space-y-6">
             {cart && cart.items.length > 0 ? (
@@ -55,9 +55,9 @@ const Cart = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    className="bg-white rounded-[2.5rem] p-6 md:p-8 shadow-premium border border-slate-100 flex flex-col md:flex-row gap-8 relative group overflow-hidden"
+                    className="bg-white rounded-2xl md:rounded-[2rem] p-4 sm:p-6 md:p-8 shadow-premium border border-slate-100 flex flex-col sm:flex-row gap-4 sm:gap-6 md:gap-8 relative group overflow-hidden"
                   >
-                      <div className="w-full md:w-40 h-40 bg-white rounded-3xl overflow-hidden flex-shrink-0 border border-slate-100 p-4 flex items-center justify-center">
+                      <div className="w-full sm:w-36 h-36 sm:h-40 bg-white rounded-2xl overflow-hidden flex-shrink-0 border border-slate-100 p-3 flex items-center justify-center">
                         <img 
                           src={getImageUrl(item.customization_image || item.product_details?.image) || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=400'} 
                           alt={item.product_details?.name || 'Product'}
@@ -69,12 +69,12 @@ const Cart = () => {
                       </div>
                       <div className="flex-grow flex flex-col justify-between">
                         <div>
-                          <div className="flex justify-between items-start mb-2">
-                            <div>
-                               <span className="text-primary font-black uppercase tracking-[0.2em] text-[10px] mb-2 block">{item.product_details?.category_name}</span>
-                               <h3 className="text-2xl font-bold text-slate-900 leading-tight">{item.product_details?.name || 'Loading product...'}</h3>
+                          <div className="flex justify-between items-start gap-2 mb-2">
+                            <div className="min-w-0">
+                               <span className="text-primary font-black uppercase tracking-[0.2em] text-[10px] mb-1 block">{item.product_details?.category_name}</span>
+                               <h3 className="text-base sm:text-xl md:text-2xl font-bold text-slate-900 leading-tight">{item.product_details?.name || 'Loading product...'}</h3>
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex gap-1.5 shrink-0">
                               <button 
                                 onClick={() => saveForLater(item.id)}
                                 className="px-4 py-2 rounded-xl bg-slate-50 text-slate-500 hover:bg-primary/5 hover:text-primary transition-all text-[10px] font-black uppercase tracking-widest"
@@ -99,25 +99,27 @@ const Cart = () => {
                         )}
                       </div>
 
-                      <div className="flex justify-between items-end mt-8">
-                        <div className="flex items-center gap-6 bg-slate-50 rounded-2xl p-1.5 border border-slate-100">
+                      <div className="flex flex-wrap justify-between items-end gap-3 mt-5 sm:mt-8">
+                        <div className="flex items-center gap-3 sm:gap-5 bg-slate-50 rounded-2xl p-1 border border-slate-100">
                           <button 
                             onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
-                            className="w-10 h-10 flex items-center justify-center text-slate-400 hover:bg-white hover:text-primary rounded-xl transition-all shadow-sm active:scale-95"
+                            aria-label="Decrease quantity"
+                            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-500 hover:bg-white hover:text-primary rounded-xl transition-all shadow-sm active:scale-95"
                           >
-                            <Minus size={16} />
+                            <Minus size={15} />
                           </button>
-                          <span className="font-bold text-slate-900 w-6 text-center">{item.quantity}</span>
+                          <span className="font-bold text-slate-900 w-6 text-center text-sm sm:text-base">{item.quantity}</span>
                           <button 
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="w-10 h-10 flex items-center justify-center text-slate-400 hover:bg-white hover:text-primary rounded-xl transition-all shadow-sm active:scale-95"
+                            aria-label="Increase quantity"
+                            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-500 hover:bg-white hover:text-primary rounded-xl transition-all shadow-sm active:scale-95"
                           >
-                            <Plus size={16} />
+                            <Plus size={15} />
                           </button>
                         </div>
-                        <div className="text-right">
-                           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Unit Price: ₹{item.product_details?.price || '0'}</p>
-                           <p className="text-3xl font-black text-slate-900 tracking-tighter">₹{item.subtotal || '0'}</p>
+                        <div className="text-right ml-auto">
+                           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-0.5">Unit: ₹{item.product_details?.price || '0'}</p>
+                           <p className="text-xl sm:text-3xl font-black text-slate-900 tracking-tighter">₹{item.subtotal || '0'}</p>
                         </div>
                       </div>
                     </div>
