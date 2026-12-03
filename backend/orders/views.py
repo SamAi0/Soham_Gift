@@ -19,7 +19,7 @@ class CartView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        session_id = request.query_params.get('session_id')
+        session_id = request.headers.get('X-Cart-Session') or request.query_params.get('session_id')
         if request.user.is_authenticated:
             cart, _ = Cart.objects.get_or_create(user=request.user)
         elif session_id:
@@ -94,7 +94,7 @@ class CartItemViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        session_id = self.request.query_params.get('session_id')
+        session_id = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
         if self.request.user.is_authenticated:
             return CartItem.objects.filter(cart__user=self.request.user)
         elif session_id:
@@ -102,7 +102,7 @@ class CartItemViewSet(viewsets.ModelViewSet):
         return CartItem.objects.none()
 
     def perform_create(self, serializer):
-        session_id = self.request.query_params.get('session_id')
+        session_id = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
         if self.request.user.is_authenticated:
             cart, _ = Cart.objects.get_or_create(user=self.request.user)
         elif session_id:
@@ -142,7 +142,7 @@ class CartItemViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def save_for_later(self, request, pk=None):
         item = self.get_object()
-        session_id = request.query_params.get('session_id')
+        session_id = request.headers.get('X-Cart-Session') or request.query_params.get('session_id')
         
         SaveForLater.objects.create(
             user=request.user if request.user.is_authenticated else None,
@@ -158,7 +158,7 @@ class SaveForLaterViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        session_id = self.request.query_params.get('session_id')
+        session_id = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
         if self.request.user.is_authenticated:
             return SaveForLater.objects.filter(user=self.request.user)
         elif session_id:
@@ -166,7 +166,7 @@ class SaveForLaterViewSet(viewsets.ModelViewSet):
         return SaveForLater.objects.none()
 
     def perform_create(self, serializer):
-        session_id = self.request.query_params.get('session_id')
+        session_id = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
         if self.request.user.is_authenticated:
             serializer.save(user=self.request.user)
         else:
@@ -175,7 +175,7 @@ class SaveForLaterViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def move_to_cart(self, request, pk=None):
         item = self.get_object()
-        session_id = request.query_params.get('session_id')
+        session_id = request.headers.get('X-Cart-Session') or request.query_params.get('session_id')
         if request.user.is_authenticated:
             cart, _ = Cart.objects.get_or_create(user=request.user)
         else:

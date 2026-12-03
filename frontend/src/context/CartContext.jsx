@@ -25,15 +25,13 @@ export const CartProvider = ({ children }) => {
     const fetchCart = useCallback(async (isMounted = { current: true }) => {
         setLoading(true);
         try {
-            const url = user ? 'orders/cart/' : `orders/cart/?session_id=${sessionId}`;
-            const res = await api.get(url);
+            const res = await api.get('orders/cart/');
             if (isMounted.current) {
                 setCart(res.data);
             }
             
             // Also fetch saved items
-            const savedUrl = user ? 'orders/save-for-later/' : `orders/save-for-later/?session_id=${sessionId}`;
-            const savedRes = await api.get(savedUrl);
+            const savedRes = await api.get('orders/save-for-later/');
             if (isMounted.current) {
                 setSavedItems(savedRes.data.results || savedRes.data);
             }
@@ -51,8 +49,11 @@ export const CartProvider = ({ children }) => {
         try {
             // Using the session_id approach on backend is cleaner
             await api.post('orders/merge-cart/', { session_id: sessionId });
-            // After merge, clear local session if desired, or just re-fetch
-            // For now, we'll just re-fetch to get the combined cart
+            // Rotate guest session ID after merge
+            const newSid = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            localStorage.setItem('cart_session_id', newSid);
             fetchCart();
         } catch (err) {
             console.error("Error merging guest cart", err);

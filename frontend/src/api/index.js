@@ -60,7 +60,7 @@ const getCookie = (name) => {
   return null;
 };
 
-// Request interceptor to attach Django CSRF token on unsafe methods
+// Request interceptor to attach Django CSRF token on unsafe methods & guest cart session header
 api.interceptors.request.use((config) => {
   const method = (config.method || '').toLowerCase();
   if (['post', 'put', 'patch', 'delete'].includes(method)) {
@@ -68,6 +68,10 @@ api.interceptors.request.use((config) => {
     if (csrfToken) {
       config.headers['X-CSRFToken'] = csrfToken;
     }
+  }
+  const cartSessionId = localStorage.getItem('cart_session_id');
+  if (cartSessionId) {
+    config.headers['X-Cart-Session'] = cartSessionId;
   }
   return config;
 });
