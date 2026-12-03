@@ -184,6 +184,12 @@ CSRF_TRUSTED_ORIGINS = [origin.strip().rstrip('/') for origin in CSRF_TRUSTED_OR
 CORS_ALLOW_ALL_ORIGINS = DEBUG  # Allow all in development
 CORS_ALLOW_CREDENTIALS = True
 
+from corsheaders.defaults import default_headers
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    'x-cart-session',
+]
+
 if not DEBUG:
     CSRF_COOKIE_SECURE = True
     CSRF_COOKIE_SAMESITE = 'None'
