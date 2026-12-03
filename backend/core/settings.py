@@ -189,6 +189,7 @@ CORS_ALLOW_HEADERS = [
     *default_headers,
     'x-cart-session',
 ]
+CORS_EXPOSE_HEADERS = ['X-CSRFToken']
 
 if not DEBUG:
     CSRF_COOKIE_SECURE = True

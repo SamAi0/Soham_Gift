@@ -80,5 +80,11 @@ class ProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = (permissions.IsAuthenticated,)
 
+    @method_decorator(ensure_csrf_cookie)
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        response['X-CSRFToken'] = get_token(request)
+        return response
+
     def get_object(self):
         return self.request.user

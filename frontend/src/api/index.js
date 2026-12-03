@@ -79,8 +79,9 @@ api.interceptors.request.use((config) => {
 // Response interceptor to handle global errors
 api.interceptors.response.use(
   (response) => {
-    if (response?.data?.csrf_token) {
-      sessionStorage.setItem('csrf_token', response.data.csrf_token);
+    const token = response?.data?.csrf_token || response?.headers?.['x-csrftoken'];
+    if (token) {
+      sessionStorage.setItem('csrf_token', token);
     }
     return response;
   },
