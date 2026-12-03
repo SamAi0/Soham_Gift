@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin-panel/
+Disallow: /checkout
+Disallow: /orders
+Disallow: /wishlist
+
+Sitemap: https://sohamgifting.com/sitemap.xml

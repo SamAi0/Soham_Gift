@@ -135,6 +135,29 @@ const Home = () => {
           name="description"
           content="Thoughtful gifts and memorable connections. Discover premium corporate gifting, custom-branded merchandise, and bulk gifting solutions across India."
         />
+        <link rel="canonical" href="https://sohamgifting.com/" />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'Soham Gifting',
+            url: 'https://sohamgifting.com',
+            logo: 'https://sohamgifting.com/logo.png',
+          })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'Soham Gifting',
+            url: 'https://sohamgifting.com',
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: 'https://sohamgifting.com/products?search={search_term_string}',
+              'query-input': 'required name=search_term_string',
+            },
+          })}
+        </script>
       </Helmet>
 
       {/* 1. PREMIUM HERO BANNER */}
