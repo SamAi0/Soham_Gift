@@ -274,10 +274,13 @@ class CreateOrderView(views.APIView):
         razorpay_order_id = None
         
         if payment_method == 'ONLINE':
+            amount_paise = int(total_amount * 100)
+            if amount_paise < 100:
+                return Response({"error": "Minimum order amount for online payment is ₹1.00 (100 paise)."}, status=status.HTTP_400_BAD_REQUEST)
             try:
                 client = get_razorpay_client()
                 razorpay_order = client.order.create({
-                    "amount": int(total_amount * 100),
+                    "amount": amount_paise,
                     "currency": "INR",
                     "payment_capture": "1"
                 })
@@ -349,6 +352,9 @@ class VerifyPaymentView(views.APIView):
         razorpay_order_id = request.data.get('razorpay_order_id')
         razorpay_payment_id = request.data.get('razorpay_payment_id')
         razorpay_signature = request.data.get('razorpay_signature')
+
+        if not razorpay_order_id or not razorpay_payment_id or not razorpay_signature:
+            return Response({"error": "Missing required Razorpay payment verification fields."}, status=status.HTTP_400_BAD_REQUEST)
 
         params_dict = {
             'razorpay_order_id': razorpay_order_id,

@@ -199,9 +199,18 @@ const Checkout = () => {
           theme: {
             color: "#D91656",
           },
+          modal: {
+            ondismiss: () => {
+              setIsProcessing(false);
+            },
+          },
         };
 
         const rzp1 = new window.Razorpay(options);
+        rzp1.on('payment.failed', (response) => {
+          setIsProcessing(false);
+          alert(response?.error?.description || "Payment failed. Please try again.");
+        });
         rzp1.open();
       } else {
         // Cash on Delivery
