@@ -27,7 +27,6 @@ import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import ProductCard from '../components/ProductCard';
 import BestSellersCarousel from '../components/BestSellersCarousel';
-import heroImage from '../assets/hero.png';
 
 // Import all client logos dynamically using Vite's glob import
 const clientLogos = import.meta.glob('../assets/CLINT Logo/*.{jpg,jpeg,png}', { eager: true });
@@ -215,7 +214,7 @@ const Home = () => {
             >
               <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-white p-2 sm:p-3 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.14)] border border-slate-100">
                 <img
-                  src={heroImage}
+                  src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=1200"
                   alt="Soham Gifting premium corporate gift box and customized merchandise"
                   className="w-full h-[210px] min-[375px]:h-[240px] sm:h-[360px] lg:h-[430px] object-cover rounded-xl sm:rounded-2xl"
                 />
