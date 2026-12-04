@@ -29,11 +29,14 @@ export const AuthProvider = ({ children }) => {
     useEffect(() => {
         if (!supabase) return;
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-            if (event === 'SIGNED_IN' && session?.access_token) {
+            if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.access_token) {
                 if (syncedTokenRef.current === session.access_token) return;
                 syncedTokenRef.current = session.access_token;
                 try {
-                    await api.post('auth/supabase-login/', { access_token: session.access_token });
+                    const res = await api.post('auth/supabase-login/', { access_token: session.access_token });
+                    if (res.data?.access) {
+                        localStorage.setItem('access_token', res.data.access);
+                    }
                     const profileResponse = await api.get('auth/profile/');
                     setUser(profileResponse.data);
                 } catch (err) {
@@ -57,6 +60,7 @@ export const AuthProvider = ({ children }) => {
             if (supabase) {
                 await supabase.auth.signOut().catch(() => {});
             }
+            localStorage.removeItem('access_token');
             syncedTokenRef.current = null;
             setUser(null);
             setLoading(false);
@@ -65,7 +69,10 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (username, password) => {
         try {
-            await api.post('auth/login/', { username, password });
+            const loginRes = await api.post('auth/login/', { username, password });
+            if (loginRes.data?.access) {
+                localStorage.setItem('access_token', loginRes.data.access);
+            }
 
             // After successful login, fetch the profile to get user data
             // This also verifies if the session cookie was correctly set and sent

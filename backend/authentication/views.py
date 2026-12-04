@@ -50,8 +50,7 @@ class MyTokenObtainPairView(TokenObtainPairView):
                 path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'],
             )
             
-            # Remove tokens from response body for extra security (stored in HttpOnly cookies)
-            response.data.pop('access', None)
+            # Keep access token in response body for Bearer fallback on mobile/cross-site
             response.data.pop('refresh', None)
             
             # Add a clear success indicator
@@ -214,6 +213,7 @@ class SupabaseLoginView(generics.GenericAPIView):
             {
                 "status": "success",
                 "message": "Authentication successful",
+                "access": str(refresh.access_token),
                 "csrf_token": get_token(request),
             },
             status=status.HTTP_200_OK,

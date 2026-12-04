@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserPlus, User, Mail, Lock, Phone, ArrowRight, ShieldCheck } from 'lucide-react';
@@ -15,15 +15,22 @@ const Register = () => {
     last_name: '',
   });
   const [error, setError] = useState('');
-  const { register } = useAuth();
+  const { user, register, login } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      navigate('/', { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(''); // Clear previous errors
     try {
       await register(formData);
-      navigate('/login');
+      await login(formData.username, formData.password);
+      navigate('/', { replace: true });
     } catch (err) {
       console.error('Registration error:', err);
       setError('Registration failed. The username or email might already be registered in our system.');

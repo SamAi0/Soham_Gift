@@ -62,6 +62,10 @@ const getCookie = (name) => {
 
 // Request interceptor to attach Django CSRF token on unsafe methods & guest cart session header
 api.interceptors.request.use((config) => {
+  const bearerToken = localStorage.getItem('access_token');
+  if (bearerToken && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${bearerToken}`;
+  }
   const method = (config.method || '').toLowerCase();
   if (['post', 'put', 'patch', 'delete'].includes(method)) {
     const csrfToken = getCookie('csrftoken') || sessionStorage.getItem('csrf_token');
