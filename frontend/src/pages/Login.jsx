@@ -3,13 +3,36 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LogIn, User, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import GoogleAuthButton from '../components/GoogleAuthButton';
+import { supabase } from '../lib/supabase';
 
 const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [resetMode, setResetMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetMessage, setResetMessage] = useState('');
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    setError('');
+    setResetMessage('');
+    if (!supabase) {
+      setError('Supabase is not configured.');
+      return;
+    }
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (resetError) {
+      setError(resetError.message);
+      return;
+    }
+    setResetMessage('Password reset link sent! Check your email inbox.');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -76,7 +99,7 @@ const Login = () => {
                   <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest group-focus-within:text-primary transition-colors flex items-center gap-2">
                     <Lock size={14} /> Security Key
                   </label>
-                  <button type="button" className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">Forgot Key?</button>
+                  <button type="button" onClick={() => { setResetMode(!resetMode); setError(''); setResetMessage(''); }} className="text-[10px] font-black text-primary uppercase tracking-widest hover:underline">Forgot Key?</button>
                </div>
               <div className="relative">
                 <input
@@ -97,6 +120,36 @@ const Login = () => {
               Authorize Access <ArrowRight size={22} className="group-hover:translate-x-2 transition-transform" />
             </button>
           </form>
+
+          <div className="my-6 flex items-center gap-4">
+            <div className="flex-1 h-px bg-slate-200"></div>
+            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">OR</span>
+            <div className="flex-1 h-px bg-slate-200"></div>
+          </div>
+
+          <GoogleAuthButton label="Sign in with Google" onError={setError} />
+
+          {resetMode && (
+            <form onSubmit={handleForgotPassword} className="mt-6 p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+              <p className="text-xs font-bold text-slate-600">Enter your email to receive a password reset link:</p>
+              {resetMessage && (
+                <div className="bg-emerald-50 text-emerald-700 p-3 rounded-xl text-xs font-bold border border-emerald-100">
+                  {resetMessage}
+                </div>
+              )}
+              <input
+                type="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                placeholder="name@company.com"
+                required
+                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:border-primary"
+              />
+              <button type="submit" className="w-full btn-primary py-3 text-sm">
+                Send Reset Link
+              </button>
+            </form>
+          )}
 
           <div className="mt-12 text-center">
             <p className="text-slate-400 font-medium mb-4">New to Soham Gift?</p>

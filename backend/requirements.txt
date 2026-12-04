@@ -30,3 +30,4 @@ Werkzeug
 pymupdf
 psd-tools
 reportlab>=4.0.0
+supabase>=2.34.1
