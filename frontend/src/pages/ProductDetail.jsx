@@ -1269,6 +1269,14 @@ const ProductDetail = () => {
           >
             {customizationConfig && !isCustomizing ? 'Personalize' : 'Add to Cart'}
           </button>
+          <a
+            href={`https://wa.me/918169975287?text=${encodeURIComponent(`Hi Soham Gift, I would like a bulk quote for ${product?.name || 'this product'}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-outline py-3 px-4 text-xs sm:text-sm whitespace-nowrap"
+          >
+            Bulk Quote
+          </a>
         </motion.div>
       )}
 
