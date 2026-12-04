@@ -45,17 +45,14 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-[85vh] py-10 sm:py-16 flex items-center justify-center bg-slate-50 relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="hidden sm:block absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px] -mr-60 -mt-60"></div>
-      <div className="hidden sm:block absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] -ml-40 -mb-40"></div>
-      
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="max-w-xl w-full mx-3 sm:mx-4 z-10"
+    <div className="min-h-[85vh] py-10 sm:py-16 flex items-center justify-center bg-slate-50">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="max-w-md w-full mx-3 sm:mx-4"
       >
-        <div className="bg-white rounded-2xl sm:rounded-[3rem] shadow-premium p-6 sm:p-10 md:p-16 border border-slate-100 relative overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm p-6 sm:p-10 border border-slate-200 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-2 bg-primary"></div>
           
           <div className="text-center mb-8 sm:mb-12">
@@ -115,7 +112,7 @@ const Login = () => {
 
             <button
               type="submit"
-              className="w-full btn-primary py-4 sm:py-5 text-base sm:text-xl flex items-center justify-center gap-3 group shadow-2xl shadow-primary/30"
+              className="w-full btn-primary py-3.5 text-base flex items-center justify-center gap-2 group"
             >
               Authorize Access <ArrowRight size={22} className="group-hover:translate-x-2 transition-transform" />
             </button>

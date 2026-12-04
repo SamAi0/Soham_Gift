@@ -40,10 +40,20 @@ class CartItemSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         ret = super().to_representation(instance)
         request = self.context.get('request')
+        owner_obj = getattr(instance, 'cart', None) or getattr(instance, 'order', None)
+        owner_id = getattr(owner_obj, 'user_id', None)
         if instance.customization_image and request:
-            ret['customization_image'] = request.build_absolute_uri(instance.customization_image.url)
+            if getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
+                from core.supabase_storage import get_owned_signed_url
+                ret['customization_image'] = get_owned_signed_url(instance.customization_image.name, request.user, owner_id)
+            else:
+                ret['customization_image'] = request.build_absolute_uri(instance.customization_image.url)
         if instance.logo_image and request:
-            ret['logo_image'] = request.build_absolute_uri(instance.logo_image.url)
+            if getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
+                from core.supabase_storage import get_owned_signed_url
+                ret['logo_image'] = get_owned_signed_url(instance.logo_image.name, request.user, owner_id)
+            else:
+                ret['logo_image'] = request.build_absolute_uri(instance.logo_image.url)
         return ret
 
 class CartSerializer(serializers.ModelSerializer):
@@ -85,10 +95,20 @@ class OrderItemSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         ret = super().to_representation(instance)
         request = self.context.get('request')
+        owner_obj = getattr(instance, 'cart', None) or getattr(instance, 'order', None)
+        owner_id = getattr(owner_obj, 'user_id', None)
         if instance.customization_image and request:
-            ret['customization_image'] = request.build_absolute_uri(instance.customization_image.url)
+            if getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
+                from core.supabase_storage import get_owned_signed_url
+                ret['customization_image'] = get_owned_signed_url(instance.customization_image.name, request.user, owner_id)
+            else:
+                ret['customization_image'] = request.build_absolute_uri(instance.customization_image.url)
         if instance.logo_image and request:
-            ret['logo_image'] = request.build_absolute_uri(instance.logo_image.url)
+            if getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
+                from core.supabase_storage import get_owned_signed_url
+                ret['logo_image'] = get_owned_signed_url(instance.logo_image.name, request.user, owner_id)
+            else:
+                ret['logo_image'] = request.build_absolute_uri(instance.logo_image.url)
         return ret
 
 class OrderSerializer(serializers.ModelSerializer):
