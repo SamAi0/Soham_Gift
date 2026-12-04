@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { UserPlus, User, Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
+import { UserPlus, User, Mail, Lock, Phone, ArrowRight, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 
@@ -9,6 +9,7 @@ const Register = () => {
   const [formData, setFormData] = useState({
     username: '',
     email: '',
+    phone: '',
     password: '',
     first_name: '',
     last_name: '',
@@ -112,6 +113,20 @@ const Register = () => {
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
                 className="w-full px-8 py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all outline-none text-slate-700 font-bold"
                 placeholder="name@company.com"
+                required
+              />
+            </div>
+
+            <div className="space-y-2 group">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 group-focus-within:text-primary transition-colors flex items-center gap-2">
+                <Phone size={14} /> Phone Number
+              </label>
+              <input
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                className="w-full px-8 py-5 bg-slate-50 border border-slate-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all outline-none text-slate-700 font-bold"
+                placeholder="+91 98765 43210"
                 required
               />
             </div>
