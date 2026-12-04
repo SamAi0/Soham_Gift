@@ -333,6 +333,9 @@ class CreateOrderView(views.APIView):
                 
                 cart.items.all().delete()
 
+            from core.email_utils import send_order_receipt_email
+            send_order_receipt_email(order)
+
             return Response({
                 "order_id": order.id,
                 "razorpay_order_id": razorpay_order_id,

@@ -30,9 +30,25 @@ class ContactCreateView(generics.CreateAPIView):
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
 
+    def perform_create(self, serializer):
+        instance = serializer.save()
+        from core.email_utils import send_inquiry_notification_email
+        send_inquiry_notification_email(
+            subject=f"New Contact Inquiry from {getattr(instance, 'name', 'Customer')}",
+            body=f"Name: {getattr(instance, 'name', '')}\nEmail: {getattr(instance, 'email', '')}\nMessage: {getattr(instance, 'message', '')}",
+        )
+
 class BulkOrderCreateView(generics.CreateAPIView):
     queryset = BulkOrder.objects.all()
     serializer_class = BulkOrderSerializer
+
+    def perform_create(self, serializer):
+        instance = serializer.save()
+        from core.email_utils import send_inquiry_notification_email
+        send_inquiry_notification_email(
+            subject=f"New Bulk Order Inquiry from {getattr(instance, 'company_name', getattr(instance, 'name', 'Customer'))}",
+            body=f"Details: {instance}",
+        )
 
 class AdminStatsView(APIView):
     permission_classes = [permissions.IsAdminUser]
