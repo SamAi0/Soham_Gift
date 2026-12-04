@@ -460,7 +460,7 @@ const ProductList = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+                  className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5"
                 >
                    {[1,2,3,4,5,6,7,8,9,10,11,12].map(n => <ProductCardSkeleton key={n} />)}
                 </motion.div>
@@ -471,7 +471,7 @@ const ProductList = () => {
                   animate={{ opacity: 1 }}
                   className={`${
                     viewMode === 'grid' 
-                      ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4' 
+                      ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5' 
                       : 'flex flex-col gap-4 sm:gap-6'
                   }`}
                 >
