@@ -6,8 +6,6 @@ const About = () => {
     <div className="pt-8 md:pt-12 bg-slate-50 min-h-screen">
       {/* Hero Section */}
       <section className="py-10 md:py-16 container-custom overflow-hidden relative">
-         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -mr-40 -mt-40"></div>
-         
          <div className="grid lg:grid-cols-2 gap-10 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -19,32 +17,27 @@ const About = () => {
                  Since 2019, Soham Gift has been at the forefront of the corporate gifting revolution in India, transforming simple exchanges into powerful brand statements.
                </p>
                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-white p-6 rounded-2xl shadow-premium border border-slate-100">
-                    <p className="text-3xl font-black text-slate-900 mb-1 tracking-tighter">500+</p>
-                    <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Enterprise Clients</p>
+                  <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 h-full">
+                    <p className="text-3xl font-bold text-slate-900 mb-1 tracking-tight">500+</p>
+                    <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Enterprise Clients</p>
                   </div>
-                  <div className="bg-white p-6 rounded-2xl shadow-premium border border-slate-100">
-                    <p className="text-3xl font-black text-slate-900 mb-1 tracking-tighter">10k+</p>
-                    <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Success Stories</p>
+                  <div className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 h-full">
+                    <p className="text-3xl font-bold text-slate-900 mb-1 tracking-tight">10k+</p>
+                    <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">Success Stories</p>
                   </div>
                </div>
             </motion.div>
-            <motion.div 
-               initial={{ opacity: 0, scale: 0.9 }}
-               animate={{ opacity: 1, scale: 1 }}
-               className="relative"
-            >
-               <div className="absolute -inset-4 bg-primary/20 rounded-[2.5rem] blur-2xl -z-10 animate-pulse"></div>
+            <div className="relative">
                <img 
                  src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&q=80&w=1200" 
-                 className="rounded-[2.5rem] shadow-3xl w-full h-[450px] object-cover"
+                 className="rounded-2xl shadow-md w-full h-[360px] sm:h-[420px] object-cover"
                  alt="Our Story"
                />
-               <div className="absolute bottom-6 left-6 glass-card p-6 border-white/50 max-w-[240px]">
+               <div className="absolute bottom-5 left-5 bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-slate-200 shadow-sm max-w-[240px]">
                   <Award className="text-primary mb-2" size={24} />
                   <p className="text-slate-900 font-bold leading-snug text-sm">Awarded Best Corporate Gifting Partner 2023</p>
                </div>
-            </motion.div>
+            </div>
          </div>
       </section>
 
@@ -71,13 +64,13 @@ const About = () => {
                    whileInView={{ opacity: 1, y: 0 }}
                    viewport={{ once: true }}
                    transition={{ delay: idx * 0.1 }}
-                   className="p-6 bg-white/5 rounded-[2rem] border border-white/10 hover:bg-white/10 transition-all duration-500 group"
+                   className="p-6 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors duration-200 group h-full flex flex-col"
                  >
-                    <div className="w-12 h-12 bg-primary/20 text-primary rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-white transition-all duration-500">
+                    <div className="w-12 h-12 bg-primary/20 text-primary rounded-xl flex items-center justify-center mb-5 group-hover:bg-primary group-hover:text-white transition-colors duration-200">
                        <item.icon size={22} />
                     </div>
                     <h4 className="text-lg font-bold text-white mb-2">{item.title}</h4>
-                    <p className="text-slate-400 text-xs leading-relaxed font-light">{item.desc}</p>
+                    <p className="text-slate-300 text-sm leading-relaxed">{item.desc}</p>
                  </motion.div>
                ))}
             </div>

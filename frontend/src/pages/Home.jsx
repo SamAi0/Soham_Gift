@@ -59,23 +59,22 @@ const Home = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
             >
-              <div className="flex flex-col gap-4 mb-6">
-                <span className="inline-flex items-center gap-2 py-2 px-4 rounded-full bg-white/10 backdrop-blur-md text-primary-light border border-white/10 text-[10px] font-black uppercase tracking-widest w-fit">
+              <div className="mb-5">
+                <span className="inline-flex items-center gap-2 py-1.5 px-3.5 rounded-full bg-white/10 backdrop-blur-md text-primary-light border border-white/10 text-xs font-semibold tracking-wide w-fit">
                   <Star size={12} className="fill-primary-light" /> #1 Corporate Gifting Partner
                 </span>
-                <span className="text-primary font-black uppercase tracking-[0.4em] text-[10px] ml-1">Premium Corporate Gifting</span>
               </div>
-              <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-[1.1] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white mb-5 leading-[1.12] tracking-tight">
                 Crafting <span className="text-primary italic font-serif">Unforgettable</span> Corporate Moments
               </h1>
-              <p className="text-lg text-slate-300 mb-8 max-w-xl leading-relaxed font-light">
+              <p className="text-base sm:text-lg text-slate-300 mb-7 max-w-xl leading-relaxed font-light">
                 Premium, customizable gifting solutions that transform professional relationships into lasting partnerships.
               </p>
-              <div className="flex flex-col sm:flex-row gap-5">
-                <Link to="/products" className="btn-primary py-5 px-10 text-lg group">
-                  Explore Collections <ChevronRight size={20} className="transition-transform group-hover:translate-x-1" />
+              <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-4">
+                <Link to="/products" className="btn-primary py-3.5 px-7 text-base group">
+                  Explore Collections <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link to="/contact" className="btn-outline border-white/20 text-white hover:bg-white hover:text-secondary py-5 px-10 text-lg">
+                <Link to="/contact" className="btn-outline border-white/25 text-white hover:bg-white hover:text-secondary py-3.5 px-7 text-base">
                   Get a Free Consultation
                 </Link>
               </div>
@@ -87,7 +86,7 @@ const Home = () => {
       {/* Featured Stats */}
       <section className="relative z-30 -mt-12 mb-6">
         <div className="container-home">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
             {[
               { label: 'Happy Clients', value: '500+', icon: User },
               { label: 'Gifts Delivered', value: '25k+', icon: Gift },
@@ -96,8 +95,8 @@ const Home = () => {
             ].map((stat, idx) => (
               <motion.div
                 key={idx}
-                whileHover={{ y: -5 }}
-                className="glass-card p-8 text-center flex flex-col items-center justify-center border-t-4 border-t-primary"
+                whileHover={{ y: -3 }}
+                className="glass-card p-5 sm:p-6 h-full text-center flex flex-col items-center justify-center border-t-4 border-t-primary"
               >
                 <div className="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center text-primary mb-4">
                   <stat.icon size={24} />

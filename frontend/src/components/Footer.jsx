@@ -23,7 +23,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-slate-900 text-white pt-10 pb-8 md:py-12 overflow-hidden relative border-t border-white/5">
+    <footer className="bg-slate-900 text-white pt-10 pb-20 sm:py-12 overflow-hidden relative border-t border-white/5">
       <div className="container-custom relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-10 mb-8">
           {/* Company Info */}
