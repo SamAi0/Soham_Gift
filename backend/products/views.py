@@ -50,7 +50,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         return self.serializer_class
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = super().get_queryset().select_related('category', 'brand').prefetch_related('images', 'variants')
         if not (self.request.user and self.request.user.is_staff):
             queryset = queryset.filter(is_active=True)
         category = self.request.query_params.get('category', None)

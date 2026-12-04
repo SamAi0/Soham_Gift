@@ -49,13 +49,14 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
       {/* Product Image Area */}
       <Link
         to={`/products/${product.slug}`}
-        className="relative block aspect-square bg-slate-50/70 p-2.5 sm:p-4 md:p-5 overflow-hidden"
+        className="relative block aspect-[4/3] bg-slate-50/70 p-2 sm:p-3 overflow-hidden"
         aria-label={`View ${product.name}`}
       >
         <img
           src={getImageUrl(product.image) || FALLBACK_IMAGE}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-contain transition-transform duration-500 ease-out sm:group-hover:scale-105"
           onError={(e) => {
             if (e.currentTarget.src !== FALLBACK_IMAGE) {

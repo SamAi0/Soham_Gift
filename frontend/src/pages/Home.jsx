@@ -84,28 +84,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Quick Occasion & Budget Filters */}
-      <section className="py-5 bg-white border-b border-slate-100">
-        <div className="container-home flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-          {[
-            { label: 'Diwali Gifts', to: '/products?search=Diwali' },
-            { label: 'Joining Kits', to: '/products?search=Joining' },
-            { label: 'Work Anniversary', to: '/products?search=Anniversary' },
-            { label: 'Under ₹500', to: '/products?max_price=500' },
-            { label: '₹500 – ₹1,500', to: '/products?min_price=500&max_price=1500' },
-            { label: '₹1,500+', to: '/products?min_price=1500' },
-          ].map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              className="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-50 hover:bg-primary hover:text-white text-slate-700 border border-slate-200 hover:border-primary transition-all duration-200"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* Featured Stats */}
       <section className="relative z-30 -mt-12 mb-6">
         <div className="container-home">
@@ -145,7 +123,7 @@ const Home = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {trendingProducts.length > 0 ? (
               trendingProducts.map((product, idx) => (
                 <motion.div
