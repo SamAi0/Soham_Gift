@@ -1,5 +1,7 @@
 import os
+import ssl
 import uuid
+import certifi
 import jwt
 from jwt import PyJWKClient
 from django.conf import settings
@@ -108,7 +110,8 @@ _jwks_client_cache = {}
 def _get_jwks_client(supabase_url: str) -> PyJWKClient:
     jwks_url = f"{supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json"
     if jwks_url not in _jwks_client_cache:
-        _jwks_client_cache[jwks_url] = PyJWKClient(jwks_url, cache_keys=True)
+        ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+        _jwks_client_cache[jwks_url] = PyJWKClient(jwks_url, cache_keys=True, ssl_context=ssl_ctx)
     return _jwks_client_cache[jwks_url]
 
 

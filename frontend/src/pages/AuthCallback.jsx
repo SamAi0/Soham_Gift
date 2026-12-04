@@ -1,32 +1,38 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      navigate('/', { replace: true });
+    }
+  }, [user, navigate]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const errDesc = params.get('error_description') || params.get('error');
     if (errDesc) {
       setError(errDesc);
-      const timer = setTimeout(() => navigate('/login'), 2500);
+      const timer = setTimeout(() => navigate('/login', { replace: true }), 2500);
       return () => clearTimeout(timer);
     }
 
     if (!supabase) {
-      navigate('/login');
+      navigate('/login', { replace: true });
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (data?.session) {
-        navigate('/', { replace: true });
-      } else {
-        navigate('/login', { replace: true });
-      }
-    });
+    const fallbackTimer = setTimeout(() => {
+      navigate('/login', { replace: true });
+    }, 8000);
+
+    return () => clearTimeout(fallbackTimer);
   }, [navigate]);
 
   return (
