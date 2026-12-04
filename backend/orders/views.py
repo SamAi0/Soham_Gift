@@ -379,6 +379,8 @@ class VerifyPaymentView(views.APIView):
                 order.status = 'CONFIRMED'
                 order.razorpay_payment_id = razorpay_payment_id
                 order.save()
+                from core.email_utils import send_payment_confirmation_email
+                send_payment_confirmation_email(order)
             return Response({"message": "Payment successful"})
         except Exception as e:
             logger.error(f"Payment Verification Error: {str(e)}")

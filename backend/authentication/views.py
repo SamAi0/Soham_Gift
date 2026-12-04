@@ -83,6 +83,11 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     throttle_scope = 'signup'
 
+    def perform_create(self, serializer):
+        user = serializer.save()
+        from core.email_utils import send_welcome_email
+        send_welcome_email(user)
+
 class ProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = (permissions.IsAuthenticated,)
@@ -196,6 +201,8 @@ class SupabaseLoginView(generics.GenericAPIView):
                     )
                     user.set_unusable_password()
                     user.save(update_fields=["password"])
+                    from core.email_utils import send_welcome_email
+                    send_welcome_email(user)
                 except IntegrityError:
                     user = User.objects.filter(email__iexact=email).first()
 
