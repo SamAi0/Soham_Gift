@@ -39,15 +39,19 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-6 rounded-xl transition-colors duration-200 active:scale-[0.99] shadow-sm flex items-center justify-center gap-2;
+    @apply bg-primary hover:bg-primary-dark text-white font-semibold min-h-[44px] sm:min-h-[48px] py-2.5 px-6 rounded-xl transition-colors duration-200 active:scale-[0.99] shadow-sm flex items-center justify-center gap-2;
   }
   
   .btn-outline {
-    @apply border-2 border-primary text-primary hover:bg-primary hover:text-white font-semibold py-3 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2;
+    @apply border-2 border-primary text-primary hover:bg-primary hover:text-white font-semibold min-h-[44px] sm:min-h-[48px] py-2.5 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2;
   }
 
   .btn-secondary {
-    @apply bg-secondary hover:bg-slate-800 text-white font-semibold py-3 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 shadow-sm;
+    @apply bg-secondary hover:bg-slate-800 text-white font-semibold min-h-[44px] sm:min-h-[48px] py-2.5 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 shadow-sm;
+  }
+
+  .input-standard {
+    @apply w-full min-h-[44px] sm:min-h-[48px] px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/10 outline-none transition-colors;
   }
   
   .glass-card {
@@ -106,3 +110,12 @@
   background-size: 40px 40px;
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
