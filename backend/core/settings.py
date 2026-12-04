@@ -203,8 +203,10 @@ if not DEBUG:
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-# Use Cloudinary for media storage in production if keys are provided
-if not DEBUG and os.environ.get('CLOUDINARY_CLOUD_NAME'):
+# Use Supabase Storage when configured, otherwise fall back to Cloudinary/local media
+if os.environ.get('SUPABASE_URL') and os.environ.get('SUPABASE_SERVICE_ROLE_KEY'):
+    DEFAULT_FILE_STORAGE = 'core.supabase_storage.SupabaseMediaStorage'
+elif not DEBUG and os.environ.get('CLOUDINARY_CLOUD_NAME'):
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
     CLOUDINARY_STORAGE = {
         'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME'),

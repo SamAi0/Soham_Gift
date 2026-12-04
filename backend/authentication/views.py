@@ -1,5 +1,12 @@
+import os
+import uuid
+import jwt
+from jwt import PyJWKClient
+from django.conf import settings
+from django.db import IntegrityError, transaction
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.models import User
 from django.utils.decorators import method_decorator
@@ -88,3 +95,118 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+_jwks_client_cache = {}
+
+
+def _get_jwks_client(supabase_url: str) -> PyJWKClient:
+    jwks_url = f"{supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json"
+    if jwks_url not in _jwks_client_cache:
+        _jwks_client_cache[jwks_url] = PyJWKClient(jwks_url, cache_keys=True)
+    return _jwks_client_cache[jwks_url]
+
+
+def _verify_supabase_jwt(token: str) -> dict:
+    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    if not supabase_url:
+        raise ValueError("SUPABASE_URL is not configured.")
+
+    jwks_client = _get_jwks_client(supabase_url)
+    signing_key = jwks_client.get_signing_key_from_jwt(token)
+    return jwt.decode(
+        token,
+        signing_key.key,
+        algorithms=["ES256", "RS256"],
+        audience="authenticated",
+        issuer=f"{supabase_url}/auth/v1",
+        options={"require": ["exp", "sub", "email"]},
+    )
+
+
+def _set_jwt_cookies(response: Response, access_token: str, refresh_token: str) -> None:
+    cookie_max_age = 24 * 60 * 60
+    refresh_cookie_max_age = 7 * 24 * 60 * 60
+    response.set_cookie(
+        key=settings.SIMPLE_JWT['AUTH_COOKIE'],
+        value=access_token,
+        max_age=cookie_max_age,
+        secure=settings.SIMPLE_JWT['AUTH_COOKIE_SECURE'],
+        httponly=settings.SIMPLE_JWT['AUTH_COOKIE_HTTP_ONLY'],
+        samesite=settings.SIMPLE_JWT['AUTH_COOKIE_SAMESITE'],
+        path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'],
+    )
+    response.set_cookie(
+        key=settings.SIMPLE_JWT['AUTH_COOKIE_REFRESH'],
+        value=refresh_token,
+        max_age=refresh_cookie_max_age,
+        secure=settings.SIMPLE_JWT['AUTH_COOKIE_SECURE'],
+        httponly=settings.SIMPLE_JWT['AUTH_COOKIE_HTTP_ONLY'],
+        samesite=settings.SIMPLE_JWT['AUTH_COOKIE_SAMESITE'],
+        path=settings.SIMPLE_JWT['AUTH_COOKIE_PATH'],
+    )
+
+
+class SupabaseLoginView(generics.GenericAPIView):
+    permission_classes = (permissions.AllowAny,)
+    throttle_scope = 'login'
+
+    @method_decorator(ensure_csrf_cookie)
+    def post(self, request):
+        token = request.data.get("access_token")
+        if not token:
+            return Response({"detail": "access_token is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            claims = _verify_supabase_jwt(token)
+        except jwt.ExpiredSignatureError:
+            return Response({"detail": "Supabase token has expired."}, status=status.HTTP_401_UNAUTHORIZED)
+        except (jwt.InvalidTokenError, Exception):
+            return Response({"detail": "Invalid Supabase token."}, status=status.HTTP_401_UNAUTHORIZED)
+
+        email = (claims.get("email") or "").strip().lower()
+        user_meta = claims.get("user_metadata") or {}
+        email_verified = claims.get("email_verified")
+        if email_verified is None:
+            email_verified = user_meta.get("email_verified", False)
+
+        if not email or email_verified is not True:
+            return Response(
+                {"detail": "Verified email is required for Google login."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        with transaction.atomic():
+            user = User.objects.filter(email__iexact=email).first()
+            if user is None:
+                base_username = email.split("@")[0][:24] or "user"
+                username = base_username
+                if User.objects.filter(username=username).exists():
+                    username = f"{base_username}_{uuid.uuid4().hex[:6]}"
+                full_name = (user_meta.get("full_name") or user_meta.get("name") or "").strip()
+                parts = full_name.split(" ", 1)
+                first_name = parts[0][:30] if parts else ""
+                last_name = parts[1][:30] if len(parts) > 1 else ""
+                try:
+                    user = User.objects.create_user(
+                        username=username,
+                        email=email,
+                        first_name=first_name,
+                        last_name=last_name,
+                    )
+                    user.set_unusable_password()
+                    user.save(update_fields=["password"])
+                except IntegrityError:
+                    user = User.objects.filter(email__iexact=email).first()
+
+        refresh = RefreshToken.for_user(user)
+        response = Response(
+            {
+                "status": "success",
+                "message": "Authentication successful",
+                "csrf_token": get_token(request),
+            },
+            status=status.HTTP_200_OK,
+        )
+        _set_jwt_cookies(response, str(refresh.access_token), str(refresh))
+        return response
