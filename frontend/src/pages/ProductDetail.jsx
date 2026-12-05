@@ -88,6 +88,8 @@ const ProductDetail = () => {
     }
   };
   const [showBulkDetails, setShowBulkDetails] = useState(false);
+  const [activeImage, setActiveImage] = useState(null);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   // UX Flow States
   const [designInstructions, setDesignInstructions] = useState('');
@@ -450,8 +452,9 @@ const ProductDetail = () => {
                     key="static-image"
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    src={getImageUrl(selectedVariant ? selectedVariant.image : product.image) || "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=1000"}
-                    className="w-full h-full max-h-[450px] object-contain p-8 transition-transform duration-700 hover:scale-105"
+                    onClick={() => setIsZoomed(true)}
+                    src={getImageUrl(activeImage || (selectedVariant?.image ? selectedVariant.image : product.image)) || "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=1000"}
+                    className="w-full h-full max-h-[450px] object-contain p-8 transition-transform duration-700 hover:scale-105 cursor-zoom-in"
                     alt={product.name}
                   />
                 )}
@@ -1258,11 +1261,12 @@ const ProductDetail = () => {
         >
           <div className="flex flex-col">
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Price for {quantity} units</span>
-            <span className="text-xl font-bold text-slate-900 tracking-tight">
-              <AnimatedPrice value={bulkPricing.total} />
+            <span className="text-xl font-bold text-secondary tracking-tight">
+              {bulkPricing.total <= 0 ? 'Call for Price' : <AnimatedPrice value={bulkPricing.total} />}
             </span>
           </div>
           <button
+            disabled={!customizationConfig && (product.stock <= 0 || bulkPricing.unitPrice <= 0)}
             onClick={() => {
               if (customizationConfig) {
                 const el = document.getElementById('add-to-cart-btn');
@@ -1276,7 +1280,7 @@ const ProductDetail = () => {
                 handleAddToCart();
               }
             }}
-            className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-primary/20"
+            className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-primary/20 disabled:opacity-50 disabled:pointer-events-none"
           >
             {customizationConfig && !isCustomizing ? 'Personalize' : 'Add to Cart'}
           </button>

@@ -14,6 +14,8 @@ const CustomizerControls = ({
 }) => {
   const colorInputRef = useRef(null);
   const [showPicker, setShowPicker] = useState(false);
+  const [activeStep, setActiveStep] = useState(1);
+  const [brandingMethod, setBrandingMethod] = useState('Screen Printing');
 
   const colorOptions = [
     { name: 'Black', value: '#000000' },
@@ -58,6 +60,51 @@ const CustomizerControls = ({
       <div className="space-y-6">
         <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-100 pb-2">1. Branding Assets</h3>
         
+        {/* 3-Step Studio Navigation */}
+        <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#F7F8FC] rounded-2xl border border-[#E9ECF2] mb-5">
+          {[
+            { id: 1, label: '1. Assets' },
+            { id: 2, label: '2. Text' },
+            { id: 3, label: '3. Notes' },
+          ].map((step) => (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => setActiveStep(step.id)}
+              className={`py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
+                activeStep === step.id
+                  ? 'bg-[#0E172D] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-[#D71656]'
+              }`}
+            >
+              {step.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Branding Method */}
+        <div className="mb-4">
+          <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">
+            Branding Method
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {['Screen Printing', 'Laser Engraving', 'UV Print', 'Embroidery'].map((method) => (
+              <button
+                key={method}
+                type="button"
+                onClick={() => setBrandingMethod(method)}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors ${
+                  brandingMethod === method
+                    ? 'bg-[#D71656]/10 border-[#D71656] text-[#D71656]'
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                {method}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Branding Color */}
         <section className="space-y-3 relative">
           <div className="flex items-center justify-between">
