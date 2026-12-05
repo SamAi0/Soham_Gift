@@ -558,6 +558,7 @@ const ProductList = () => {
                             className="w-full h-full object-contain transition-all duration-500 ease-in-out group-hover:scale-105"
                             alt={product.name}
                             loading="lazy"
+                            decoding="async"
                           />
                           
                           {/* Badges */}

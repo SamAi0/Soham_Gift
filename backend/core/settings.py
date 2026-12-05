@@ -113,12 +113,15 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 if DATABASE_URL:
+    if 'pooler.supabase.com:5432' in DATABASE_URL:
+        DATABASE_URL = DATABASE_URL.replace('pooler.supabase.com:5432', 'pooler.supabase.com:6543')
     DATABASES = {
         'default': dj_database_url.config(
             default=DATABASE_URL,
             conn_max_age=0
         )
     }
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 elif not DEBUG:
     from django.core.exceptions import ImproperlyConfigured
     raise ImproperlyConfigured("DATABASE_URL environment variable is required when DEBUG is False.")
