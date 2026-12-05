@@ -620,13 +620,13 @@ const ProductDetail = () => {
                             <span className="text-slate-400 line-through font-medium mr-2">₹{product.price}</span>
                           )}
                           <span className="text-5xl font-bold text-slate-900 tracking-tighter">
-                            <AnimatedPrice value={bulkPricing.unitPrice} />
+                            {bulkPricing.unitPrice <= 0 ? 'Call for Price' : <AnimatedPrice value={bulkPricing.unitPrice} />}
                           </span>
                           {bulkPricing.discount > 0 && (
                             <span className="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded-lg">-{bulkPricing.discount}% Bulk Discount</span>
                           )}
                         </div>
-                        {quantity > 1 && (
+                        {quantity > 1 && bulkPricing.unitPrice > 0 && (
                           <div className="flex items-center gap-2">
                             <span className="text-slate-500 text-sm font-medium">
                               Subtotal: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
@@ -1006,7 +1006,7 @@ const ProductDetail = () => {
                       <div className="p-8">
                         <h4 className="font-bold text-slate-900 mb-2 group-hover:text-primary transition-colors truncate">{rel.name}</h4>
                         <div className="flex items-center justify-between">
-                          <p className="text-xl font-bold text-slate-900">{parseFloat(rel.price) === 0 ? "Rs. Call" : `₹${rel.price}`}</p>
+                          <p className="text-xl font-bold text-slate-900">{parseFloat(rel.price) <= 0 ? "Call for Price" : `₹${rel.price}`}</p>
                           <StarRating rating={parseFloat(rel.average_rating)} size={10} />
                         </div>
                       </div>

@@ -137,7 +137,7 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
         <div className="mt-auto pt-2.5 sm:pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
             <span className="text-sm sm:text-base md:text-lg font-bold text-secondary whitespace-nowrap">
-              {displayPrice === 0 ? 'On Request' : `₹${displayPrice.toLocaleString('en-IN')}`}
+              {displayPrice <= 0 ? 'Call for Price' : `₹${displayPrice.toLocaleString('en-IN')}`}
             </span>
             {hasDiscount && (
               <span className="text-[11px] sm:text-xs text-slate-400 line-through whitespace-nowrap">
