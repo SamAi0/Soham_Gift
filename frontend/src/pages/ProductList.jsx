@@ -608,23 +608,25 @@ const ProductList = () => {
 
                         <div className="p-3.5 sm:p-4 flex flex-col flex-grow">
                           <div className="flex justify-between items-start mb-1">
-                            <p className="text-primary text-[10px] font-bold uppercase tracking-wider truncate">{product.category_name}</p>
+                            <p className="text-primary text-[10px] font-bold uppercase tracking-wider truncate h-4">{product.category_name || '\u00A0'}</p>
                           </div>
-                          <h3 className="text-sm sm:text-base font-bold text-secondary mb-1 group-hover:text-primary transition-colors line-clamp-2 min-h-[2.5rem]">
+                          <h3 className="text-sm sm:text-base font-bold text-secondary mb-2 group-hover:text-primary transition-colors line-clamp-2 h-[2.5rem] leading-[1.25rem] overflow-hidden">
                             {product.name}
                           </h3>
                           
                           <div className="mt-auto pt-2.5 border-t border-slate-100">
-                            {product.review_count > 0 && (
-                              <div className="flex items-center gap-1 mb-1.5">
-                                <div className="flex text-amber-400 gap-0.5">
-                                  {[...Array(5)].map((_, i) => (
-                                    <Star key={i} size={12} fill={i < Math.round(product.average_rating) ? "currentColor" : "none"} className={i < Math.round(product.average_rating) ? "text-amber-400" : "text-slate-200"} />
-                                  ))}
-                                </div>
-                                <span className="text-[11px] font-semibold text-slate-500">({product.review_count})</span>
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1 mb-1.5 h-4">
+                              {product.review_count > 0 && (
+                                <>
+                                  <div className="flex text-amber-400 gap-0.5">
+                                    {[...Array(5)].map((_, i) => (
+                                      <Star key={i} size={12} fill={i < Math.round(product.average_rating) ? "currentColor" : "none"} className={i < Math.round(product.average_rating) ? "text-amber-400" : "text-slate-200"} />
+                                    ))}
+                                  </div>
+                                  <span className="text-[11px] font-semibold text-slate-500">({product.review_count})</span>
+                                </>
+                              )}
+                            </div>
                             
                             <div className="flex justify-between items-center gap-2">
                               <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
