@@ -1,4 +1,4 @@
-import { Heart, Target, TrendingUp, ShieldCheck, Award, Zap, Users } from 'lucide-react';
+import { Heart, Target, TrendingUp, ShieldCheck, Award, Zap, Users, Sparkles, Truck, PackageCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
@@ -106,6 +106,29 @@ const About = () => {
                  To be the global benchmark for corporate gifting, expressing gratitude through curated, impactful gifts.
                </p>
             </motion.div>
+         </div>
+      </section>
+
+      {/* Why Choose Soham Gifting */}
+      <section className="py-12 container-custom">
+         <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="text-primary font-semibold uppercase tracking-widest text-xs mb-2 inline-block">Why Choose Us</span>
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">Why Choose Soham Gifting</h2>
+         </div>
+         <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { icon: Sparkles, title: 'Personalised Solutions', desc: 'Tailored corporate gift hampers and custom branding designed around your brand identity.' },
+              { icon: Truck, title: 'Reliable Delivery', desc: 'Dependable pan-India logistics ensuring your corporate gifts arrive safely and on schedule.' },
+              { icon: PackageCheck, title: 'Thoughtful Curation', desc: 'Carefully selected products that leave a lasting impression on clients and teams.' },
+            ].map((item) => (
+              <div key={item.title} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-full flex flex-col">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                  <item.icon size={22} />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">{item.title}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
          </div>
       </section>
 

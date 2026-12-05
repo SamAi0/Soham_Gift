@@ -347,6 +347,13 @@ const Navbar = () => {
 
                         <div className="p-2">
                           <Link
+                            to="/profile"
+                            onClick={() => setIsUserDropdownOpen(false)}
+                            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-primary/5 hover:text-primary transition-colors"
+                          >
+                            <User size={16} /> My Profile
+                          </Link>
+                          <Link
                             to="/orders"
                             onClick={() => setIsUserDropdownOpen(false)}
                             className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-primary/5 hover:text-primary transition-colors"
@@ -629,6 +636,13 @@ const Navbar = () => {
                   >
                     <Heart size={18} className="text-primary" />
                     <span>Wishlist</span>
+                  </Link>
+                  <Link
+                    to="/profile"
+                    onClick={handleNavLinkClick}
+                    className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <User size={18} className="text-slate-400" /> My Profile
                   </Link>
                   <Link
                     to="/orders"
