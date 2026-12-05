@@ -22,6 +22,8 @@ const Checkout = lazy(() => import('./pages/Checkout'));
 const MyOrders = lazy(() => import('./pages/MyOrders'));
 const Wishlist = lazy(() => import('./pages/Wishlist'));
 const BulkOrders = lazy(() => import('./pages/BulkOrders'));
+const QuotationBuilder = lazy(() => import('./pages/QuotationBuilder'));
+const MyQuotations = lazy(() => import('./pages/MyQuotations'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 
@@ -30,6 +32,7 @@ const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
 const ProductManagement = lazy(() => import('./pages/admin/ProductManagement'));
 const OrderManagement = lazy(() => import('./pages/admin/OrderManagement'));
+const AdminQuotations = lazy(() => import('./pages/admin/AdminQuotations'));
 
 const LoadingFallback = () => (
   <div className="flex justify-center items-center h-screen">
@@ -51,6 +54,7 @@ function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="products" element={<ProductManagement />} />
             <Route path="orders" element={<OrderManagement />} />
+            <Route path="quotations" element={<AdminQuotations />} />
           </Route>
 
           {/* Public & Protected User Routes */}
@@ -80,6 +84,8 @@ function App() {
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
             <Route path="/orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+            <Route path="/quotations/new" element={<QuotationBuilder />} />
+            <Route path="/my-quotations" element={<ProtectedRoute><MyQuotations /></ProtectedRoute>} />
             <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
           </Route>
