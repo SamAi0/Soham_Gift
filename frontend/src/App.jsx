@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Outlet } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
@@ -38,6 +39,7 @@ const LoadingFallback = () => (
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <Suspense fallback={<LoadingFallback />}>
         <Routes>
           {/* Admin Routes */}
@@ -83,6 +85,7 @@ function App() {
           </Route>
         </Routes>
       </Suspense>
+    </MotionConfig>
   );
 }
 

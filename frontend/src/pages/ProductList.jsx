@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Filter, Package, LayoutGrid, List, ChevronRight, X, Star } from 'lucide-react';
-import { fetchProducts, fetchCategories, getImageUrl } from '../api';
+import { Search, Filter, Package, LayoutGrid, List, ChevronRight, X, Star, Heart, ShoppingCart, Eye, Check } from 'lucide-react';
+import { fetchProducts, fetchCategories, getImageUrl, addToWishlist, removeFromWishlist, fetchWishlist } from '../api';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { ProductCardSkeleton } from '../components/Skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceSearch from '../components/VoiceSearch';
@@ -19,6 +21,60 @@ const ProductList = () => {
   const [sortBy, setSortBy] = useState(searchParams.get('ordering') || '-created_at');
   const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get('page')) || 1);
   const [totalCount, setTotalCount] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(24);
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [addingId, setAddingId] = useState(null);
+  const [addedId, setAddedId] = useState(null);
+  const [wishlistIds, setWishlistIds] = useState(new Set());
+  const { addToCart } = useCart();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (!user) return;
+    fetchWishlist()
+      .then((res) => {
+        const items = res.data?.results || res.data || [];
+        setWishlistIds(new Set(items.map((w) => w.product || w.product_details?.id)));
+      })
+      .catch(() => {});
+  }, [user]);
+
+  const handleQuickAdd = async (e, product) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const price = parseFloat(product.discount_price || product.price || 0);
+    if (addingId === product.id || price <= 0 || product.is_bulk_only) return;
+    setAddingId(product.id);
+    try {
+      await addToCart(product.id, 1);
+      setAddedId(product.id);
+      setTimeout(() => setAddedId(null), 1500);
+    } finally {
+      setAddingId(null);
+    }
+  };
+
+  const handleToggleWishlist = async (e, product) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) return;
+    const isSaved = wishlistIds.has(product.id);
+    try {
+      if (isSaved) {
+        await removeFromWishlist(product.id);
+        setWishlistIds((prev) => {
+          const next = new Set(prev);
+          next.delete(product.id);
+          return next;
+        });
+      } else {
+        await addToWishlist(product.id);
+        setWishlistIds((prev) => new Set(prev).add(product.id));
+      }
+    } catch {
+      // ignore
+    }
+  };
   
   // Advanced Filter States
   const [isAvailable, setIsAvailable] = useState(searchParams.get('is_available') === 'true');
@@ -67,6 +123,7 @@ const ProductList = () => {
         const prodRes = await fetchProducts(params);
         setProducts(prodRes.data.results || prodRes.data);
         setTotalCount(prodRes.data.count || (prodRes.data.results ? prodRes.data.results.length : prodRes.data.length));
+        setVisibleCount(24);
       } catch (error) {
         console.error("Error loading products:", error);
       } finally {
@@ -460,7 +517,7 @@ const ProductList = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-4 sm:gap-5"
+                  className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"
                 >
                    {[1,2,3,4,5,6,7,8,9,10,11,12].map(n => <ProductCardSkeleton key={n} />)}
                 </motion.div>
@@ -471,11 +528,19 @@ const ProductList = () => {
                   animate={{ opacity: 1 }}
                   className={`${
                     viewMode === 'grid' 
-                      ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-4 sm:gap-5' 
+                      ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5' 
                       : 'flex flex-col gap-4 sm:gap-6'
                   }`}
                 >
-                  {products.map((product, idx) => (
+                  {products.slice(0, visibleCount).map((product, idx) => {
+                    const regularPrice = parseFloat(product.price || 0);
+                    const discPrice = parseFloat(product.discount_price || 0);
+                    const activePrice = discPrice > 0 && discPrice < regularPrice ? discPrice : regularPrice;
+                    const discountPct = discPrice > 0 && discPrice < regularPrice
+                      ? Math.round(((regularPrice - discPrice) / regularPrice) * 100)
+                      : 0;
+                    const isWishlisted = wishlistIds.has(product.id);
+                    return (
                     <Link 
                       key={product.id}
                       to={`/products/${product.slug}`}
@@ -484,75 +549,118 @@ const ProductList = () => {
                       <motion.div 
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.03, duration: 0.5, ease: "easeOut" }}
-                        className={`bg-white rounded-2xl md:rounded-3xl border border-slate-100 hover:border-primary/20 transition-all duration-500 ease-out overflow-hidden shadow-sm hover:shadow-premium-hover hover:-translate-y-1 hover:scale-[1.02] flex flex-col focus-within:ring-2 focus-within:ring-primary focus-within:outline-none ${viewMode === 'list' ? 'md:flex-row' : 'h-full'}`}
+                        transition={{ delay: Math.min(idx, 12) * 0.03, duration: 0.4, ease: "easeOut" }}
+                        className={`bg-white rounded-2xl md:rounded-3xl border border-slate-100 hover:border-primary/20 transition-all duration-300 ease-out overflow-hidden shadow-sm hover:shadow-premium-hover hover:-translate-y-1 flex flex-col focus-within:ring-2 focus-within:ring-primary focus-within:outline-none ${viewMode === 'list' ? 'md:flex-row' : 'h-full'}`}
                       >
-                        <div className={`relative overflow-hidden bg-white flex items-center justify-center ${viewMode === 'list' ? 'md:w-64 flex-shrink-0 p-4 aspect-square md:aspect-auto' : 'aspect-square p-4 sm:p-6'}`}>
+                        <div className={`relative overflow-hidden bg-white flex items-center justify-center ${viewMode === 'list' ? 'md:w-64 flex-shrink-0 p-4 aspect-square md:aspect-auto' : 'aspect-square p-4 sm:p-5'}`}>
                           <img 
                             src={getImageUrl(product.image) || `https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=800&q=80`} 
-                            className="w-full h-full object-contain transition-all duration-700 ease-in-out group-hover:scale-105"
+                            className="w-full h-full object-contain transition-all duration-500 ease-in-out group-hover:scale-105"
                             alt={product.name}
                             loading="lazy"
                           />
                           
                           {/* Badges */}
-                          <div className="absolute top-3 left-3 flex flex-col gap-2">
-                            {product.badge_text ? (
+                          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
+                            {product.badge_text && (
                               <div 
-                                className="text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-widest z-10 shadow-lg text-white"
+                                className="text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-widest shadow-sm text-white"
                                 style={{ backgroundColor: product.badge_color || 'var(--color-primary)' }}
                               >
                                 {product.badge_text}
                               </div>
-                            ) : null}
+                            )}
+                            {discountPct > 0 && (
+                              <div className="text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-primary text-white shadow-sm">
+                                {discountPct}% OFF
+                              </div>
+                            )}
                           </div>
 
-                          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-                             <div className="bg-white text-slate-900 font-bold px-6 py-2.5 rounded-xl text-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                               Quick View
-                             </div>
+                          {/* Top-right Actions: Wishlist & Quick View */}
+                          <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5 z-10">
+                            {user && (
+                              <button
+                                type="button"
+                                onClick={(e) => handleToggleWishlist(e, product)}
+                                aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+                                className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-colors ${
+                                  isWishlisted ? 'bg-primary text-white border-primary' : 'bg-white/95 text-secondary hover:text-primary border-slate-200'
+                                }`}
+                              >
+                                <Heart size={14} className={isWishlisted ? 'fill-current' : ''} />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setQuickViewProduct(product);
+                              }}
+                              aria-label={`Quick view ${product.name}`}
+                              className="w-8 h-8 rounded-full bg-white/95 text-secondary hover:bg-secondary hover:text-white border border-slate-200 flex items-center justify-center shadow-sm transition-colors"
+                            >
+                              <Eye size={14} />
+                            </button>
                           </div>
                         </div>
 
-                        <div className="p-5 flex flex-col flex-grow">
+                        <div className="p-3.5 sm:p-4 flex flex-col flex-grow">
                           <div className="flex justify-between items-start mb-1">
-                            <p className="text-primary text-[9px] font-black uppercase tracking-widest">{product.category_name}</p>
+                            <p className="text-primary text-[10px] font-bold uppercase tracking-wider truncate">{product.category_name}</p>
                           </div>
-                          <h3 className="text-base font-bold text-slate-900 mb-0.5 group-hover:text-primary transition-colors line-clamp-2">
+                          <h3 className="text-sm sm:text-base font-bold text-secondary mb-1 group-hover:text-primary transition-colors line-clamp-2 min-h-[2.5rem]">
                             {product.name}
                           </h3>
-                          <p className="text-slate-500 text-xs mb-1 line-clamp-2 leading-relaxed font-light">
-                            {product.description}
-                          </p>
                           
-                          <div className="mt-auto pt-2 border-t border-slate-50">
-                            <div className="flex items-center gap-1.5 mb-1">
-                              <div className="flex text-accent gap-0.5">
-                                 {[...Array(5)].map((_, i) => (
-                                   <Star key={i} size={16} fill={i < Math.floor(product.average_rating) ? "currentColor" : "none"} className={i < Math.floor(product.average_rating) ? "text-accent" : "text-slate-200"} />
-                                 ))}
+                          <div className="mt-auto pt-2.5 border-t border-slate-100">
+                            {product.review_count > 0 && (
+                              <div className="flex items-center gap-1 mb-1.5">
+                                <div className="flex text-amber-400 gap-0.5">
+                                  {[...Array(5)].map((_, i) => (
+                                    <Star key={i} size={12} fill={i < Math.round(product.average_rating) ? "currentColor" : "none"} className={i < Math.round(product.average_rating) ? "text-amber-400" : "text-slate-200"} />
+                                  ))}
+                                </div>
+                                <span className="text-[11px] font-semibold text-slate-500">({product.review_count})</span>
                               </div>
-                              <span className="text-xs font-bold text-slate-500">({product.review_count})</span>
-                            </div>
+                            )}
                             
-                            <div className="flex justify-between items-center">
-                              <div className="flex items-center gap-2">
-                                <p className="text-xl font-bold text-slate-900 tracking-tight">{parseFloat(product.discount_price || product.price) <= 0 ? "Call for Price" : `₹${product.discount_price || product.price}`}</p>
-                                {product.discount_price && (
-                                  <p className="text-xs text-slate-400 line-through">₹{product.price}</p>
+                            <div className="flex justify-between items-center gap-2">
+                              <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
+                                <p className="text-base sm:text-lg font-bold text-secondary tracking-tight">
+                                  {activePrice <= 0 ? "Call for Price" : `₹${activePrice.toLocaleString('en-IN')}`}
+                                </p>
+                                {discountPct > 0 && (
+                                  <p className="text-[11px] text-slate-400 line-through">₹{regularPrice.toLocaleString('en-IN')}</p>
                                 )}
                               </div>
-                              <div 
-                                className="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all shadow-sm"
-                              >
-                                 <ChevronRight size={18} />
-                              </div>
+                              {activePrice > 0 && !product.is_bulk_only ? (
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleQuickAdd(e, product)}
+                                  disabled={addingId === product.id}
+                                  aria-label={`Add ${product.name} to cart`}
+                                  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shadow-sm shrink-0 ${
+                                    addedId === product.id
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-[#F9FAFB] text-secondary hover:bg-primary hover:text-white border border-slate-200/80'
+                                  }`}
+                                >
+                                  {addedId === product.id ? <Check size={16} /> : <ShoppingCart size={16} />}
+                                </button>
+                              ) : (
+                                <div className="w-9 h-9 rounded-xl bg-[#F9FAFB] text-slate-500 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all shadow-sm shrink-0">
+                                  <ChevronRight size={16} />
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
                       </motion.div>
                     </Link>
-                  ))}
+                    );
+                  })}
                 </motion.div>
               ) : (
                 <motion.div 
@@ -575,9 +683,93 @@ const ProductList = () => {
               )}
             </AnimatePresence>
 
+            {/* Load More Pagination */}
+            {!loading && visibleCount < products.length && (
+              <div className="mt-10 flex flex-col items-center gap-3">
+                <p className="text-xs font-medium text-slate-500">
+                  Showing {Math.min(visibleCount, products.length)} of {products.length} gifts
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 24)}
+                  className="px-8 py-3 rounded-2xl bg-secondary text-white font-bold text-sm hover:bg-primary transition-colors shadow-sm"
+                >
+                  Load More Gifts
+                </button>
+              </div>
+            )}
+
           </main>
         </div>
       </div>
+
+      {/* Quick View Modal */}
+      {quickViewProduct && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Quick view ${quickViewProduct.name}`}
+          className="fixed inset-0 z-50 bg-secondary/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setQuickViewProduct(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-100 grid grid-cols-1 sm:grid-cols-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-white p-6 flex items-center justify-center aspect-square border-b sm:border-b-0 sm:border-r border-slate-100">
+              <img
+                src={getImageUrl(quickViewProduct.image) || `https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=800&q=80`}
+                alt={quickViewProduct.name}
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                    {quickViewProduct.category_name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewProduct(null)}
+                    aria-label="Close quick view"
+                    className="p-1.5 rounded-full hover:bg-slate-100 text-slate-500"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+                <h3 className="text-xl font-bold text-secondary mb-3 leading-snug">
+                  {quickViewProduct.name}
+                </h3>
+                <p className="text-2xl font-bold text-secondary mb-4">
+                  {parseFloat(quickViewProduct.discount_price || quickViewProduct.price || 0) <= 0
+                    ? 'Call for Price'
+                    : `₹${parseFloat(quickViewProduct.discount_price || quickViewProduct.price).toLocaleString('en-IN')}`}
+                </p>
+              </div>
+              <div className="flex flex-col gap-2.5 pt-4 border-t border-slate-100">
+                {parseFloat(quickViewProduct.discount_price || quickViewProduct.price || 0) > 0 && !quickViewProduct.is_bulk_only && (
+                  <button
+                    type="button"
+                    onClick={(e) => handleQuickAdd(e, quickViewProduct)}
+                    className="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-dark transition-colors flex items-center justify-center gap-2"
+                  >
+                    <ShoppingCart size={16} />
+                    {addedId === quickViewProduct.id ? 'Added to Cart' : 'Add to Cart'}
+                  </button>
+                )}
+                <Link
+                  to={`/products/${quickViewProduct.slug}`}
+                  onClick={() => setQuickViewProduct(null)}
+                  className="w-full py-3 rounded-xl bg-secondary text-white font-bold text-sm hover:bg-secondary/90 transition-colors text-center"
+                >
+                  View Full Details
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

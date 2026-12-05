@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { 
   LayoutDashboard, 
@@ -16,7 +16,7 @@ const AdminLayout = ({ children }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
   const menuItems = [
     { name: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/admin-panel' },
@@ -93,14 +93,14 @@ const AdminLayout = ({ children }) => {
               <p className="text-sm font-medium">Super Admin</p>
               <p className="text-xs text-gray-500">admin@sohamgift.com</p>
             </div>
-            <div className="w-10 h-10 rounded-full bg-[#D91656] flex items-center justify-center font-bold">
-              A
+            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold text-white">
+              {(user?.first_name?.[0] || user?.username?.[0] || 'A').toUpperCase()}
             </div>
           </div>
         </header>
         
-        <div className="p-8">
-          {children}
+        <div className="p-4 sm:p-8">
+          {children || <Outlet />}
         </div>
       </main>
     </div>

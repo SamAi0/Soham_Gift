@@ -522,6 +522,11 @@ const Checkout = () => {
                      </>
                    )}
                  </button>
+                 {checkoutError && (
+                   <div role="alert" className="mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-400/30 text-red-200 text-xs font-medium leading-relaxed">
+                     {checkoutError}
+                   </div>
+                 )}
                  
                  <div className="flex items-center justify-center gap-4 py-4 border-t border-white/5 mt-6">
                     <div className="flex flex-col items-center">

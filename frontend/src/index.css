@@ -3,22 +3,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #D91656; /* A more sophisticated, vibrant berry red */
+  --color-primary: #D71656; /* Signature Pink */
   --color-primary-dark: #A00E3E;
   --color-primary-light: #FF4D8D;
-  --color-secondary: #0F172A;
-  --color-accent: #F59E0B;
+  --color-secondary: #0E172D; /* Primary Navy */
+  --color-bg-light: #F9FAFB;
+  --color-primary-rgb: 215, 22, 86;
   
   --font-sans: "Inter", "system-ui", "sans-serif";
   --font-display: "Outfit", "sans-serif";
 
-  --shadow-premium: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
-  --shadow-premium-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.12);
+  --shadow-premium: 0 20px 25px -5px rgba(14, 23, 45, 0.05), 0 10px 10px -5px rgba(14, 23, 45, 0.02);
+  --shadow-premium-hover: 0 25px 50px -12px rgba(14, 23, 45, 0.12);
 }
 
 @layer base {
   body {
-    @apply bg-white text-slate-900 font-sans antialiased selection:bg-primary/20 selection:text-primary;
+    @apply bg-white text-secondary font-sans antialiased selection:bg-primary/20 selection:text-primary;
   }
   
   h1, h2, h3, h4, h5, h6 {

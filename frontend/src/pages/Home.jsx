@@ -39,7 +39,7 @@ const Home = () => {
       <section className="relative min-h-[60vh] flex items-center bg-secondary overflow-hidden">
         {/* Abstract Background Elements */}
         <div className="absolute top-0 right-0 w-1/2 h-full z-0 opacity-20 hidden lg:block">
-          <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-blue-500 rounded-full blur-[100px]"></div>
+          <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-primary/30 rounded-full blur-[100px]"></div>
         </div>
 
         <div className="absolute inset-0 z-0">
@@ -164,15 +164,17 @@ const Home = () => {
 
                       <div className="p-4 sm:p-6">
                         <p className="text-primary text-[8px] sm:text-[10px] font-black uppercase tracking-[0.2em] mb-1.5 sm:mb-2">{product.category_name}</p>
-                        <h3 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
+                        <h3 className="text-sm sm:text-base md:text-lg font-bold text-secondary mb-2 sm:mb-3 group-hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
                         <div className="flex justify-between items-center pt-3 sm:pt-4 border-t border-slate-100">
                           <div className="flex items-center gap-1.5 sm:gap-2">
-                            <span className="text-base sm:text-lg md:text-xl font-bold text-slate-900">₹{product.price}</span>
-                            {product.discount_price && (
-                              <span className="text-[10px] sm:text-xs text-slate-400 line-through">₹{product.discount_price}</span>
+                            <span className="text-base sm:text-lg md:text-xl font-bold text-secondary">
+                              {parseFloat(product.discount_price || product.price) <= 0 ? 'Call for Price' : `₹${product.discount_price || product.price}`}
+                            </span>
+                            {parseFloat(product.discount_price) > 0 && parseFloat(product.discount_price) < parseFloat(product.price) && (
+                              <span className="text-[10px] sm:text-xs text-slate-500 line-through">₹{product.price}</span>
                             )}
                           </div>
-                          <div className="text-primary-light font-black text-[9px] sm:text-[10px] uppercase tracking-widest">
+                          <div className="text-primary font-black text-[9px] sm:text-[10px] uppercase tracking-widest">
                             Explore
                           </div>
                         </div>
