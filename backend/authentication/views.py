@@ -12,7 +12,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.models import User
 from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import ensure_csrf_cookie, csrf_exempt
 from django.middleware.csrf import get_token
 from .serializers import RegisterSerializer, UserSerializer, MyTokenObtainPairSerializer
 
@@ -154,6 +154,7 @@ def _set_jwt_cookies(response: Response, access_token: str, refresh_token: str) 
     )
 
 
+@method_decorator(csrf_exempt, name='dispatch')
 class SupabaseLoginView(generics.GenericAPIView):
     permission_classes = (permissions.AllowAny,)
     throttle_scope = 'login'

@@ -29,11 +29,12 @@ class ProductPagination(PageNumberPagination):
     max_page_size = 100
 
 @method_decorator(cache_page(60 * 5), name='list')
+@method_decorator(cache_page(60 * 5), name='list')
 class ProductViewSet(viewsets.ModelViewSet):
     """
     ViewSet for viewing and editing products.
     """
-    queryset = Product.objects.select_related('category', 'brand').prefetch_related('images', 'variants', 'variants__attribute_values').all().order_by('-created_at')
+    queryset = Product.objects.select_related('category', 'brand').all().order_by('-created_at')
     serializer_class = ProductSerializer
     # pagination_class = ProductPagination  # Disabled as per user request for single-page view
     pagination_class = None
@@ -50,7 +51,9 @@ class ProductViewSet(viewsets.ModelViewSet):
         return self.serializer_class
 
     def get_queryset(self):
-        queryset = super().get_queryset().select_related('category', 'brand').prefetch_related('images', 'variants')
+        queryset = super().get_queryset()
+        if self.action != 'list':
+            queryset = queryset.prefetch_related('images', 'variants', 'variants__attribute_values')
         if not (self.request.user and self.request.user.is_staff):
             queryset = queryset.filter(is_active=True)
         category = self.request.query_params.get('category', None)
