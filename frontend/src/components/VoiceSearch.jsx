@@ -53,6 +53,7 @@ const VoiceSearch = ({ onSearch }) => {
         isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
       }`}
       title={isListening ? 'Stop listening' : 'Search by voice'}
+      aria-label={isListening ? 'Stop listening' : 'Search by voice'}
     >
       {isListening ? <Square size={18} fill="currentColor" /> : <Mic size={18} />}
     </button>

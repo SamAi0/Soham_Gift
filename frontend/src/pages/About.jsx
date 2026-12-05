@@ -83,7 +83,7 @@ const About = () => {
          <div className="grid md:grid-cols-2 gap-8">
             <motion.div 
                whileHover={{ y: -5 }}
-               className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-slate-100 flex flex-col items-center text-center group transition-all duration-500"
+               className="bg-white p-6 rounded-2xl shadow-premium border border-slate-100 flex flex-col items-center text-center group transition-all duration-500"
             >
                <div className="w-16 h-16 bg-slate-50 rounded-2xl shadow-sm flex items-center justify-center mb-6 text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500">
                   <Target size={32} />
@@ -96,7 +96,7 @@ const About = () => {
             
             <motion.div 
                whileHover={{ y: -5 }}
-               className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-slate-100 flex flex-col items-center text-center group transition-all duration-500"
+               className="bg-white p-6 rounded-2xl shadow-premium border border-slate-100 flex flex-col items-center text-center group transition-all duration-500"
             >
                <div className="w-16 h-16 bg-slate-50 rounded-2xl shadow-sm flex items-center justify-center mb-6 text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500">
                   <TrendingUp size={32} />
@@ -110,15 +110,14 @@ const About = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="pb-16 container-custom">
-         <div className="bg-primary p-10 md:p-16 rounded-[3rem] text-white text-center relative overflow-hidden shadow-3xl">
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
-            <div className="relative z-10">
-               <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Ready to start your <br /><span className="italic font-serif">gifting journey?</span></h2>
-               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Link to="/products" className="bg-white text-primary px-8 py-4 rounded-xl font-bold text-base hover:bg-slate-900 hover:text-white transition-all duration-300">View Collections</Link>
-                  <Link to="/contact" className="bg-slate-900/20 backdrop-blur-md border border-white/20 px-8 py-4 rounded-xl font-bold text-base hover:bg-slate-900 transition-all duration-300">Talk to an Expert</Link>
-               </div>
+      <section className="pb-12 container-custom">
+         <div className="max-w-3xl mx-auto bg-primary px-6 py-7 md:py-9 rounded-2xl text-white text-center shadow-sm">
+            <h2 className="text-2xl md:text-3xl font-bold mb-5 tracking-tight">
+              Ready to start your <span className="italic font-serif">gifting journey?</span>
+            </h2>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+               <Link to="/products" className="bg-white text-primary px-6 py-3 rounded-xl font-semibold text-sm sm:text-base hover:bg-slate-900 hover:text-white transition-colors duration-200">View Collections</Link>
+               <Link to="/contact" className="bg-slate-900/20 border border-white/25 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base hover:bg-slate-900 transition-colors duration-200">Talk to an Expert</Link>
             </div>
          </div>
       </section>

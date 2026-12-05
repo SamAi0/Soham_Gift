@@ -127,7 +127,7 @@ const Cart = () => {
                 ))}
               </AnimatePresence>
             ) : (
-              <div className="bg-white rounded-[2.5rem] p-12 text-center border-2 border-dashed border-slate-100">
+              <div className="bg-white rounded-2xl p-8 text-center border-2 border-dashed border-slate-100">
                 <p className="text-slate-400 font-bold">Your active cart is empty.</p>
               </div>
             )}
@@ -192,7 +192,7 @@ const Cart = () => {
             <motion.div 
                initial={{ opacity: 0, x: 20 }}
                animate={{ opacity: 1, x: 0 }}
-               className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-3xl relative overflow-hidden"
+               className="bg-slate-900 rounded-2xl p-6 text-white shadow-3xl relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
               
@@ -235,7 +235,7 @@ const Cart = () => {
             </motion.div>
             
             {/* Promo Area */}
-            <div className="mt-8 p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm">
+            <div className="mt-8 p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
                <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Have a corporate code?</p>
                <div className="flex gap-2">
                   <input type="text" placeholder="GIFT20" className="flex-grow bg-slate-50 border border-slate-100 rounded-xl px-4 text-xs font-bold focus:outline-none focus:border-primary transition-all" />

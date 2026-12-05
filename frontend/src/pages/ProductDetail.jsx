@@ -900,7 +900,7 @@ const ProductDetail = () => {
                       <button
                         onClick={handleAddToCart}
                         disabled={product.stock <= 0}
-                        className="btn-primary flex-grow py-6 text-xl shadow-2xl shadow-primary/30"
+                        className="btn-primary flex-grow py-3.5 text-base shadow-2xl shadow-primary/30"
                       >
                         Add to Collection
                       </button>
@@ -908,7 +908,7 @@ const ProductDetail = () => {
                         href={`https://wa.me/918169975287?text=Hi, I am interested in ${product.name} (Quantity: ${quantity})`}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn-outline border-slate-200 text-slate-900 hover:bg-slate-900 hover:text-white flex items-center justify-center px-10 py-6"
+                        className="btn-outline border-slate-200 text-slate-900 hover:bg-slate-900 hover:text-white flex items-center justify-center px-6 py-3.5 text-base"
                       >
                         <Phone size={24} />
                       </a>
@@ -1070,7 +1070,7 @@ const ProductDetail = () => {
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden mb-20"
                 >
-                  <form onSubmit={handleReviewSubmit} className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-premium max-w-2xl mx-auto">
+                  <form onSubmit={handleReviewSubmit} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-premium max-w-2xl mx-auto">
                     <h3 className="text-xl font-bold text-slate-900 mb-8">
                       {isEditingReview ? 'Update your experience' : 'How was your experience?'}
                     </h3>
@@ -1211,7 +1211,7 @@ const ProductDetail = () => {
                   </motion.div>
                 ))
               ) : (
-                <div className="md:col-span-2 text-center py-20 bg-white rounded-[3rem] border border-dashed border-slate-200">
+                <div className="md:col-span-2 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-200">
                   <p className="text-slate-400 font-medium">No reviews yet. Be the first to share your experience!</p>
                 </div>
               )}

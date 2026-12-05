@@ -118,30 +118,30 @@ const BulkOrderForm = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name *</label>
-                    <input required type="text" name="fullName" value={formData.fullName} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm" placeholder="e.g. Sakshi Jain" />
+                    <label htmlFor="bulk-fullName" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Name *</label>
+                    <input id="bulk-fullName" required type="text" name="fullName" value={formData.fullName} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm" placeholder="e.g. Sakshi Jain" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Business Email *</label>
-                    <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm" placeholder="sakshi@company.com" />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Contact Number *</label>
-                    <input required type="tel" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm" placeholder="9899899989" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Company Name *</label>
-                    <input required type="text" name="companyName" value={formData.companyName} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm" placeholder="e.g. Carteasy Pvt Ltd" />
+                    <label htmlFor="bulk-email" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Business Email *</label>
+                    <input id="bulk-email" required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm" placeholder="sakshi@company.com" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee Count</label>
-                    <select name="employeeCount" value={formData.employeeCount} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm">
+                    <label htmlFor="bulk-phone" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Contact Number *</label>
+                    <input id="bulk-phone" required type="tel" name="phone" value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm" placeholder="9899899989" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="bulk-companyName" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Company Name *</label>
+                    <input id="bulk-companyName" required type="text" name="companyName" value={formData.companyName} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm" placeholder="e.g. Carteasy Pvt Ltd" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="bulk-employeeCount" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee Count</label>
+                    <select id="bulk-employeeCount" name="employeeCount" value={formData.employeeCount} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm">
                       <option value="0-10">0-10</option>
                       <option value="11-50">11-50</option>
                       <option value="51-200">51-200</option>
@@ -149,8 +149,8 @@ const BulkOrderForm = () => {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">What are you looking for?</label>
-                    <select name="lookingFor" value={formData.lookingFor} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm">
+                    <label htmlFor="bulk-lookingFor" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">What are you looking for?</label>
+                    <select id="bulk-lookingFor" name="lookingFor" value={formData.lookingFor} onChange={handleChange} className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm">
                       <option value="Joining Kits">Joining Kits</option>
                       <option value="Festival Gifts">Festival Gifts</option>
                       <option value="Custom Merchandise">Custom Merchandise</option>
@@ -161,8 +161,8 @@ const BulkOrderForm = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Custom Requirements / Message</label>
-                  <textarea name="customMessage" value={formData.customMessage} onChange={handleChange} rows="3" className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:bg-white outline-none transition-all text-sm" placeholder="Any specific customization requests or brand colors?"></textarea>
+                  <label htmlFor="bulk-customMessage" className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Custom Requirements / Message</label>
+                  <textarea id="bulk-customMessage" name="customMessage" value={formData.customMessage} onChange={handleChange} rows="3" className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:border-primary/50 focus:ring-2 focus:ring-primary/20 focus:bg-white outline-none transition-all text-sm" placeholder="Any specific customization requests or brand colors?"></textarea>
                 </div>
 
                 {status === 'error' && (

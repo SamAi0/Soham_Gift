@@ -186,7 +186,7 @@ const CustomizerControls = ({
                   value={entry.text}
                   onChange={(e) => updateTextEntry(entry.id, e.target.value)}
                   placeholder={index === 0 ? "Primary message..." : "Secondary message..."}
-                  className="w-full px-5 py-4 bg-slate-50 border border-slate-100 focus:border-primary/20 focus:bg-white rounded-2xl outline-none transition-all text-base font-medium text-slate-700 placeholder:text-slate-300 shadow-sm"
+                  className="w-full px-5 py-4 bg-slate-50 border border-slate-100 focus:border-primary/20 focus:ring-2 focus:ring-primary/20 focus:bg-white rounded-2xl outline-none transition-all text-base font-medium text-slate-700 placeholder:text-slate-300 shadow-sm"
                 />
                 {textEntries.length > 1 && (
                   <button onClick={() => removeTextEntry(entry.id)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-200 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all">
@@ -212,7 +212,7 @@ const CustomizerControls = ({
             onChange={(e) => setDesignInstructions(e.target.value)}
             placeholder="Share design instruction here..."
             rows={4}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-100 focus:border-primary/20 focus:bg-white rounded-xl outline-none transition-all text-xs font-medium text-slate-700 placeholder:text-slate-300 shadow-sm resize-none"
+            className="w-full px-4 py-3 bg-slate-50 border border-slate-100 focus:border-primary/20 focus:ring-2 focus:ring-primary/20 focus:bg-white rounded-xl outline-none transition-all text-xs font-medium text-slate-700 placeholder:text-slate-300 shadow-sm resize-none"
           />
         </section>
 
@@ -221,6 +221,7 @@ const CustomizerControls = ({
             onClick={onReset}
             className="px-4 py-4 bg-slate-100 text-slate-400 rounded-xl hover:bg-slate-200 transition-all"
             title="Reset All"
+            aria-label="Reset All"
           >
             <RefreshCcw size={14} />
           </button>

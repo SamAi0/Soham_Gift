@@ -49,7 +49,7 @@ const ResetPassword = () => {
         animate={{ opacity: 1, scale: 1 }}
         className="max-w-xl w-full mx-3 sm:mx-4 z-10"
       >
-        <div className="bg-white rounded-2xl sm:rounded-[3rem] shadow-premium p-6 sm:p-10 md:p-16 border border-slate-100 relative overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-premium p-6 md:p-8 border border-slate-100 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-2 bg-primary"></div>
 
           <div className="text-center mb-8 sm:mb-10">
@@ -88,10 +88,11 @@ const ResetPassword = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 flex items-center gap-2">
+                <label htmlFor="confirm-password" className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 flex items-center gap-2">
                   <Lock size={14} /> Confirm Password
                 </label>
                 <input
+                  id="confirm-password"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -104,7 +105,7 @@ const ResetPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full btn-primary py-4 sm:py-5 text-base sm:text-xl flex items-center justify-center gap-3 group shadow-2xl shadow-primary/30 disabled:opacity-60"
+                className="w-full btn-primary py-3 text-base flex items-center justify-center gap-3 group shadow-2xl shadow-primary/30 disabled:opacity-60"
               >
                 {loading ? 'Updating...' : 'Update Password'} <ArrowRight size={22} />
               </button>

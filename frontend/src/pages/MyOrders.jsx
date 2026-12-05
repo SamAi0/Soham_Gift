@@ -59,13 +59,13 @@ const MyOrders = () => {
         </div>
 
         {orders.length === 0 ? (
-          <div className="bg-white rounded-[3rem] p-20 text-center shadow-premium border border-slate-100">
+          <div className="bg-white rounded-2xl p-8 text-center shadow-premium border border-slate-100">
             <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-8 text-slate-300">
               <ShoppingBag size={48} />
             </div>
             <h2 className="text-3xl font-bold text-slate-900 mb-4">No Orders Yet</h2>
             <p className="text-slate-500 mb-10 max-w-sm mx-auto font-light">You haven't placed any orders. Start your premium gifting journey today.</p>
-            <Link to="/products" className="btn-primary px-10 py-5 shadow-xl shadow-primary/30">Browse Collection</Link>
+            <Link to="/products" className="btn-primary px-6 py-3 text-base shadow-xl shadow-primary/30">Browse Collection</Link>
           </div>
         ) : (
           <div className="space-y-10">
@@ -74,10 +74,10 @@ const MyOrders = () => {
                 key={order.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white rounded-[3rem] overflow-hidden shadow-premium border border-slate-100 hover:border-primary/20 transition-all duration-500"
+                className="bg-white rounded-2xl overflow-hidden shadow-premium border border-slate-100 hover:border-primary/20 transition-all duration-500"
               >
                 {/* Order Header */}
-                <div className="bg-slate-900 p-8 md:p-10 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div className="bg-slate-900 p-5 md:p-6 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                   <div className="flex flex-wrap items-center gap-6 md:gap-12">
                     <div>
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Order Identifier</p>

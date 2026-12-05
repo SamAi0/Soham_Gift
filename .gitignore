@@ -118,3 +118,6 @@ backend/update_prices_batch*.py
 backend/update_to_static.py
 backend/update_zones.py
 backend/product_updates.csv
+
+# Browser QA Notes
+browser-qa/

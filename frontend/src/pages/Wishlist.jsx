@@ -68,7 +68,7 @@ const Wishlist = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all group"
+                    className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all group"
                   >
                      <div className="aspect-square bg-slate-50 relative overflow-hidden">
                         <img 
@@ -104,7 +104,7 @@ const Wishlist = () => {
                key="empty-wishlist"
                initial={{ opacity: 0 }}
                animate={{ opacity: 1 }}
-               className="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-slate-100"
+               className="text-center py-12 bg-white rounded-2xl border-2 border-dashed border-slate-100"
              >
                 <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-8 text-slate-200">
                    <Heart size={48} />

@@ -250,13 +250,13 @@ const Checkout = () => {
         <div className="flex flex-col sm:flex-row gap-4">
            <button 
                onClick={() => navigate('/products')}
-               className="btn-primary px-10 py-5 text-lg shadow-2xl shadow-primary/30"
+               className="btn-primary px-6 py-3 text-base shadow-2xl shadow-primary/30"
            >
              Continue Gifting
            </button>
            <button 
                onClick={() => navigate('/orders')}
-               className="btn-secondary px-10 py-5 text-lg"
+               className="btn-secondary px-6 py-3 text-base"
            >
              View My Orders
            </button>
@@ -281,7 +281,7 @@ const Checkout = () => {
             <motion.section 
                initial={{ opacity: 0, y: 20 }}
                animate={{ opacity: 1, y: 0 }}
-               className="bg-white rounded-2xl md:rounded-[2.5rem] p-5 sm:p-8 md:p-12 shadow-premium border border-slate-100"
+               className="bg-white rounded-2xl p-5 sm:p-6 shadow-premium border border-slate-100"
             >
               <div className="flex items-center gap-4 mb-10">
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
@@ -300,7 +300,7 @@ const Checkout = () => {
                       key={addr.id}
                       layout
                       onClick={() => setSelectedAddress(addr.id)}
-                      className={`p-8 rounded-[2rem] border-2 cursor-pointer transition-all duration-300 relative group overflow-hidden ${
+                      className={`p-5 rounded-2xl border-2 cursor-pointer transition-all duration-300 relative group overflow-hidden ${
                           selectedAddress === addr.id ? 'border-primary bg-primary/5' : 'border-slate-50 bg-slate-50 hover:border-slate-200'
                       }`}
                     >
@@ -317,7 +317,7 @@ const Checkout = () => {
                 
                 <button 
                   onClick={() => document.getElementById('new-address-form').scrollIntoView({ behavior: 'smooth' })}
-                  className="p-8 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-3 text-slate-400 hover:text-primary hover:border-primary transition-all group"
+                  className="p-5 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-3 text-slate-400 hover:text-primary hover:border-primary transition-all group"
                 >
                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all">
                       <Plus size={20} />
@@ -399,7 +399,7 @@ const Checkout = () => {
                initial={{ opacity: 0, y: 20 }}
                animate={{ opacity: 1, y: 0 }}
                transition={{ delay: 0.1 }}
-               className="bg-white rounded-[3rem] p-8 md:p-12 shadow-premium border border-slate-100"
+               className="bg-white rounded-2xl p-6 md:p-8 shadow-premium border border-slate-100"
             >
                <div className="flex items-center gap-4 mb-10">
                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -444,7 +444,7 @@ const Checkout = () => {
                </div>
 
                {paymentMethod === 'ONLINE' && (
-                 <div className="mt-8 flex flex-col md:flex-row items-center gap-8 p-8 rounded-[2rem] bg-slate-50 border border-slate-100">
+                 <div className="mt-8 flex flex-col md:flex-row items-center gap-8 p-6 rounded-2xl bg-slate-50 border border-slate-100">
                     <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center shadow-sm">
                        <img src="https://razorpay.com/assets/razorpay-glyph.svg" className="w-10 h-10" alt="Razorpay" />
                     </div>
@@ -463,7 +463,7 @@ const Checkout = () => {
             <motion.div 
                initial={{ opacity: 0, x: 20 }}
                animate={{ opacity: 1, x: 0 }}
-               className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-3xl relative overflow-hidden"
+               className="bg-slate-900 rounded-2xl p-6 text-white shadow-3xl relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
               
@@ -558,7 +558,7 @@ const Checkout = () => {
             </motion.div>
             
             {/* Help Widget */}
-            <div className="mt-8 p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm flex items-center gap-6">
+            <div className="mt-8 p-6 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center gap-6">
                <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-slate-400">
                   <ShieldCheck size={24} />
                </div>

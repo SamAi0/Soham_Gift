@@ -73,6 +73,7 @@ const AdminLayout = ({ children }) => {
         <div className="p-4 border-t border-white/5">
           <button 
             onClick={handleLogout}
+            aria-label="Logout"
             className="flex items-center w-full p-3 text-gray-400 hover:bg-red-500/10 hover:text-red-500 rounded-xl transition-all duration-200"
           >
             <LogOut size={20} />
