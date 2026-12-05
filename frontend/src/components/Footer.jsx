@@ -43,9 +43,6 @@ const Footer = () => {
             <div className="flex items-center gap-3">
               {[
                 { Icon: InstagramIcon, url: 'https://www.instagram.com/sohamdigitalpress', label: 'Instagram' },
-                { Icon: LinkedinIcon, url: '#', label: 'LinkedIn' },
-                { Icon: FacebookIcon, url: '#', label: 'Facebook' },
-                { Icon: TwitterIcon, url: '#', label: 'Twitter' },
               ].map(({ Icon, url, label }) => (
                 <a
                   key={label}

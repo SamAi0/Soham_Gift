@@ -47,6 +47,7 @@ const ProductDetail = () => {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [newReview, setNewReview] = useState({ rating: 5, comment: '', image: null });
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState('');
   const [userReview, setUserReview] = useState(null);
   const [isEditingReview, setIsEditingReview] = useState(false);
   const [hasAlreadyReviewed, setHasAlreadyReviewed] = useState(false);
@@ -251,13 +252,14 @@ const ProductDetail = () => {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
+    setReviewError('');
     if (!user) {
       navigate('/login?redirect=' + window.location.pathname);
       return;
     }
 
     if (!newReview.comment.trim()) {
-      alert("Please enter a comment for your review.");
+      setReviewError("Please enter a comment for your review.");
       setSubmittingReview(false);
       return;
     }
@@ -304,7 +306,7 @@ const ProductDetail = () => {
             .join('\n');
         }
       }
-      alert(errorMessage);
+      setReviewError(errorMessage);
     } finally {
       setSubmittingReview(false);
     }
@@ -1101,7 +1103,10 @@ const ProductDetail = () => {
                           placeholder="Tell us what you liked or didn't like..."
                           className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:border-primary text-sm font-medium"
                           value={newReview.comment}
-                          onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                          onChange={(e) => {
+                            if (reviewError) setReviewError('');
+                            setNewReview({ ...newReview, comment: e.target.value });
+                          }}
                         />
                       </div>
 
@@ -1139,6 +1144,12 @@ const ProductDetail = () => {
                           )}
                         </div>
                       </div>
+
+                      {reviewError && (
+                        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium whitespace-pre-line" role="alert">
+                          {reviewError}
+                        </div>
+                      )}
 
                       <div className="flex justify-end">
                         <button

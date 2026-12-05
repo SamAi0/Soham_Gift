@@ -1,5 +1,6 @@
 import { Heart, Target, TrendingUp, ShieldCheck, Award, Zap, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 
 const About = () => {
   return (
@@ -115,8 +116,8 @@ const About = () => {
             <div className="relative z-10">
                <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Ready to start your <br /><span className="italic font-serif">gifting journey?</span></h2>
                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <button className="bg-white text-primary px-8 py-4 rounded-xl font-bold text-base hover:bg-slate-900 hover:text-white transition-all duration-300">View Collections</button>
-                  <button className="bg-slate-900/20 backdrop-blur-md border border-white/20 px-8 py-4 rounded-xl font-bold text-base hover:bg-slate-900 transition-all duration-300">Talk to an Expert</button>
+                  <Link to="/products" className="bg-white text-primary px-8 py-4 rounded-xl font-bold text-base hover:bg-slate-900 hover:text-white transition-all duration-300">View Collections</Link>
+                  <Link to="/contact" className="bg-slate-900/20 backdrop-blur-md border border-white/20 px-8 py-4 rounded-xl font-bold text-base hover:bg-slate-900 transition-all duration-300">Talk to an Expert</Link>
                </div>
             </div>
          </div>
