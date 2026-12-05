@@ -426,21 +426,6 @@ const Checkout = () => {
                        <p className="text-xs text-slate-500">Cards, UPI, Netbanking</p>
                     </div>
                   </div>
-
-                  <div 
-                    onClick={() => setPaymentMethod('COD')}
-                    className={`p-6 rounded-[2rem] border-2 cursor-pointer transition-all duration-300 flex items-center gap-4 ${
-                      paymentMethod === 'COD' ? 'border-primary bg-primary/5' : 'border-slate-50 bg-slate-50 hover:border-slate-200'
-                    }`}
-                  >
-                    <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'COD' ? 'border-primary' : 'border-slate-300'}`}>
-                       {paymentMethod === 'COD' && <div className="w-3 h-3 bg-primary rounded-full"></div>}
-                    </div>
-                    <div>
-                       <p className="font-bold text-slate-900">Cash on Delivery</p>
-                       <p className="text-xs text-slate-500">Pay when you receive</p>
-                    </div>
-                  </div>
                </div>
 
                {paymentMethod === 'ONLINE' && (
