@@ -28,7 +28,12 @@ class ProductPagination(PageNumberPagination):
     page_size_query_param = 'page_size'
     max_page_size = 100
 
-@method_decorator(cache_page(60 * 5), name='list')
+class ProductPagination(PageNumberPagination):
+    page_size = 24
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+
+
 @method_decorator(cache_page(60 * 5), name='list')
 class ProductViewSet(viewsets.ModelViewSet):
     """
@@ -36,8 +41,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     """
     queryset = Product.objects.select_related('category', 'brand').all().order_by('-created_at')
     serializer_class = ProductSerializer
-    # pagination_class = ProductPagination  # Disabled as per user request for single-page view
-    pagination_class = None
+    pagination_class = ProductPagination
     lookup_field = 'slug'
     
     def get_permissions(self):

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Filter, Package, LayoutGrid, List, ChevronRight, X, Star, Heart, ShoppingCart, Eye, Check } from 'lucide-react';
 import { fetchProducts, fetchCategories, getImageUrl, addToWishlist, removeFromWishlist, fetchWishlist } from '../api';
@@ -7,12 +7,26 @@ import { useAuth } from '../context/AuthContext';
 import { ProductCardSkeleton } from '../components/Skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceSearch from '../components/VoiceSearch';
+import { getCachedData, setCachedData, warmImageCache } from '../utils/deviceCache';
+import { getAdaptiveBatchConfig, recordLoadTiming } from '../utils/adaptiveLoader';
+
+const productsCache = new Map();
+let categoriesCache = null;
 
 const ProductList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const adaptiveConfig = getAdaptiveBatchConfig();
+  const initialKey = JSON.stringify({
+    ordering: searchParams.get('ordering') || '-created_at',
+    page: parseInt(searchParams.get('page')) || 1,
+    page_size: adaptiveConfig.initialBatch,
+    ...(searchParams.get('category') ? { category: searchParams.get('category') } : {}),
+    ...(searchParams.get('search') ? { search: searchParams.get('search') } : {}),
+  });
+  const initialCached = productsCache.get(initialKey);
+  const [products, setProducts] = useState(() => initialCached?.items || []);
+  const [categories, setCategories] = useState(() => categoriesCache || []);
+  const [loading, setLoading] = useState(() => !initialCached);
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || "");
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || "");
   const [minPrice, setMinPrice] = useState(searchParams.get('min_price') || "");
@@ -20,8 +34,12 @@ const ProductList = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [sortBy, setSortBy] = useState(searchParams.get('ordering') || '-created_at');
   const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get('page')) || 1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [totalCount, setTotalCount] = useState(() => initialCached?.count || 0);
+  const [visibleCount, setVisibleCount] = useState(() => initialCached?.items?.length || adaptiveConfig.initialBatch);
+  const [loadedPage, setLoadedPage] = useState(() => parseInt(searchParams.get('page')) || 1);
+  const [hasMore, setHasMore] = useState(() => (initialCached ? initialCached.items.length < initialCached.count : true));
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef(null);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [addingId, setAddingId] = useState(null);
   const [addedId, setAddedId] = useState(null);
@@ -103,11 +121,7 @@ const ProductList = () => {
     };
 
     const loadData = async () => {
-      setLoading(true);
       try {
-        const catRes = await fetchCategories();
-        setCategories(catRes.data);
-        
         const params = {};
         if (selectedCategory) params.category = selectedCategory;
         if (searchQuery) params.search = searchQuery;
@@ -118,12 +132,69 @@ const ProductList = () => {
         if (minRating) params.min_rating = minRating;
         if (sortBy) params.ordering = sortBy;
         params.page = currentPage;
-        params.page_size = 20;
+        params.page_size = adaptiveConfig.initialBatch;
         
+        const cacheKey = JSON.stringify(params);
+        const cached = productsCache.get(cacheKey);
+        if (cached && Date.now() - cached.ts < 300000) {
+          setProducts(cached.items);
+          setTotalCount(cached.count);
+          setVisibleCount(cached.items.length);
+          setLoadedPage(currentPage);
+          setHasMore(cached.items.length < cached.count);
+          setLoading(false);
+          if (!categoriesCache) {
+            fetchCategories().then((catRes) => {
+              categoriesCache = catRes.data;
+              setCategories(catRes.data);
+            }).catch(() => {});
+          }
+          return;
+        }
+        setLoading(true);
+        if (!categoriesCache) {
+          const catRes = await fetchCategories();
+          categoriesCache = catRes.data;
+          setCategories(catRes.data);
+        }
+        const idbCached = await getCachedData(`list:${cacheKey}`);
+        if (idbCached?.items?.length) {
+          productsCache.set(cacheKey, { items: idbCached.items, count: idbCached.count, ts: Date.now() });
+          setProducts(idbCached.items);
+          setTotalCount(idbCached.count);
+          setVisibleCount(idbCached.items.length);
+          setLoadedPage(currentPage);
+          setHasMore(idbCached.items.length < idbCached.count);
+          setLoading(false);
+          return;
+        }
+        const t0 = performance.now();
         const prodRes = await fetchProducts(params);
-        setProducts(prodRes.data.results || prodRes.data);
-        setTotalCount(prodRes.data.count || (prodRes.data.results ? prodRes.data.results.length : prodRes.data.length));
-        setVisibleCount(24);
+        recordLoadTiming(performance.now() - t0);
+        const items = prodRes.data.results || prodRes.data;
+        const count = prodRes.data.count || (prodRes.data.results ? prodRes.data.results.length : prodRes.data.length);
+        const nextExists = Boolean(prodRes.data?.next) || items.length < count;
+        productsCache.set(cacheKey, { items, count, ts: Date.now() });
+        setCachedData(`list:${cacheKey}`, { items, count });
+        const batchCfg = getAdaptiveBatchConfig();
+        warmImageCache(items.slice(0, batchCfg.initialBatch).map((p) => getImageUrl(p.image)));
+        setProducts(items);
+        setTotalCount(count);
+        setVisibleCount(items.length);
+        setLoadedPage(currentPage);
+        setHasMore(nextExists);
+        // Prefetch next page in background
+        const nextParams = { ...params, page: currentPage + 1 };
+        const nextKey = JSON.stringify(nextParams);
+        if (!productsCache.has(nextKey) && items.length >= batchCfg.initialBatch) {
+          fetchProducts(nextParams)
+            .then((nextRes) => {
+              const nextItems = nextRes.data.results || nextRes.data;
+              const nextCount = nextRes.data.count || (nextRes.data.results ? nextRes.data.results.length : nextRes.data.length);
+              productsCache.set(nextKey, { items: nextItems, count: nextCount, ts: Date.now() });
+            })
+            .catch(() => {});
+        }
       } catch (error) {
         console.error("Error loading products:", error);
       } finally {
@@ -151,10 +222,92 @@ const ProductList = () => {
       loadData();
       updateURL();
       if (searchQuery) fetchSuggestions();
-    }, 400); // Debounce
+    }, searchQuery ? 350 : 0);
 
     return () => clearTimeout(timer);
   }, [selectedCategory, searchQuery, sortBy, minPrice, maxPrice, isAvailable, onSale, minRating, currentPage, setSearchParams]);
+
+  const loadNextPage = useCallback(async () => {
+    if (loading || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = loadedPage + 1;
+      const nextParams = {};
+      if (selectedCategory) nextParams.category = selectedCategory;
+      if (searchQuery) nextParams.search = searchQuery;
+      if (minPrice) nextParams.min_price = minPrice;
+      if (maxPrice) nextParams.max_price = maxPrice;
+      if (isAvailable) nextParams.is_available = 'true';
+      if (onSale) nextParams.on_sale = 'true';
+      if (minRating) nextParams.min_rating = minRating;
+      if (sortBy) nextParams.ordering = sortBy;
+      nextParams.page = nextPage;
+      nextParams.page_size = adaptiveConfig.initialBatch;
+
+      const nextKey = JSON.stringify(nextParams);
+      let nextItems = [];
+      let nextCount = totalCount;
+      let hasNextFromApi = false;
+
+      const cachedNext = productsCache.get(nextKey);
+      if (cachedNext && Date.now() - cachedNext.ts < 300000) {
+        nextItems = cachedNext.items;
+        nextCount = cachedNext.count;
+        hasNextFromApi = nextItems.length >= nextParams.page_size;
+      } else {
+        const t0 = performance.now();
+        const res = await fetchProducts(nextParams);
+        recordLoadTiming(performance.now() - t0);
+        nextItems = res.data.results || res.data;
+        nextCount = res.data.count || nextCount;
+        hasNextFromApi = Boolean(res.data?.next);
+        productsCache.set(nextKey, { items: nextItems, count: nextCount, ts: Date.now() });
+      }
+
+      setProducts((prev) => {
+        const existingIds = new Set(prev.map((p) => p.id));
+        const uniqueNew = nextItems.filter((p) => !existingIds.has(p.id));
+        const merged = [...prev, ...uniqueNew];
+        setVisibleCount(merged.length);
+        setHasMore(hasNextFromApi && merged.length < nextCount);
+        warmImageCache(uniqueNew.map((p) => getImageUrl(p.image)));
+        return merged;
+      });
+      setTotalCount(nextCount);
+      setLoadedPage(nextPage);
+
+      const prefetchParams = { ...nextParams, page: nextPage + 1 };
+      const prefetchKey = JSON.stringify(prefetchParams);
+      if (hasNextFromApi && !productsCache.has(prefetchKey)) {
+        fetchProducts(prefetchParams)
+          .then((prefRes) => {
+            const prefItems = prefRes.data.results || prefRes.data;
+            const prefCount = prefRes.data.count || nextCount;
+            productsCache.set(prefetchKey, { items: prefItems, count: prefCount, ts: Date.now() });
+          })
+          .catch(() => {});
+      }
+    } catch (err) {
+      console.error('Error loading next page:', err);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loading, loadingMore, hasMore, loadedPage, selectedCategory, searchQuery, minPrice, maxPrice, isAvailable, onSale, minRating, sortBy, adaptiveConfig.initialBatch, totalCount]);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          loadNextPage();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loadNextPage]);
 
   const filterContentJsx = (
     <>
@@ -510,22 +663,16 @@ const ProductList = () => {
                </div>
             </div>
 
-            <AnimatePresence mode="wait">
-              {loading ? (
-                <motion.div 
+            {loading ? (
+                <div
                   key="loading"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
                   className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5"
                 >
                    {[1,2,3,4,5,6,7,8,9,10,11,12].map(n => <ProductCardSkeleton key={n} />)}
-                </motion.div>
+                </div>
               ) : products.length > 0 ? (
-                <motion.div 
+                <div
                   key="content"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
                   className={`${
                     viewMode === 'grid' 
                       ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5' 
@@ -546,10 +693,7 @@ const ProductList = () => {
                       to={`/products/${product.slug}`}
                       className="group flex flex-col h-full"
                     >
-                      <motion.div 
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: Math.min(idx, 12) * 0.03, duration: 0.4, ease: "easeOut" }}
+                      <div
                         className={`bg-white rounded-2xl md:rounded-3xl border border-slate-100 hover:border-primary/20 transition-all duration-300 ease-out overflow-hidden shadow-sm hover:shadow-premium-hover hover:-translate-y-1 flex flex-col focus-within:ring-2 focus-within:ring-primary focus-within:outline-none ${viewMode === 'list' ? 'md:flex-row' : 'h-full'}`}
                       >
                         <div className={`relative overflow-hidden bg-white flex items-center justify-center ${viewMode === 'list' ? 'md:w-64 flex-shrink-0 p-4 aspect-square md:aspect-auto' : 'aspect-square p-4 sm:p-5'}`}>
@@ -660,11 +804,11 @@ const ProductList = () => {
                             </div>
                           </div>
                         </div>
-                      </motion.div>
+                      </div>
                     </Link>
                     );
                   })}
-                </motion.div>
+                </div>
               ) : (
                 <motion.div 
                   initial={{ opacity: 0 }}
@@ -684,21 +828,12 @@ const ProductList = () => {
                    </button>
                 </motion.div>
               )}
-            </AnimatePresence>
 
-            {/* Load More Pagination */}
-            {!loading && visibleCount < products.length && (
-              <div className="mt-10 flex flex-col items-center gap-3">
-                <p className="text-xs font-medium text-slate-500">
-                  Showing {Math.min(visibleCount, products.length)} of {products.length} gifts
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((prev) => prev + 24)}
-                  className="px-8 py-3 rounded-2xl bg-secondary text-white font-bold text-sm hover:bg-primary transition-colors shadow-sm"
-                >
-                  Load More Gifts
-                </button>
+            {/* Infinite Scroll Sentinel */}
+            <div ref={sentinelRef} className="h-4 w-full" aria-hidden="true" />
+            {loadingMore && (
+              <div className="mt-6 flex justify-center">
+                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" aria-label="Loading more products" />
               </div>
             )}
 

@@ -33,6 +33,8 @@ const AnimatedPrice = ({ value, prefix = "₹" }) => {
   );
 };
 
+const productDetailCache = new Map();
+
 const ProductDetail = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -149,6 +151,19 @@ const ProductDetail = () => {
 
   const loadProduct = useCallback(async () => {
     if (!slug) return;
+    const cached = productDetailCache.get(slug);
+    if (cached && Date.now() - cached.ts < 300000) {
+      setProduct(cached.product);
+      if (cached.product.variants?.length > 0) {
+        setSelectedVariant(cached.product.variants[0]);
+      }
+      setRelatedProducts(cached.related || []);
+      setTrendingProducts(cached.trending || []);
+      setLoading(false);
+      loadReviews(cached.product.id);
+      if (user) checkWishlist(cached.product.id);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetchProductById(slug);
@@ -158,6 +173,8 @@ const ProductDetail = () => {
       if (productData.variants && productData.variants.length > 0) {
         setSelectedVariant(productData.variants[0]);
       }
+
+      setLoading(false);
 
       // Fetch Related Products (try related endpoint first)
       let relatedRes = await api.get(`/products/${productData.slug}/related/`);
@@ -170,18 +187,26 @@ const ProductDetail = () => {
         relatedData = relatedRes.data.results || relatedRes.data;
       }
 
-      // If still none, fetch trending products
+      // Fetch Reviews & Wishlist in parallel
+      loadReviews(productData.id);
+      if (user) {
+        checkWishlist(productData.id);
+      }
+
+      // Fetch Related & Trending in background without blocking main product render
       if (relatedData.length <= 1) {
         relatedRes = await api.get('/products/', { params: { is_trending: 'true' } });
         relatedData = relatedRes.data.results || relatedRes.data;
       }
 
       setRelatedProducts(relatedData.filter(p => p.id !== productData.id).slice(0, 4));
-
-      // Fetch Trending Products for the bottom section
-      const trendingRes = await api.get('/products/', { params: { is_trending: 'true' } });
-      const trendingData = trendingRes.data.results || trendingRes.data;
-      setTrendingProducts(trendingData.filter(p => p.id !== productData.id).slice(0, 8));
+      setTrendingProducts(relatedData.filter(p => p.id !== productData.id).slice(0, 8));
+      productDetailCache.set(slug, {
+        product: productData,
+        related: relatedData.filter(p => p.id !== productData.id).slice(0, 4),
+        trending: relatedData.filter(p => p.id !== productData.id).slice(0, 8),
+        ts: Date.now(),
+      });
 
       // Set random header for variety
       const titles = ['Popular Picks', 'Top Rated Gifts', 'Customers Loved', 'Trending Now'];
@@ -190,14 +215,6 @@ const ProductDetail = () => {
         title: titles[Math.floor(Math.random() * titles.length)],
         subtitle: subtitles[Math.floor(Math.random() * subtitles.length)]
       });
-
-      // Fetch Reviews
-      loadReviews(productData.id);
-
-      // Check Wishlist
-      if (user) {
-        checkWishlist(productData.id);
-      }
 
     } catch (error) {
       console.error("Error loading product:", error);
