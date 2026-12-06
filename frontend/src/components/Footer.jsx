@@ -31,12 +31,10 @@ const Footer = () => {
             <p className="text-slate-300 leading-relaxed font-normal text-sm max-w-xs">
               Elevating corporate gifting with personalized, premium solutions from Mumbai.
             </p>
-            <p className="text-slate-300 text-xs font-medium">
-              GSTIN: Available on tax invoice • Pan-India B2B delivery
-            </p>
             <div className="flex items-center gap-3">
               {[
                 { Icon: InstagramIcon, url: 'https://www.instagram.com/sohamdigitalpress', label: 'Instagram' },
+                { Icon: Phone, url: 'https://wa.me/918169975287', label: 'WhatsApp' },
               ].map(({ Icon, url, label }) => (
                 <a
                   key={label}

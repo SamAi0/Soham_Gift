@@ -131,12 +131,10 @@ const Navbar = () => {
   };
 
   const navLinks = [
+    { name: 'Home', path: '/', icon: Home },
     { name: 'Products', path: '/products', icon: Gift },
-    { name: 'Occasion', path: '/products?search=Diwali', icon: Gift },
-    { name: 'Under ₹300', path: '/products?max_price=300', icon: Gift },
-    { name: '₹300–800', path: '/products?min_price=300&max_price=800', icon: Gift },
-    { name: '₹800+', path: '/products?min_price=800', icon: Gift },
-    { name: 'Get a quote', path: '/bulk-orders', icon: Info, isCta: true },
+    { name: 'About Us', path: '/about', icon: Info },
+    { name: 'Contact', path: '/contact', icon: Phone },
   ];
 
   return (

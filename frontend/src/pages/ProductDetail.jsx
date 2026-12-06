@@ -90,6 +90,19 @@ const ProductDetail = () => {
     }
   };
   const [showBulkDetails, setShowBulkDetails] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const mainCtaRef = useRef(null);
+
+  useEffect(() => {
+    const el = mainCtaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyBar(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [product?.id]);
   const [activeImage, setActiveImage] = useState(null);
   const [isZoomed, setIsZoomed] = useState(false);
 
@@ -491,9 +504,9 @@ const ProductDetail = () => {
                   <button
                     onClick={handleToggleWishlist}
                     aria-label="Toggle wishlist"
-                    className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center transition-all shadow-sm ${isInWishlist
+                    className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center transition-all shadow-sm ${isInWishlist
                       ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
-                      : 'bg-white border-slate-100 text-slate-400 hover:text-primary hover:border-primary/20'
+                      : 'bg-white border-slate-200 text-slate-600 hover:text-primary hover:border-primary/30'
                       }`}
                   >
                     <Heart size={18} fill={isInWishlist ? "currentColor" : "none"} />
@@ -506,18 +519,19 @@ const ProductDetail = () => {
                     <Share2 size={18} />
                   </button>
                 </div>
-
-                {customizationConfig && !isCustomizing && (
-                  <motion.button
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    onClick={() => setIsCustomizing(true)}
-                    className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 btn-primary px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm z-20 shadow-2xl"
-                  >
-                    <Wand2 size={18} /> Visualize Your Logo
-                  </motion.button>
-                )}
               </motion.div>
+
+              {customizationConfig && !isCustomizing && (
+                <div className="mt-3 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomizing(true)}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline py-2 px-3 rounded-lg min-h-[44px]"
+                  >
+                    <Wand2 size={16} /> Visualize Your Logo
+                  </button>
+                </div>
+              )}
 
               {/* Desktop-only Suggestions Teaser below image */}
               {relatedProducts.length > 0 && (
@@ -833,7 +847,7 @@ const ProductDetail = () => {
                             </div>
                             <div className="flex flex-col">
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Instant Ordering</span>
+                                <span className="text-sm font-semibold text-slate-800">Bulk ordering</span>
                                 {quantity >= 100 && (
                                   <span className="text-[8px] font-black bg-green-500 text-white px-1.5 py-0.5 rounded uppercase">Level {quantity >= 500 ? 3 : quantity >= 250 ? 2 : 1} Savings</span>
                                 )}
@@ -844,7 +858,7 @@ const ProductDetail = () => {
                         </div>
 
                         {/* 3-Tier Quote-First CTA Hierarchy */}
-                        <div className="space-y-3 mt-4">
+                        <div ref={mainCtaRef} className="space-y-3 mt-4">
                           <a
                             href="#logo-personalisation"
                             className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3 px-6 bg-primary text-white rounded-xl font-semibold text-base shadow-sm hover:bg-primary-dark transition-colors"
@@ -956,23 +970,41 @@ const ProductDetail = () => {
                       </AnimatePresence>
                     </div>
 
-                    {/* Stock & Urgency */}
-                    <div className="p-6 rounded-[2rem] bg-slate-900 text-white relative overflow-hidden">
-                      <div className="relative z-10 flex items-center justify-between">
-                        <div>
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Availability</p>
-                          <p className={`text-lg font-bold flex items-center gap-2 ${product.stock > 0 ? 'text-white' : 'text-red-400'}`}>
-                            {product.stock > 0 ? (
-                              <> <CheckCircle2 size={18} className="text-green-400" /> In Stock & Ready to Ship</>
-                            ) : 'Currently Out of Stock'}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Ships From</p>
-                          <p className="text-lg font-bold text-white">Mumbai, IN</p>
-                        </div>
+                    {/* Stock Badge & Specs Table */}
+                    <div className="space-y-4">
+                      <div>
+                        {product.stock > 0 ? (
+                          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-50 text-green-800 border border-green-200 text-sm font-semibold">
+                            <CheckCircle2 size={16} className="text-green-600" /> In stock, ships from Mumbai
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-sm font-semibold">
+                            Currently out of stock
+                          </span>
+                        )}
                       </div>
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
+
+                      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-sm font-semibold text-slate-900">
+                          Product specifications
+                        </div>
+                        <dl className="divide-y divide-slate-100 text-sm">
+                          {[
+                            ['Capacity', product.capacity || '500 ml (standard)'],
+                            ['Material', product.material || 'Food-grade / Corporate grade'],
+                            ['Insulation duration', product.insulation || '12–24 hrs (if insulated)'],
+                            ['Size', product.dimensions || 'Standard corporate size'],
+                            ['Print method', product.print_method || 'Laser engraving / UV print'],
+                            ['Branding area', product.branding_area || 'Front / Cap (customizable)'],
+                            ['Minimum order quantity', product.moq ? `${product.moq} pcs` : '1 pc (bulk tiers from 50 pcs)'],
+                          ].map(([label, val]) => (
+                            <div key={label} className="grid grid-cols-2 px-4 py-2.5 gap-2">
+                              <dt className="text-slate-600 font-medium">{label}</dt>
+                              <dd className="text-slate-900 font-semibold text-right">{val}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
                     </div>
 
                     {/* Actions */}
@@ -1339,14 +1371,14 @@ const ProductDetail = () => {
       </AnimatePresence>
 
       {/* Floating Bottom Bar for Mobile */}
-      {!isCustomizing && (
+      {!isCustomizing && showStickyBar && (
         <motion.div
           initial={{ y: 100 }}
           animate={{ y: 0 }}
-          className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-slate-200/50 p-4 z-[60] flex items-center justify-between shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
         >
           <div className="flex flex-col">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Price for {quantity} units</span>
+            <span className="text-xs font-medium text-slate-600 leading-none mb-1">Price per piece (₹{bulkPricing.unitPrice})</span>
             <span className="text-xl font-bold text-secondary tracking-tight">
               {bulkPricing.total <= 0 ? 'Call for Price' : <AnimatedPrice value={bulkPricing.total} />}
             </span>
