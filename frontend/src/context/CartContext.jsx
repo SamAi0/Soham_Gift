@@ -128,32 +128,70 @@ export const CartProvider = ({ children }) => {
     };
 
     const removeFromCart = async (itemId) => {
+        setCart((prev) => {
+            if (!prev?.items) return prev;
+            const next = { ...prev, items: prev.items.filter((i) => i.id !== itemId) };
+            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch {}
+            return next;
+        });
         try {
             const url = `orders/cart-items/${itemId}/${user ? '' : `?session_id=${sessionId}`}`;
             await api.delete(url);
             fetchCart();
         } catch (err) {
+            if (err?.response?.status === 404) {
+                fetchCart();
+                return;
+            }
             console.error("Error removing from cart", err);
+            fetchCart();
         }
     };
 
     const updateQuantity = async (itemId, quantity) => {
+        setCart((prev) => {
+            if (!prev?.items) return prev;
+            const next = {
+                ...prev,
+                items: prev.items.map((i) => (i.id === itemId ? { ...i, quantity } : i)),
+            };
+            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch {}
+            return next;
+        });
         try {
             const url = `orders/cart-items/${itemId}/${user ? '' : `?session_id=${sessionId}`}`;
             await api.patch(url, { quantity });
             fetchCart();
         } catch (err) {
+            if (err?.response?.status === 404) {
+                fetchCart();
+                return;
+            }
             console.error("Error updating quantity", err);
+            fetchCart();
         }
     };
 
     const saveForLater = async (itemId) => {
+        setCart((prev) => {
+            if (!prev?.items) return prev;
+            const target = prev.items.find((i) => i.id === itemId);
+            if (target) setSavedItems((s) => [target, ...s]);
+            const next = { ...prev, items: prev.items.filter((i) => i.id !== itemId) };
+            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch {}
+            return next;
+        });
         try {
             const url = `orders/cart-items/${itemId}/save_for_later/${user ? '' : `?session_id=${sessionId}`}`;
             await api.post(url);
             fetchCart();
         } catch (err) {
+            if (err?.response?.status === 404) {
+                fetchCart();
+                return;
+            }
             console.error("Error saving for later", err);
+            fetchCart();
         }
     };
 

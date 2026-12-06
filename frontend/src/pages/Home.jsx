@@ -71,7 +71,7 @@ const Home = () => {
                 <Link to="/products" className="btn-primary py-3.5 px-7 text-base group">
                   Explore Collections <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link to="/contact" className="btn-outline border-white/25 text-white hover:bg-white hover:text-secondary py-3.5 px-7 text-base">
+                <Link to="/contact" className="border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white hover:text-secondary py-3.5 px-7 text-base rounded-xl font-semibold transition-colors flex items-center justify-center">
                   Get a Free Consultation
                 </Link>
               </div>
@@ -176,6 +176,21 @@ const Home = () => {
                             Explore
                           </div>
                         </div>
+                        <p className="text-[11px] text-slate-500 mt-1">
+                          Excl. GST, branding &amp; shipping (TODO: confirm tax/freight inclusion). Est. landed/unit: Base + GST (TODO: real GST %) + branding (TODO: real branding/pc) + freight (TODO: real freight/pc).
+                        </p>
+                        <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                          <span className="text-slate-600 font-medium">
+                            MOQ: {product.moq ? `${product.moq} pcs` : 'TODO: set real MOQ'}
+                          </span>
+                          <Link
+                            to={`/bulk-orders?product=${encodeURIComponent(product.name)}&sample=1`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-primary font-semibold hover:underline whitespace-nowrap"
+                          >
+                            Order sample kit
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </Link>
@@ -209,7 +224,7 @@ const Home = () => {
               <div className="space-y-6">
                 {[
                   { title: "Custom Branding", desc: "Advanced printing and engraving technology.", icon: ShieldCheck },
-                  { title: "Maharashtra Logistics", desc: "Reliable delivery to all major cities in Maharashtra.", icon: Truck },
+                  { title: "Reliable Nationwide Logistics", desc: "Fast, secure delivery across India, with expedited fulfillment throughout Maharashtra. Estimated landed cost = (Unit price × Qty) + GST (TODO: real GST %) + Branding (TODO: real branding/pc) + Freight (TODO: real freight).", icon: Truck },
                   { title: "Personal Concierge", desc: "A dedicated manager to handle your bulk orders.", icon: Clock },
                 ].map((item, idx) => (
                   <div key={idx} className="flex gap-4 group">
@@ -239,7 +254,7 @@ const Home = () => {
                 />
               </div>
               {/* Floating elements */}
-              <div className="absolute -bottom-4 -left-4 bg-white p-5 rounded-2xl shadow-premium z-20 hidden md:block">
+              <div className="absolute bottom-6 left-6 bg-white p-5 rounded-2xl shadow-lg z-20 hidden md:block">
                 <p className="text-3xl font-bold text-primary mb-1">98%</p>
                 <p className="text-slate-500 font-bold text-[10px] uppercase tracking-widest">Retention Rate</p>
               </div>

@@ -161,7 +161,7 @@ const Footer = () => {
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
-          <p className="text-slate-500 text-xs sm:text-sm">
+          <p className="text-slate-300 text-xs sm:text-sm">
             © {new Date().getFullYear()} <span className="text-white font-bold">Soham Gift</span>. India.
           </p>
           <div className="flex items-center gap-6 sm:gap-10">

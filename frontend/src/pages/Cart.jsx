@@ -108,18 +108,20 @@ const Cart = () => {
                                  <h3 className="text-base sm:text-xl md:text-2xl font-bold text-secondary leading-tight">{item.product_details?.name || 'Loading product...'}</h3>
                                </Link>
                             </div>
-                            <div className="flex gap-1.5 shrink-0">
+                            <div className="flex items-center gap-2 shrink-0">
                               <button 
+                                type="button"
                                 onClick={() => saveForLater(item.id)}
-                                className="px-4 py-2 rounded-xl bg-slate-50 text-slate-500 hover:bg-primary/5 hover:text-primary transition-all text-[10px] font-black uppercase tracking-widest"
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-50 text-slate-600 hover:bg-primary/5 hover:text-primary transition-all text-xs font-semibold cursor-pointer"
                                 title="Save for later"
                               >
                                 Save
                               </button>
                               <button 
+                                type="button"
                                 onClick={() => removeFromCart(item.id)}
                                 aria-label={`Remove ${item.product_details?.name || 'item'} from cart`}
-                                className="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all flex items-center justify-center"
+                                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all flex items-center justify-center cursor-pointer"
                               >
                                 <Trash2 size={18} />
                               </button>
