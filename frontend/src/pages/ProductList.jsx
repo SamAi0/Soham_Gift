@@ -13,6 +13,23 @@ import { getAdaptiveBatchConfig, recordLoadTiming } from '../utils/adaptiveLoade
 const productsCache = new Map();
 let categoriesCache = null;
 
+export async function prefetchDefaultProducts() {
+  const { initialBatch } = getAdaptiveBatchConfig();
+  const params = { ordering: '-created_at', page: 1, page_size: initialBatch };
+  const cacheKey = JSON.stringify(params);
+  if (productsCache.has(cacheKey)) return;
+  try {
+    const prodRes = await fetchProducts(params);
+    const items = prodRes.data.results || prodRes.data;
+    const count = prodRes.data.count || (prodRes.data.results ? prodRes.data.results.length : prodRes.data.length);
+    productsCache.set(cacheKey, { items, count, ts: Date.now() });
+    setCachedData(`list:${cacheKey}`, { items, count });
+    warmImageCache(items.slice(0, initialBatch).map((p) => getImageUrl(p.image)));
+  } catch {
+    // Ignore background prefetch errors
+  }
+}
+
 const ProductList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const adaptiveConfig = getAdaptiveBatchConfig();
@@ -701,7 +718,8 @@ const ProductList = () => {
                             src={getImageUrl(product.image) || `https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=800&q=80`} 
                             className="w-full h-full object-contain transition-all duration-500 ease-in-out group-hover:scale-105"
                             alt={product.name}
-                            loading="lazy"
+                            loading={idx < 8 ? 'eager' : 'lazy'}
+                            fetchPriority={idx < 8 ? 'high' : 'auto'}
                             decoding="async"
                           />
                           

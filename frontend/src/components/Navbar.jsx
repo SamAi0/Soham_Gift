@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { prefetchDefaultProducts } from '../pages/ProductList';
 import {
   Menu,
   X,
@@ -130,10 +131,12 @@ const Navbar = () => {
   };
 
   const navLinks = [
-    { name: 'Home', path: '/', icon: Home },
     { name: 'Products', path: '/products', icon: Gift },
-    { name: 'About Us', path: '/about', icon: Info },
-    { name: 'Contact', path: '/contact', icon: Phone },
+    { name: 'Occasion', path: '/products?search=Diwali', icon: Gift },
+    { name: 'Under ₹300', path: '/products?max_price=300', icon: Gift },
+    { name: '₹300–800', path: '/products?min_price=300&max_price=800', icon: Gift },
+    { name: '₹800+', path: '/products?min_price=800', icon: Gift },
+    { name: 'Get a quote', path: '/bulk-orders', icon: Info, isCta: true },
   ];
 
   return (
@@ -168,6 +171,8 @@ const Navbar = () => {
                   <Link
                     key={link.path}
                     to={link.path}
+                    onMouseEnter={() => { if (link.path === '/products') prefetchDefaultProducts(); }}
+                    onFocus={() => { if (link.path === '/products') prefetchDefaultProducts(); }}
                     className={`relative py-1 text-sm font-semibold tracking-wide transition-colors ${
                       isActive ? 'text-primary' : 'text-slate-700 hover:text-primary'
                     }`}

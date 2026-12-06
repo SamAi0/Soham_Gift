@@ -626,10 +626,16 @@ const ProductDetail = () => {
                   >
                     {/* Basic Info */}
                     <div>
-                      <div className="flex items-center gap-3 mb-6">
-                        <span className="text-primary font-black uppercase tracking-[0.3em] text-xs">{product.category_name}</span>
-                        <StarRating rating={parseFloat(product.average_rating)} />
-                        <span className="text-slate-400 text-xs font-bold">({product.review_count} Reviews)</span>
+                      <div className="flex items-center gap-3 mb-4">
+                        <span className="text-primary font-semibold text-sm">{product.category_name}</span>
+                        {product.review_count > 0 ? (
+                          <>
+                            <StarRating rating={parseFloat(product.average_rating)} />
+                            <span className="text-slate-600 text-sm font-medium">({product.review_count} Reviews)</span>
+                          </>
+                        ) : (
+                          <span className="text-slate-500 text-sm font-medium">No reviews yet</span>
+                        )}
                       </div>
                       <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-4 leading-tight tracking-tight">{product.name}</h1>
 
@@ -648,17 +654,54 @@ const ProductDetail = () => {
                         </div>
                         {quantity > 1 && bulkPricing.unitPrice > 0 && (
                           <div className="flex items-center gap-2">
-                            <span className="text-slate-500 text-sm font-medium">
-                              Subtotal: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
                             </span>
                             {bulkPricing.savings > 0 && (
-                              <span className="text-[10px] font-black text-green-600 uppercase tracking-widest bg-green-50 px-2 py-0.5 rounded-md border border-green-100 animate-pulse">
+                              <span className="text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-md border border-green-200">
                                 Saving <AnimatedPrice value={bulkPricing.savings} />
                               </span>
                             )}
                           </div>
                         )}
                       </div>
+
+                      {/* Bulk Pricing Tiers Table (1-49, 50-99, 100-499, 500+) */}
+                      {bulkPricing.unitPrice > 0 && (
+                        <div className="mb-6 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                            <span className="text-sm font-semibold text-slate-900">Bulk pricing tiers</span>
+                            <span className="text-xs text-slate-500">Live per-piece rate</span>
+                          </div>
+                          <div className="grid grid-cols-4 divide-x divide-slate-200 text-center">
+                            {[
+                              { label: '1–49', min: 1, max: 49, disc: 0 },
+                              { label: '50–99', min: 50, max: 99, disc: 0.05 },
+                              { label: '100–499', min: 100, max: 499, disc: 0.10 },
+                              { label: '500+', min: 500, max: Infinity, disc: 0.15 },
+                            ].map((tier) => {
+                              const isActive = quantity >= tier.min && quantity <= tier.max;
+                              const base = parseFloat(product.discount_price) > 0 ? parseFloat(product.discount_price) : parseFloat(product.price);
+                              const tierPrice = Math.round(base * (1 - tier.disc));
+                              return (
+                                <button
+                                  key={tier.label}
+                                  type="button"
+                                  onClick={() => setQuantity(tier.min)}
+                                  className={`p-3 transition-colors text-center ${
+                                    isActive ? 'bg-primary/10 ring-1 ring-inset ring-primary' : 'hover:bg-slate-50'
+                                  }`}
+                                >
+                                  <div className={`text-xs font-medium ${isActive ? 'text-primary font-semibold' : 'text-slate-600'}`}>
+                                    {tier.label} pcs
+                                  </div>
+                                  <div className="text-sm font-bold text-slate-900 mt-0.5">₹{tierPrice}</div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
 
                       {/* Color Variant Selection */}
                       {product.variants && product.variants.length > 0 && (
@@ -800,14 +843,31 @@ const ProductDetail = () => {
                           </div>
                         </div>
 
-                        {/* WhatsApp Bulk Orders Button */}
-                        <button
-                          onClick={handleWhatsAppBulkOrder}
-                          className="w-full mt-4 flex items-center justify-center gap-2 py-4 bg-[#25D366] text-white rounded-[1rem] font-bold text-sm shadow-lg shadow-[#25D366]/30 hover:bg-[#128C7E] transition-all"
-                        >
-                          <Phone size={18} fill="currentColor" />
-                          Bulk Orders on WhatsApp
-                        </button>
+                        {/* 3-Tier Quote-First CTA Hierarchy */}
+                        <div className="space-y-3 mt-4">
+                          <a
+                            href="#logo-personalisation"
+                            className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3 px-6 bg-primary text-white rounded-xl font-semibold text-base shadow-sm hover:bg-primary-dark transition-colors"
+                          >
+                            Personalise with your logo
+                          </a>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <Link
+                              to={`/bulk-orders?product=${encodeURIComponent(product.name)}&qty=${quantity}`}
+                              className="min-h-[48px] flex items-center justify-center gap-2 py-3 px-5 border-2 border-secondary text-secondary rounded-xl font-semibold text-sm hover:bg-secondary hover:text-white transition-colors"
+                            >
+                              Get a bulk quote
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={handleWhatsAppBulkOrder}
+                              className="min-h-[48px] flex items-center justify-center gap-2 py-3 px-5 border border-slate-300 text-slate-700 bg-white rounded-xl font-medium text-sm hover:border-[#25D366] hover:text-[#128C7E] transition-colors"
+                            >
+                              <Phone size={16} />
+                              WhatsApp quote
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -824,8 +884,8 @@ const ProductDetail = () => {
                           <Truck size={24} />
                         </div>
                         <div>
-                          <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Delivery</p>
-                          <p className="text-sm font-bold text-slate-900">7-10 Days</p>
+                          <p className="text-xs text-slate-500 font-medium">Delivery</p>
+                          <p className="text-sm font-semibold text-slate-900">Ships from Mumbai, 7-10 days after logo approval.</p>
                         </div>
                       </div>
                       <div className="bg-white p-6 rounded-3xl border border-slate-100 flex items-center gap-4">
@@ -916,13 +976,22 @@ const ProductDetail = () => {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex flex-col sm:flex-row gap-5 pt-6">
+                    <div className="flex flex-col sm:flex-row gap-3 pt-4">
                       <button
+                        type="button"
                         onClick={handleAddToCart}
                         disabled={product.stock <= 0}
-                        className="btn-primary flex-grow py-3.5 text-base shadow-2xl shadow-primary/30"
+                        className="btn-primary flex-grow min-h-[48px] text-base"
                       >
-                        Add to Collection
+                        Add to quote list
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setQuantity(1); addToCart(product.id, 1); }}
+                        disabled={product.stock <= 0}
+                        className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-300 bg-white text-secondary font-semibold text-sm hover:border-primary hover:text-primary transition-colors"
+                      >
+                        Order 1 sample before bulk
                       </button>
                       <a
                         href={`https://wa.me/918169975287?text=Hi, I am interested in ${product.name} (Quantity: ${quantity})`}

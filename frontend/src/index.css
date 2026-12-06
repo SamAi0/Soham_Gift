@@ -3,12 +3,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #D71656; /* Signature Pink */
-  --color-primary-dark: #A00E3E;
-  --color-primary-light: #FF4D8D;
-  --color-secondary: #0E172D; /* Primary Navy */
-  --color-bg-light: #F9FAFB;
-  --color-primary-rgb: 215, 22, 86;
+  --color-primary: #d81b5a; /* Signature Pink */
+  --color-primary-dark: #a61345;
+  --color-primary-light: #ff4d8d;
+  --color-secondary: #14183a; /* Primary Navy */
+  --color-bg-light: #f8f9fc;
+  --color-primary-rgb: 216, 27, 90;
   
   --font-sans: "Inter", "system-ui", "sans-serif";
   --font-display: "Outfit", "sans-serif";
@@ -18,8 +18,34 @@
 }
 
 @layer base {
+  :root {
+    --surface-bg: #f8f9fc;
+    --surface-card: #ffffff;
+    --text-main: #14183a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-bg: #0d1026;
+      --surface-card: #14183a;
+      --text-main: #f1f5f9;
+    }
+  }
+
   body {
-    @apply bg-white text-secondary font-sans antialiased selection:bg-primary/20 selection:text-primary;
+    font-size: 16px;
+    background-color: var(--surface-bg);
+    color: var(--text-main);
+    @apply font-sans antialiased selection:bg-primary/20 selection:text-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   
   h1, h2, h3, h4, h5, h6 {

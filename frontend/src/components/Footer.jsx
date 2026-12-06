@@ -28,8 +28,11 @@ const Footer = () => {
                 />
               </div>
             </Link>
-            <p className="text-slate-400 leading-relaxed font-light text-sm max-w-xs">
-              Elevating corporate gifting with personalized, premium solutions that leave a lasting impression.
+            <p className="text-slate-300 leading-relaxed font-normal text-sm max-w-xs">
+              Elevating corporate gifting with personalized, premium solutions from Mumbai.
+            </p>
+            <p className="text-slate-300 text-xs font-medium">
+              GSTIN: Available on tax invoice • Pan-India B2B delivery
             </p>
             <div className="flex items-center gap-3">
               {[

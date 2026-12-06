@@ -1,12 +1,20 @@
 import { createContext, useState, useEffect, useCallback } from 'react';
-import api from '../api';
+import api, { getImageUrl } from '../api';
 import { useAuth } from './AuthContext';
+import { warmImageCache } from '../utils/deviceCache';
 
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
     const { user } = useAuth();
-    const [cart, setCart] = useState(null);
+    const [cart, setCart] = useState(() => {
+        try {
+            const cached = localStorage.getItem('soham_cart_cache_v1');
+            return cached ? JSON.parse(cached) : null;
+        } catch {
+            return null;
+        }
+    });
     const [loading, setLoading] = useState(false);
     const [savedItems, setSavedItems] = useState([]);
     
@@ -28,6 +36,11 @@ export const CartProvider = ({ children }) => {
             const res = await api.get('orders/cart/');
             if (isMounted.current) {
                 setCart(res.data);
+                try {
+                    localStorage.setItem('soham_cart_cache_v1', JSON.stringify(res.data));
+                } catch {}
+                const imgs = (res.data?.items || []).map((i) => getImageUrl(i.customization_image || i.product_details?.image)).filter(Boolean);
+                if (imgs.length) warmImageCache(imgs);
             }
             
             // Also fetch saved items

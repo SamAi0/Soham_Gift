@@ -77,7 +77,7 @@ const Cart = () => {
           <div className="lg:col-span-8 space-y-6">
             {cart && cart.items.length > 0 ? (
               <AnimatePresence>
-                {cart.items.map((item) => (
+                {cart.items.map((item, idx) => (
                   <motion.div 
                     key={item.id} 
                     layout
@@ -91,6 +91,9 @@ const Cart = () => {
                           src={getImageUrl(item.customization_image || item.product_details?.image) || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=400'} 
                           alt={item.product_details?.name || 'Product'}
                           className="max-w-full max-h-full object-contain"
+                          loading={idx < 4 ? 'eager' : 'lazy'}
+                          fetchPriority={idx < 4 ? 'high' : 'auto'}
+                          decoding="async"
                           onError={(e) => {
                             e.target.src = 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=400';
                           }}
@@ -184,7 +187,7 @@ const Cart = () => {
                       className="bg-white/60 backdrop-blur-sm rounded-[2rem] p-6 border border-slate-100 flex gap-4 items-center group hover:bg-white transition-all shadow-sm hover:shadow-md"
                     >
                       <div className="w-20 h-20 bg-white rounded-2xl border border-slate-100 p-2 overflow-hidden flex-shrink-0">
-                        <img src={getImageUrl(item.product_details?.image)} className="w-full h-full object-contain" alt="" />
+                        <img src={getImageUrl(item.product_details?.image)} className="w-full h-full object-contain" alt={item.product_details?.name || ''} loading="lazy" decoding="async" />
                       </div>
                       <div className="flex-grow">
                         <h4 className="font-bold text-slate-900 text-sm mb-1">{item.product_details?.name}</h4>
