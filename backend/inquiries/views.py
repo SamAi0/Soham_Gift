@@ -45,6 +45,8 @@ class QuotationSerializer(serializers.ModelSerializer):
 
 
 class QuotationListCreateView(APIView):
+    throttle_scope = 'login'
+
     def get_permissions(self):
         if self.request.method == 'GET':
             return [permissions.IsAuthenticated()]

@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 
 const PrivacyPolicy = () => {
   return (
-    <div className="pt-32 pb-20 bg-slate-50 min-h-screen">
+    <div className="pt-10 md:pt-14 pb-20 bg-[#F7F8FC] min-h-screen">
       <Helmet>
         <title>Privacy Policy | Soham Gift</title>
         <meta name="description" content="Privacy Policy for Soham Gift. Learn how we handle your data securely." />

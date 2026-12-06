@@ -32,7 +32,7 @@ const Navbar = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
   const { cart } = useCart();
   const searchInputRef = useRef(null);
   const mobileSearchInputRef = useRef(null);
@@ -309,7 +309,9 @@ const Navbar = () => {
               </Link>
 
               {/* Account / Login */}
-              {user ? (
+              {loading ? (
+                <div className="w-9 h-9 rounded-full bg-slate-100 animate-pulse" aria-hidden="true" />
+              ) : user ? (
                 <div className="relative">
                   <button
                     type="button"
@@ -577,7 +579,9 @@ const Navbar = () => {
                     <Package size={15} />
                     <span>Bulk Orders</span>
                   </Link>
-                  {user ? (
+                  {loading ? (
+                <div className="w-9 h-9 rounded-full bg-slate-100 animate-pulse" aria-hidden="true" />
+              ) : user ? (
                     <Link
                       to="/orders"
                       onClick={handleNavLinkClick}
@@ -682,7 +686,9 @@ const Navbar = () => {
 
               {/* Drawer Footer */}
               <div className="p-4 border-t border-slate-100 shrink-0 bg-slate-50/70">
-                {user ? (
+                {loading ? (
+                <div className="w-9 h-9 rounded-full bg-slate-100 animate-pulse" aria-hidden="true" />
+              ) : user ? (
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">

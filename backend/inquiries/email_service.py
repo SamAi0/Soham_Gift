@@ -1,5 +1,8 @@
 import os
+import certifi
 from django.core.mail import EmailMessage
+
+os.environ.setdefault('SSL_CERT_FILE', certifi.where())
 
 
 def send_transactional_email(to_email, subject, html_content, attachment_bytes=None, attachment_name=None):

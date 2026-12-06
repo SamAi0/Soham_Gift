@@ -24,8 +24,8 @@ const Wishlist = lazy(() => import('./pages/Wishlist'));
 const BulkOrders = lazy(() => import('./pages/BulkOrders'));
 const QuotationBuilder = lazy(() => import('./pages/QuotationBuilder'));
 const MyQuotations = lazy(() => import('./pages/MyQuotations'));
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
-const TermsOfService = lazy(() => import('./pages/TermsOfService'));
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsOfService from './pages/TermsOfService';
 
 // Admin Pages
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));

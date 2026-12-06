@@ -38,9 +38,7 @@ const Home = () => {
       {/* Hero Section */}
       <section className="relative min-h-[60vh] flex items-center bg-secondary overflow-hidden">
         {/* Abstract Background Elements */}
-        <div className="absolute top-0 right-0 w-1/2 h-full z-0 opacity-20 hidden lg:block">
-          <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-primary/30 rounded-full blur-[100px]"></div>
-        </div>
+        <div className="absolute top-0 right-0 w-1/2 h-full z-0 opacity-10 hidden lg:block pointer-events-none" />
 
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-r from-secondary via-secondary/95 to-secondary/40 z-10"></div>

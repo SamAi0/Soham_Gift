@@ -40,7 +40,7 @@ const Cart = () => {
     return (
       <div className="py-20 text-center bg-slate-50 min-h-[70vh] flex flex-col items-center justify-center px-4">
         <div className="w-14 h-14 border-4 border-primary border-t-transparent rounded-full animate-spin mb-5"></div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 animate-pulse">Loading Your Selection...</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#0E172D]">Loading Your Selection...</h2>
       </div>
     );
   }
@@ -227,9 +227,8 @@ const Cart = () => {
             <motion.div 
                initial={{ opacity: 0, x: 20 }}
                animate={{ opacity: 1, x: 0 }}
-               className="bg-secondary rounded-2xl p-6 text-white shadow-3xl relative overflow-hidden"
+               className="bg-[#0E172D] rounded-2xl p-6 text-white shadow-sm relative overflow-hidden"
             >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
               
               <h2 className="text-2xl font-bold mb-6 tracking-tight">Order Summary</h2>
 
