@@ -89,8 +89,8 @@ const MyOrders = () => {
     return { total, processing, delivered };
   }, [orders]);
 
+  const [now] = useState(() => Date.now());
   const filteredOrders = useMemo(() => {
-    const now = Date.now();
     return orders.filter((order) => {
       const matchesStatus =
         statusFilter === 'ALL' || (order.status || '').toUpperCase() === statusFilter;

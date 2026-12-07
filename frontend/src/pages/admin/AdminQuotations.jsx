@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FileText, Download, Check, X } from 'lucide-react';
+import { FileText, Check, X } from 'lucide-react';
 import api from '../../api';
 
 const AdminQuotations = () => {

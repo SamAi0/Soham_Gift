@@ -156,6 +156,7 @@ def _set_jwt_cookies(response: Response, access_token: str, refresh_token: str) 
 
 @method_decorator(csrf_exempt, name='dispatch')
 class SupabaseLoginView(generics.GenericAPIView):
+    authentication_classes = ()
     permission_classes = (permissions.AllowAny,)
     throttle_scope = 'login'
 

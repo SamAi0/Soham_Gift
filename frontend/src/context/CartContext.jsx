@@ -38,7 +38,7 @@ export const CartProvider = ({ children }) => {
                 setCart(res.data);
                 try {
                     localStorage.setItem('soham_cart_cache_v1', JSON.stringify(res.data));
-                } catch {}
+                } catch { /* ignore storage quota errors */ }
                 const imgs = (res.data?.items || []).map((i) => getImageUrl(i.customization_image || i.product_details?.image)).filter(Boolean);
                 if (imgs.length) warmImageCache(imgs);
             }
@@ -131,7 +131,7 @@ export const CartProvider = ({ children }) => {
         setCart((prev) => {
             if (!prev?.items) return prev;
             const next = { ...prev, items: prev.items.filter((i) => i.id !== itemId) };
-            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch {}
+            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch { /* ignore */ }
             return next;
         });
         try {
@@ -155,7 +155,7 @@ export const CartProvider = ({ children }) => {
                 ...prev,
                 items: prev.items.map((i) => (i.id === itemId ? { ...i, quantity } : i)),
             };
-            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch {}
+            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch { /* ignore */ }
             return next;
         });
         try {
@@ -178,7 +178,7 @@ export const CartProvider = ({ children }) => {
             const target = prev.items.find((i) => i.id === itemId);
             if (target) setSavedItems((s) => [target, ...s]);
             const next = { ...prev, items: prev.items.filter((i) => i.id !== itemId) };
-            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch {}
+            try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch { /* ignore */ }
             return next;
         });
         try {

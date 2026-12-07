@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Filter, Package, LayoutGrid, List, ChevronRight, X, Star, Heart, ShoppingCart, Eye, Check } from 'lucide-react';
+import { Search, Filter, Package, LayoutGrid, List, X, Star, Heart, ShoppingCart, Eye } from 'lucide-react';
 import { fetchProducts, fetchCategories, getImageUrl, addToWishlist, removeFromWishlist, fetchWishlist } from '../api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
