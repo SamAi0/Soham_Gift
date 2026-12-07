@@ -448,7 +448,7 @@ const ProductDetail = () => {
 
   return (
     <>
-      <div className="pt-6 md:pt-10 pb-12 bg-slate-50 min-h-screen">
+      <div className="pt-6 md:pt-10 pb-24 lg:pb-12 bg-slate-50 min-h-screen">
         <div className="container-product px-3 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 sm:gap-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4 sm:mb-6 overflow-x-auto whitespace-nowrap no-scrollbar">
@@ -463,7 +463,7 @@ const ProductDetail = () => {
 
           <div className="grid lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] gap-6 lg:gap-12 items-start">
             {/* Visual Area */}
-            <div className="lg:sticky lg:top-24 min-w-0">
+            <div className={isCustomizing ? "sticky top-16 z-30 lg:top-24 min-w-0 bg-slate-50 pb-2 lg:pb-0" : "lg:sticky lg:top-24 min-w-0"}>
               <motion.div
                 layout
                 className="glass-card overflow-hidden relative border-slate-200/50 bg-white min-h-[260px] sm:min-h-[360px] lg:min-h-[480px] flex items-center justify-center rounded-2xl sm:rounded-3xl"
@@ -590,7 +590,7 @@ const ProductDetail = () => {
                       <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
                         Customize Your Design
                       </h2>
-                      <p className="text-slate-500 mt-1 text-sm font-light">
+                      <p className="text-gray-600 mt-1 text-sm font-normal">
                         Upload your logos, add text, and finalize your corporate gift.
                       </p>
                     </div>
@@ -626,7 +626,7 @@ const ProductDetail = () => {
                     >
                       Save & Add to Cart
                     </button>
-                    <p className="text-center text-slate-400 text-xs font-medium flex items-center justify-center gap-2 mt-4">
+                    <p className="text-center text-gray-600 text-xs font-medium flex items-center justify-center gap-2 mt-4">
                       <ShieldCheck size={14} /> Your customization details will be verified by our designers.
                     </p>
                   </motion.div>
@@ -767,7 +767,7 @@ const ProductDetail = () => {
 
                       {/* Description Moved Below for better Mobile Hierarchy */}
                       <div className="hidden lg:block">
-                        <p className="text-lg text-slate-500 leading-relaxed font-light">
+                        <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                           {product.description}
                         </p>
                       </div>
@@ -889,7 +889,7 @@ const ProductDetail = () => {
                     </div>
 
                     <div className="lg:hidden">
-                      <p className="text-lg text-slate-500 leading-relaxed font-light">
+                      <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                         {product.description}
                       </p>
                     </div>
@@ -901,7 +901,7 @@ const ProductDetail = () => {
                           <Truck size={24} />
                         </div>
                         <div>
-                          <p className="text-xs text-slate-500 font-medium">Delivery</p>
+                          <p className="text-xs text-gray-600 font-medium">Delivery</p>
                           <p className="text-sm font-semibold text-slate-900">Ships from Mumbai, 7-10 days after logo approval.</p>
                         </div>
                       </div>
@@ -910,7 +910,7 @@ const ProductDetail = () => {
                           <ShieldCheck size={24} />
                         </div>
                         <div>
-                          <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Warranty</p>
+                          <p className="text-xs text-gray-600 font-bold uppercase tracking-widest">Warranty</p>
                           <p className="text-sm font-bold text-slate-900">12 Months</p>
                         </div>
                       </div>
@@ -1021,32 +1021,16 @@ const ProductDetail = () => {
                       )}
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                      <button
-                        type="button"
-                        onClick={handleAddToCart}
-                        disabled={product.stock <= 0}
-                        className="min-h-[48px] px-6 py-3 rounded-xl border-2 border-secondary bg-white text-secondary font-semibold text-base hover:bg-secondary hover:text-white transition-colors flex-grow disabled:opacity-50"
-                      >
-                        Add to quote list
-                      </button>
+                    {/* Sample order text link */}
+                    <div className="pt-2">
                       <button
                         type="button"
                         onClick={() => { setQuantity(1); addToCart(product.id, 1); }}
                         disabled={product.stock <= 0}
-                        className="min-h-[48px] px-5 py-3 rounded-xl border border-slate-300 bg-white text-secondary font-semibold text-sm hover:border-primary hover:text-primary transition-colors"
+                        className="text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-dark transition-colors disabled:opacity-50"
                       >
-                        Order 1 sample before bulk
+                        Order 1 sample
                       </button>
-                      <a
-                        href={`https://wa.me/918169975287?text=Hi, I am interested in ${product.name} (Quantity: ${quantity})`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-outline border-slate-200 text-slate-900 hover:bg-slate-900 hover:text-white flex items-center justify-center px-6 py-3.5 text-base"
-                      >
-                        <Phone size={24} />
-                      </a>
                     </div>
 
                     {/* Key Features List */}
@@ -1118,31 +1102,33 @@ const ProductDetail = () => {
           </div>
 
           {/* Trending Products (Bottom Section) */}
-          {trendingProducts.length > 0 && (
-            <div id="related-products-section" className="mt-20">
-              <div className="flex justify-between items-end mb-8">
+          {!isCustomizing && trendingProducts.length > 0 && (
+            <div id="related-products-section" className="mt-12">
+              <div className="flex justify-between items-end mb-6 gap-4">
                 <div>
-                  <span className="text-primary font-black uppercase tracking-[0.3em] text-xs mb-4 inline-block">{dynamicHeader.title}</span>
-                  <h2 className="text-4xl font-bold text-slate-900 tracking-tight">{dynamicHeader.subtitle.split(' ').slice(0, -1).join(' ')} <span className="text-primary italic">{dynamicHeader.subtitle.split(' ').slice(-1)}</span></h2>
+                  <span className="text-primary font-black uppercase tracking-[0.3em] text-xs mb-2 inline-block">{dynamicHeader.title}</span>
+                  <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">{dynamicHeader.subtitle.split(' ').slice(0, -1).join(' ')} <span className="text-primary italic">{dynamicHeader.subtitle.split(' ').slice(-1)}</span></h2>
                 </div>
-                <Link to="/products" className="btn-secondary py-3 px-6 text-sm">View Full Catalog</Link>
+                <Link to="/products" className="btn-secondary py-2.5 px-4 text-xs sm:text-sm shrink-0">View Full Catalog</Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {trendingProducts.map((rel) => (
                   <Link
                     key={rel.id}
                     to={`/products/${rel.slug}`}
-                    className="group"
+                    className="group min-w-0"
                   >
-                    <div className="bg-white rounded-[2rem] overflow-hidden shadow-premium hover-lift transition-all duration-500 border border-slate-100">
-                      <div className="aspect-square bg-slate-50 overflow-hidden">
-                        <img src={getImageUrl(rel.image)} alt={rel.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-premium hover-lift transition-all duration-500 border border-slate-100">
+                      <div className="aspect-[4/3] bg-gray-50 p-3 overflow-hidden flex items-center justify-center">
+                        <img src={getImageUrl(rel.image)} alt={rel.name} className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" />
                       </div>
-                      <div className="p-8">
+                      <div className="p-4">
                         <h4 className="font-bold text-slate-900 mb-2 group-hover:text-primary transition-colors truncate">{rel.name}</h4>
-                        <div className="flex items-center justify-between">
-                          <p className="text-xl font-bold text-slate-900">{parseFloat(rel.price) <= 0 ? "Call for Price" : `₹${rel.price}`}</p>
-                          <StarRating rating={parseFloat(rel.average_rating)} size={10} />
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-lg font-bold text-slate-900">{parseFloat(rel.price) <= 0 ? "Call for Price" : `₹${rel.price}`}</p>
+                          {rel.review_count > 0 && (
+                            <StarRating rating={parseFloat(rel.average_rating) || 0} size={14} />
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1158,6 +1144,7 @@ const ProductDetail = () => {
           )}
 
           {/* Reviews Section */}
+          {!isCustomizing && (
           <div className="mt-12">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-6">
               <div>
@@ -1347,11 +1334,12 @@ const ProductDetail = () => {
                 ))
               ) : (
                 <div className="md:col-span-2 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-200">
-                  <p className="text-slate-400 font-medium">No reviews yet. Be the first to share your experience!</p>
+                  <p className="text-gray-600 font-medium">No reviews yet. Be the first to share your experience!</p>
                 </div>
               )}
             </div>
           </div>
+          )}
         </div>
       </div>
       {/* Premium Toast Notification */}
@@ -1389,7 +1377,7 @@ const ProductDetail = () => {
         <motion.div
           initial={{ y: 100 }}
           animate={{ y: 0 }}
-          className="lg:hidden fixed bottom-[calc(56px+env(safe-area-inset-bottom))] left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 py-3 z-[60] flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
+          className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
         >
           <div className="flex flex-col">
             <span className="text-xs font-medium text-slate-600 leading-none mb-1">Price per piece (₹{bulkPricing.unitPrice})</span>
@@ -1426,9 +1414,6 @@ const ProductDetail = () => {
           </a>
         </motion.div>
       )}
-
-      {/* Spacing for Floating Bar */}
-      <div className="h-24 lg:hidden"></div>
     </>
   );
 };

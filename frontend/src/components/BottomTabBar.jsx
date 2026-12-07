@@ -10,7 +10,8 @@ const BottomTabBar = () => {
   const { cart } = useCart();
   const { user } = useAuth();
 
-  if (pathname.startsWith('/checkout') || isCustomizeView) {
+  const isProductDetail = /^\/products\/[^/]+/.test(pathname);
+  if (pathname.startsWith('/checkout') || isCustomizeView || isProductDetail) {
     return null;
   }
 

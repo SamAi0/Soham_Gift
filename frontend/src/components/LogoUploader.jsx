@@ -173,9 +173,12 @@ const LogoUploader = ({ files, onFilesChange, onPreviewChange }) => {
           <Upload size={32} />
         </div>
         
-        <h3 className="text-lg font-bold text-slate-900 mb-1">Click or Drag & Drop to Upload</h3>
-        <p className="text-xs text-slate-400 font-medium text-center max-w-xs">
-          Supported formats: .pdf, .ai, .psd, .cdr, .png, .jpeg, .jpg, .tiff, .tif, .bmp
+        <h3 className="text-lg font-bold text-slate-900 mb-1">
+          <span className="sm:hidden">Tap to upload your logo</span>
+          <span className="hidden sm:inline">Click or Drag &amp; Drop to Upload</span>
+        </h3>
+        <p className="text-sm text-gray-600 font-medium text-center max-w-xs">
+          PNG, SVG or PDF, max 5 MB
         </p>
         
         {dragActive && (

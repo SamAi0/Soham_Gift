@@ -54,37 +54,36 @@ const CustomizerControls = ({
   };
 
   return (
-    <div className="flex flex-col h-full gap-10">
+    <div className="flex flex-col h-full gap-6 min-w-0">
       
+      {/* 3-Column Tab Navigation */}
+      <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#F7F8FC] rounded-2xl border border-[#E9ECF2] w-full">
+        {[
+          { id: 1, label: 'Assets' },
+          { id: 2, label: 'Text' },
+          { id: 3, label: 'Notes' },
+        ].map((step) => (
+          <button
+            key={step.id}
+            type="button"
+            onClick={() => setActiveStep(step.id)}
+            className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all text-center truncate ${
+              activeStep === step.id
+                ? 'bg-[#0E172D] text-white shadow-sm'
+                : 'text-gray-700 hover:text-[#D71656]'
+            }`}
+          >
+            {step.label}
+          </button>
+        ))}
+      </div>
+
       {/* SECTION 1: BRANDING */}
-      <div className="space-y-6">
-        <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-100 pb-2">1. Branding Assets</h3>
-        
-        {/* 3-Step Studio Navigation */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#F7F8FC] rounded-2xl border border-[#E9ECF2] mb-5">
-          {[
-            { id: 1, label: '1. Assets' },
-            { id: 2, label: '2. Text' },
-            { id: 3, label: '3. Notes' },
-          ].map((step) => (
-            <button
-              key={step.id}
-              type="button"
-              onClick={() => setActiveStep(step.id)}
-              className={`py-2 px-2 rounded-xl text-[11px] font-bold transition-all ${
-                activeStep === step.id
-                  ? 'bg-[#0E172D] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-[#D71656]'
-              }`}
-            >
-              {step.label}
-            </button>
-          ))}
-        </div>
+      <div className={`space-y-6 ${activeStep === 1 ? 'block' : 'hidden'}`}>
 
         {/* Branding Method */}
         <div className="mb-4">
-          <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">
+          <label className="text-xs font-bold text-gray-600 uppercase tracking-widest block mb-2">
             Branding Method
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -108,7 +107,7 @@ const CustomizerControls = ({
         {/* Branding Color */}
         <section className="space-y-3 relative">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+            <label className="text-xs font-bold text-gray-600 uppercase tracking-widest flex items-center gap-2">
               <Palette size={12} className="text-primary" /> Branding Color
             </label>
             <button 
@@ -119,8 +118,8 @@ const CustomizerControls = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-100">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 p-2 bg-slate-50 rounded-2xl border border-slate-100">
               {colorOptions.map((color) => (
                 <button
                   key={color.value}
@@ -129,8 +128,8 @@ const CustomizerControls = ({
                     setShowPicker(false);
                   }}
                   title={color.name}
-                  className={`w-10 h-10 md:w-7 md:h-7 rounded-full transition-all flex items-center justify-center relative border border-black/5 ${
-                    textColor === color.value ? 'ring-2 ring-primary ring-offset-2 scale-90' : 'hover:scale-110'
+                  className={`min-w-[40px] min-h-[40px] w-10 h-10 rounded-full transition-all flex items-center justify-center relative border border-black/10 ${
+                    textColor === color.value ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
                   }`}
                   style={{ backgroundColor: color.value }}
                 >
@@ -209,14 +208,13 @@ const CustomizerControls = ({
         </section>
       </div>
 
-      {/* SECTION 2: DESIGN */}
-      <div className="space-y-6">
-        <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-100 pb-2">2. Personalize Design</h3>
+      {/* SECTION 2: TEXT */}
+      <div className={`space-y-6 ${activeStep === 2 ? 'block' : 'hidden'}`}>
         
         {/* Personalized Texts */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+            <label className="text-xs font-bold text-gray-600 uppercase tracking-widest flex items-center gap-2">
               <Type size={12} className="text-primary" /> Personalized Text
             </label>
             {textEntries.length + logoFiles.length < maxZones && (
@@ -247,11 +245,10 @@ const CustomizerControls = ({
       </div>
 
       {/* SECTION 3: DESIGN INSTRUCTIONS */}
-      <div className="space-y-6">
-        <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest border-b border-slate-100 pb-2">3. Design Instructions</h3>
-        
+      {/* SECTION 3: NOTES */}
+      <div className={`space-y-6 ${activeStep === 3 ? 'block' : 'hidden'}`}>
         <section className="space-y-3">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+          <label className="text-xs font-bold text-gray-600 uppercase tracking-widest flex items-center gap-2">
             <MessageSquare size={12} className="text-primary" /> Special Requests & Notes
           </label>
           <textarea
@@ -262,24 +259,24 @@ const CustomizerControls = ({
             className="w-full px-4 py-3 bg-slate-50 border border-slate-100 focus:border-primary/20 focus:ring-2 focus:ring-primary/20 focus:bg-white rounded-xl outline-none transition-all text-xs font-medium text-slate-700 placeholder:text-slate-300 shadow-sm resize-none"
           />
         </section>
+      </div>
 
-        <div className="flex gap-3">
-          <button
-            onClick={onReset}
-            className="px-4 py-4 bg-slate-100 text-slate-400 rounded-xl hover:bg-slate-200 transition-all"
-            title="Reset All"
-            aria-label="Reset All"
-          >
-            <RefreshCcw size={14} />
-          </button>
-          <button
-            onClick={() => document.getElementById('add-to-cart-btn')?.click()}
-            className="flex-1 btn-primary py-4 text-xs font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-3"
-          >
-            <ShoppingBag size={14} />
-            Confirm Design & Add to Cart
-          </button>
-        </div>
+      <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur-sm pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] border-t border-slate-100 flex gap-3">
+        <button
+          onClick={onReset}
+          className="px-4 h-12 bg-slate-100 text-gray-700 rounded-xl hover:bg-slate-200 transition-all flex items-center justify-center shrink-0"
+          title="Reset All"
+          aria-label="Reset All"
+        >
+          <RefreshCcw size={16} />
+        </button>
+        <button
+          onClick={() => document.getElementById('add-to-cart-btn')?.click()}
+          className="flex-1 w-full h-12 btn-primary text-sm font-bold shadow-xl shadow-primary/20 flex items-center justify-center gap-2"
+        >
+          <ShoppingBag size={16} />
+          Confirm Design &amp; Add to Cart
+        </button>
       </div>
 
       {warningMessage && (
