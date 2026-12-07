@@ -114,11 +114,12 @@ class QuotationListCreateView(APIView):
             quotation.total_amount = total
             quotation.save(update_fields=['total_amount'])
 
+        from django.utils.html import escape
         send_brevo_email(
             to_email=quotation.email,
             to_name=quotation.contact_name,
             subject=f"Quotation Request Received - {quotation.quote_number}",
-            html_content=f"<p>Hi {quotation.contact_name},</p><p>We received your quotation request <strong>{quotation.quote_number}</strong> for {quotation.company_name}. Our team will review it shortly.</p>",
+            html_content=f"<p>Hi {escape(quotation.contact_name)},</p><p>We received your quotation request <strong>{escape(quotation.quote_number)}</strong> for {escape(quotation.company_name)}. Our team will review it shortly.</p>",
         )
         return Response(QuotationSerializer(quotation).data, status=status.HTTP_201_CREATED)
 
@@ -130,6 +131,8 @@ class QuotationRespondView(APIView):
         quotation = Quotation.objects.filter(id=pk, user=request.user).first()
         if not quotation:
             return Response({'error': 'Quotation not found.'}, status=status.HTTP_404_NOT_FOUND)
+        if quotation.status not in ('PENDING', 'REVISED'):
+            return Response({'error': f'Quotation cannot be modified in {quotation.status} state.'}, status=status.HTTP_400_BAD_REQUEST)
         action = (request.data.get('action') or '').upper()
         if action == 'APPROVE':
             quotation.status = 'APPROVED'

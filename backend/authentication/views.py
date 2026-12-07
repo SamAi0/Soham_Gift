@@ -175,8 +175,6 @@ class SupabaseLoginView(generics.GenericAPIView):
         email = (claims.get("email") or "").strip().lower()
         user_meta = claims.get("user_metadata") or {}
         email_verified = claims.get("email_verified")
-        if email_verified is None:
-            email_verified = user_meta.get("email_verified", False)
 
         if not email or email_verified is not True:
             return Response(

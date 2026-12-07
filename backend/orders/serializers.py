@@ -22,8 +22,13 @@ class CartItemLogoSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         ret = super().to_representation(instance)
         request = self.context.get('request')
-        if instance.file and request:
-            ret['file'] = request.build_absolute_uri(instance.file.url)
+        owner_id = getattr(getattr(instance, 'cart_item', None), 'cart', None)
+        owner_id = getattr(owner_id, 'user_id', None)
+        if instance.file and request and getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
+            from core.supabase_storage import get_owned_signed_url
+            ret['file'] = get_owned_signed_url(instance.file.name, request.user, owner_id)
+        elif instance.file:
+            ret['file'] = None
         return ret
 
 class CartItemSerializer(serializers.ModelSerializer):
@@ -47,13 +52,13 @@ class CartItemSerializer(serializers.ModelSerializer):
                 from core.supabase_storage import get_owned_signed_url
                 ret['customization_image'] = get_owned_signed_url(instance.customization_image.name, request.user, owner_id)
             else:
-                ret['customization_image'] = request.build_absolute_uri(instance.customization_image.url)
+                ret['customization_image'] = None
         if instance.logo_image and request:
             if getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
                 from core.supabase_storage import get_owned_signed_url
                 ret['logo_image'] = get_owned_signed_url(instance.logo_image.name, request.user, owner_id)
             else:
-                ret['logo_image'] = request.build_absolute_uri(instance.logo_image.url)
+                ret['logo_image'] = None
         return ret
 
 class CartSerializer(serializers.ModelSerializer):
@@ -78,8 +83,13 @@ class OrderItemLogoSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         ret = super().to_representation(instance)
         request = self.context.get('request')
-        if instance.file and request:
-            ret['file'] = request.build_absolute_uri(instance.file.url)
+        owner_id = getattr(getattr(instance, 'cart_item', None), 'cart', None)
+        owner_id = getattr(owner_id, 'user_id', None)
+        if instance.file and request and getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
+            from core.supabase_storage import get_owned_signed_url
+            ret['file'] = get_owned_signed_url(instance.file.name, request.user, owner_id)
+        elif instance.file:
+            ret['file'] = None
         return ret
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -102,13 +112,13 @@ class OrderItemSerializer(serializers.ModelSerializer):
                 from core.supabase_storage import get_owned_signed_url
                 ret['customization_image'] = get_owned_signed_url(instance.customization_image.name, request.user, owner_id)
             else:
-                ret['customization_image'] = request.build_absolute_uri(instance.customization_image.url)
+                ret['customization_image'] = None
         if instance.logo_image and request:
             if getattr(request, 'user', None) and request.user.is_authenticated and owner_id:
                 from core.supabase_storage import get_owned_signed_url
                 ret['logo_image'] = get_owned_signed_url(instance.logo_image.name, request.user, owner_id)
             else:
-                ret['logo_image'] = request.build_absolute_uri(instance.logo_image.url)
+                ret['logo_image'] = None
         return ret
 
 class OrderSerializer(serializers.ModelSerializer):

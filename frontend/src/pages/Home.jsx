@@ -161,7 +161,7 @@ const Home = () => {
                       </div>
 
                       <div className="p-4 sm:p-6">
-                        <p className="text-primary text-[8px] sm:text-[10px] font-black uppercase tracking-[0.2em] mb-1.5 sm:mb-2">{product.category_name}</p>
+                        <p className="text-primary text-xs font-semibold mb-1.5">{product.category_name}</p>
                         <h3 className="text-sm sm:text-base md:text-lg font-bold text-secondary mb-2 sm:mb-3 group-hover:text-primary transition-colors line-clamp-1">{product.name}</h3>
                         <div className="flex justify-between items-center pt-3 sm:pt-4 border-t border-slate-100">
                           <div className="flex items-center gap-1.5 sm:gap-2">

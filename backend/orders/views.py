@@ -206,29 +206,18 @@ class CreateOrderView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        # Auto-revert stock for stale pending orders (older than 30 minutes)
-        from datetime import timedelta
-        from django.utils import timezone
-        stale_time = timezone.now() - timedelta(minutes=30)
-        stale_orders = Order.objects.filter(status='PENDING', created_at__lt=stale_time)
-        for stale_order in stale_orders:
-            try:
-                with transaction.atomic():
-                    claimed = Order.objects.filter(id=stale_order.id, status='PENDING').update(status='CANCELLED')
-                    if claimed == 1:
-                        for item in stale_order.items.all():
-                            Product.objects.filter(id=item.product.id).update(stock=F('stock') + item.quantity)
-            except Exception as e:
-                logger.error(f"Error reverting stock for stale order {stale_order.id}: {str(e)}")
-
         # Use get_or_create to avoid RelatedObjectDoesNotExist if cart hasn't been initialized
         cart, _ = Cart.objects.get_or_create(user=request.user)
         
         if not cart.items.exists():
             return Response({"error": "Cart is empty"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Pre-check stock for all items
-        for item in cart.items.all():
+        # Pre-check stock, quantity, and active status for all items
+        for item in cart.items.select_related('product').all():
+            if item.quantity < 1:
+                return Response({"error": f"Invalid quantity for {item.product.name}."}, status=status.HTTP_400_BAD_REQUEST)
+            if not item.product.is_active:
+                return Response({"error": f"{item.product.name} is no longer available."}, status=status.HTTP_400_BAD_REQUEST)
             if item.product.stock < item.quantity:
                 return Response({
                     "error": f"Insufficient stock for {item.product.name}. Available: {item.product.stock}"
@@ -236,6 +225,8 @@ class CreateOrderView(views.APIView):
 
         address_id = request.data.get('address_id')
         payment_method = request.data.get('payment_method', 'ONLINE')
+        if payment_method not in ('ONLINE', 'COD'):
+            return Response({"error": "Invalid payment method."}, status=status.HTTP_400_BAD_REQUEST)
         try:
             address = Address.objects.get(id=address_id, user=request.user)
             if not is_maharashtra_pincode(address.pincode):
@@ -248,7 +239,7 @@ class CreateOrderView(views.APIView):
         coupon_code = request.data.get('coupon_code')
         preferred_delivery_date = request.data.get('preferred_delivery_date')
         
-        cart_snapshot = list(cart.items.values_list('id', 'quantity'))
+        cart_snapshot = list(cart.items.values_list('id', 'product_id', 'quantity'))
         subtotal = cart.total_price
         
         coupon = None
@@ -292,7 +283,7 @@ class CreateOrderView(views.APIView):
         try:
             with transaction.atomic():
                 locked_cart = Cart.objects.select_for_update().get(id=cart.id)
-                if list(locked_cart.items.values_list('id', 'quantity')) != cart_snapshot:
+                if list(locked_cart.items.values_list('id', 'product_id', 'quantity')) != cart_snapshot:
                     raise Exception("Cart was modified during checkout. Please retry.")
 
                 # Create local Order
@@ -368,6 +359,7 @@ class VerifyPaymentView(views.APIView):
         try:
             client = get_razorpay_client()
             client.utility.verify_payment_signature(params_dict)
+            payment_info = client.payment.fetch(razorpay_payment_id)
             with transaction.atomic():
                 order = Order.objects.select_for_update().get(
                     razorpay_order_id=razorpay_order_id,
@@ -376,6 +368,12 @@ class VerifyPaymentView(views.APIView):
                     status='PENDING',
                     razorpay_payment_id__isnull=True,
                 )
+                if (
+                    payment_info.get('status') != 'captured'
+                    or payment_info.get('currency') != 'INR'
+                    or int(payment_info.get('amount', -1)) != int(order.total_amount * 100)
+                ):
+                    return Response({"error": "Payment capture or amount mismatch."}, status=status.HTTP_400_BAD_REQUEST)
                 order.status = 'CONFIRMED'
                 order.razorpay_payment_id = razorpay_payment_id
                 order.save()
@@ -416,6 +414,8 @@ class OrderViewSet(viewsets.ModelViewSet):
         # Security: Only admin or the order owner can download the invoice
         if not request.user.is_staff and order.user != request.user:
             return Response({"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN)
+        if order.status in ('PENDING', 'CANCELLED'):
+            return Response({"error": "Invoice is only available for confirmed orders."}, status=status.HTTP_400_BAD_REQUEST)
         
         pdf_buffer = generate_invoice_pdf(order)
         return FileResponse(pdf_buffer, as_attachment=True, filename=f"Invoice_Order_{order.id}.pdf")

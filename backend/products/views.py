@@ -34,7 +34,6 @@ class ProductPagination(PageNumberPagination):
     max_page_size = 100
 
 
-@method_decorator(cache_page(60 * 5), name='list')
 class ProductViewSet(viewsets.ModelViewSet):
     """
     ViewSet for viewing and editing products.
@@ -111,7 +110,7 @@ class ProductViewSet(viewsets.ModelViewSet):
             return Response([])
         
         from .models import Brand
-        products = Product.objects.filter(name__icontains=query)[:5]
+        products = Product.objects.filter(is_active=True, name__icontains=query)[:5]
         categories = Category.objects.filter(name__icontains=query)[:3]
         brands = Brand.objects.filter(name__icontains=query)[:2]
         
@@ -128,7 +127,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'])
     def related(self, request, pk=None, slug=None):
         product = self.get_object()
-        related = Product.objects.filter(category=product.category).exclude(id=product.id).order_by('-popularity_score')[:4]
+        related = Product.objects.filter(is_active=True, category=product.category).exclude(id=product.id).order_by('-popularity_score')[:4]
         serializer = self.get_serializer(related, many=True)
         return Response(serializer.data)
 
@@ -142,7 +141,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         other_products = OrderItem.objects.filter(order_id__in=order_ids).exclude(product=product).values('product').annotate(count=Count('product')).order_by('-count')[:4]
         
         product_ids = [item['product'] for item in other_products]
-        recommended = Product.objects.filter(id__in=product_ids)
+        recommended = Product.objects.filter(is_active=True, id__in=product_ids)
         serializer = self.get_serializer(recommended, many=True)
         return Response(serializer.data)
 
@@ -154,7 +153,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         # Maintain order of IDs provided
         from django.db.models import Case, When
         preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(ids)])
-        products = Product.objects.filter(id__in=ids).order_by(preserved)
+        products = Product.objects.filter(is_active=True, id__in=ids).order_by(preserved)
         serializer = self.get_serializer(products, many=True)
         return Response(serializer.data)
 

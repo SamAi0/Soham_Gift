@@ -498,8 +498,8 @@ const ProductList = () => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
             >
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2 tracking-tight">
-                Our Premium <span className="text-primary italic">Catalog</span>
+              <h1 className="text-3xl md:text-4xl font-bold text-[#14183a] mb-2 tracking-tight">
+                Corporate Gift <span className="text-primary">Catalog</span>
               </h1>
               <p className="text-sm md:text-base text-slate-500 leading-relaxed font-light">
                 Discover curated corporate gifts designed for impact and quality.
@@ -804,7 +804,7 @@ const ProductList = () => {
 
                         <div className="p-3.5 sm:p-4 flex flex-col flex-grow">
                           <div className="flex justify-between items-start mb-1">
-                            <p className="text-primary text-[10px] font-bold uppercase tracking-wider truncate h-4">{product.category_name || '\u00A0'}</p>
+                            <p className="text-primary text-xs font-semibold truncate h-4">{product.category_name || '\u00A0'}</p>
                           </div>
                           <h3 className="text-sm sm:text-base font-bold text-secondary mb-2 group-hover:text-primary transition-colors line-clamp-2 h-[2.5rem] leading-[1.25rem] overflow-hidden">
                             {product.name}

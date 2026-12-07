@@ -107,7 +107,7 @@ def get_signed_url(bucket: str, path: str, expires_in: int = 300) -> str:
 SB_PREFIX = "sb://"
 PUBLIC_PRODUCT_PREFIXES = ("products/", "brands/", "reviews/")
 CUSTOMIZER_PREFIXES = ("cart_customizations/", "order_customizations/")
-USER_UPLOAD_PREFIXES = ("cart_logos/", "order_logos/", "user_uploads/")
+USER_UPLOAD_PREFIXES = ("cart_logos/", "order_logos/", "user_uploads/", "bulk_order_logos/")
 
 
 def resolve_bucket_for_name(name: str) -> str:

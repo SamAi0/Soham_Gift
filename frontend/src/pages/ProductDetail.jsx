@@ -461,7 +461,7 @@ const ProductDetail = () => {
             <span className="text-slate-900 truncate">{product.name}</span>
           </nav>
 
-          <div className="grid lg:grid-cols-[42%_58%] gap-6 lg:gap-12 items-start overflow-x-hidden">
+          <div className="grid lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] gap-6 lg:gap-12 items-start">
             {/* Visual Area */}
             <div className="lg:sticky lg:top-24 min-w-0">
               <motion.div
@@ -871,14 +871,14 @@ const ProductDetail = () => {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <Link
                               to={`/bulk-orders?product=${encodeURIComponent(product.name)}&qty=${quantity}`}
-                              className="min-h-[48px] flex items-center justify-center gap-2 py-3 px-5 border-2 border-secondary text-secondary rounded-xl font-semibold text-sm hover:bg-secondary hover:text-white transition-colors"
+                              className="h-12 flex items-center justify-center gap-2 px-4 border-[1.5px] border-gray-400 text-gray-800 bg-white rounded-xl font-semibold text-sm hover:border-[#14183a] hover:bg-slate-50 transition-colors"
                             >
                               Get a bulk quote
                             </Link>
                             <button
                               type="button"
                               onClick={handleWhatsAppBulkOrder}
-                              className="min-h-[48px] flex items-center justify-center gap-2 py-3 px-5 border border-slate-300 text-slate-700 bg-white rounded-xl font-medium text-sm hover:border-[#25D366] hover:text-[#128C7E] transition-colors"
+                              className="h-12 flex items-center justify-center gap-2 px-4 border-[1.5px] border-gray-400 text-gray-800 bg-white rounded-xl font-semibold text-sm hover:border-[#25D366] hover:text-[#128C7E] transition-colors"
                             >
                               <Phone size={16} />
                               WhatsApp quote
@@ -922,22 +922,20 @@ const ProductDetail = () => {
                         <MapPin size={16} className="text-primary" />
                         <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Check Delivery Availability</span>
                       </div>
-                      <div className="flex gap-3">
-                        <div className="flex-grow relative">
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={6}
-                            placeholder="Enter 6-digit Pincode"
-                            className="w-full px-5 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-primary text-base font-semibold placeholder:text-slate-400 placeholder:font-normal"
-                            value={pincode}
-                            onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                          />
-                        </div>
+                      <div className="flex h-12 rounded-xl overflow-hidden border border-gray-300 bg-white focus-within:border-primary">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          placeholder="Enter 6-digit pincode"
+                          className="flex-1 min-w-0 px-4 bg-transparent focus:outline-none text-base font-medium text-slate-900 placeholder:text-slate-400"
+                          value={pincode}
+                          onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                        />
                         <button
                           onClick={handlePincodeCheck}
                           disabled={pincodeStatus === 'checking'}
-                          className="bg-slate-900 text-white px-6 py-3 rounded-xl text-xs font-bold hover:bg-primary transition-all disabled:bg-slate-400"
+                          className="bg-[#14183a] text-white px-5 h-full text-sm font-semibold hover:bg-primary transition-colors disabled:bg-slate-400 shrink-0"
                         >
                           {pincodeStatus === 'checking' ? 'Checking...' : 'Check'}
                         </button>
@@ -1416,7 +1414,7 @@ const ProductDetail = () => {
             }}
             className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-primary/20 disabled:opacity-50 disabled:pointer-events-none"
           >
-            {customizationConfig && !isCustomizing ? 'Personalize' : 'Add to Cart'}
+            {customizationConfig && !isCustomizing ? 'Personalise' : 'Add to quote list'}
           </button>
           <a
             href={`https://wa.me/918169975287?text=${encodeURIComponent(`Hi Soham Gift, I would like a bulk quote for ${product?.name || 'this product'}.`)}`}

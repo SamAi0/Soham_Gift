@@ -10,12 +10,15 @@ SITE_URL = "https://sohamgifting.com"
 
 
 def _build_branded_html(title: str, greeting: str, body_html: str, cta_text: str | None = None, cta_url: str | None = None) -> str:
+    from django.utils.html import escape
+    safe_title = escape(title)
+    safe_greeting = escape(greeting)
     cta_block = ""
     if cta_text and cta_url:
         cta_block = (
             f'<div style="margin:28px 0;text-align:center;">'
-            f'<a href="{cta_url}" style="background:#D91656;color:#ffffff;text-decoration:none;'
-            f'padding:12px 28px;border-radius:10px;font-weight:700;display:inline-block;">{cta_text}</a>'
+            f'<a href="{escape(cta_url)}" style="background:#D91656;color:#ffffff;text-decoration:none;'
+            f'padding:12px 28px;border-radius:10px;font-weight:700;display:inline-block;">{escape(cta_text)}</a>'
             f'</div>'
         )
     return f"""
@@ -26,8 +29,8 @@ def _build_branded_html(title: str, greeting: str, body_html: str, cta_text: str
           <div style="color:#ffffff;font-size:20px;font-weight:700;letter-spacing:0.5px;">{BRAND_NAME}</div>
         </div>
         <div style="padding:28px;">
-          <h2 style="margin:0 0 12px;font-size:20px;color:#0f172a;">{title}</h2>
-          <p style="margin:0 0 16px;font-size:15px;color:#334155;">{greeting}</p>
+          <h2 style="margin:0 0 12px;font-size:20px;color:#0f172a;">{safe_title}</h2>
+          <p style="margin:0 0 16px;font-size:15px;color:#334155;">{safe_greeting}</p>
           <div style="font-size:14px;line-height:1.6;color:#475569;">{body_html}</div>
           {cta_block}
         </div>
