@@ -288,7 +288,7 @@ const Checkout = () => {
                    <MapPin size={24} />
                 </div>
                 <div>
-                   <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Delivery Logistics</h2>
+                   <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Delivery address</h2>
                    <p className="text-xs text-slate-400 font-medium">Where should we dispatch your premium gifts?</p>
                 </div>
               </div>
@@ -328,7 +328,7 @@ const Checkout = () => {
 
               <form id="new-address-form" onSubmit={handleAddAddress} className="space-y-6 pt-10 border-t border-slate-100">
                 <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                   Add a New Delivery Point
+                   Add a new delivery address
                 </h3>
                 <div className="space-y-4">
                   <input 
@@ -429,14 +429,9 @@ const Checkout = () => {
                </div>
 
                {paymentMethod === 'ONLINE' && (
-                 <div className="mt-8 flex flex-col md:flex-row items-center gap-8 p-6 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center shadow-sm">
-                       <img src="https://razorpay.com/assets/razorpay-glyph.svg" className="w-10 h-10" alt="Razorpay" />
-                    </div>
-                    <div className="text-center md:text-left flex-grow">
-                      <p className="text-xl font-bold text-slate-900 mb-1">Razorpay Secure Integration</p>
-                      <p className="text-sm text-slate-500 font-medium">Global encrypted gateway for secure transactions.</p>
-                    </div>
+                 <div className="mt-6 flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
+                    <img src="https://razorpay.com/assets/razorpay-glyph.svg" className="w-5 h-5" alt="Razorpay" />
+                    <span>Accepted via Razorpay: <strong>UPI, Cards, Netbanking</strong></span>
                  </div>
                )}
             </motion.section>
@@ -452,12 +447,12 @@ const Checkout = () => {
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
               
-              <h2 className="text-2xl font-bold mb-10 tracking-tight">Final Summary</h2>
+              <h2 className="text-2xl font-bold mb-10 tracking-tight">Order summary</h2>
               
               <div className="space-y-6 mb-10">
                 <div className="flex justify-between items-center text-slate-400">
                   <span className="text-sm font-medium">Items Subtotal</span>
-                  <span className="text-white font-bold">₹{summary.subtotal.toFixed(2)}</span>
+                  <span className="text-white font-bold">₹{Number(summary.subtotal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
                 <div className="flex justify-between items-center text-slate-400">
                   <span className="text-sm font-medium">Shipping Charges</span>

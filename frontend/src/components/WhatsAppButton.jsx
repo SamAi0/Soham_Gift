@@ -1,12 +1,18 @@
 import { MessageCircle } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { useIsCustomizeView } from '../hooks/useIsCustomizeView';
 
 const WhatsAppButton = () => {
+  const { pathname } = useLocation();
+  const isCustomizeView = useIsCustomizeView();
+  if (pathname.startsWith('/checkout') || isCustomizeView) return null;
+
   const phoneNumber = '918169975287';
-  const message = 'Hi Soham Gift, I am interested in your corporate gifting services.';
+  const message = 'Hi Soham Gifting, I am interested in your corporate gifting services.';
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:bottom-6 sm:right-6 z-40 group">
+    <div className="hidden md:block fixed bottom-6 right-6 z-40 group">
       <a
         href={whatsappUrl}
         target="_blank"

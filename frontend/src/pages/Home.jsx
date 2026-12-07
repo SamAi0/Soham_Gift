@@ -67,12 +67,12 @@ const Home = () => {
               <p className="text-base sm:text-lg text-slate-300 mb-7 max-w-xl leading-relaxed font-light">
                 Premium, customizable gifting solutions that transform professional relationships into lasting partnerships.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3.5 sm:gap-4">
-                <Link to="/products" className="btn-primary py-3.5 px-7 text-base group">
-                  Explore Collections <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" />
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <Link to="/bulk-orders" className="btn-primary py-3.5 px-7 text-base group">
+                  Get a quote <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link to="/contact" className="border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white hover:text-secondary py-3.5 px-7 text-base rounded-xl font-semibold transition-colors flex items-center justify-center">
-                  Get a Free Consultation
+                <Link to="/products" className="text-white/90 hover:text-white font-semibold text-base underline underline-offset-4 py-2">
+                  Browse products
                 </Link>
               </div>
             </motion.div>
@@ -177,11 +177,11 @@ const Home = () => {
                           </div>
                         </div>
                         <p className="text-[11px] text-slate-500 mt-1">
-                          Excl. GST, branding &amp; shipping (TODO: confirm tax/freight inclusion). Est. landed/unit: Base + GST (TODO: real GST %) + branding (TODO: real branding/pc) + freight (TODO: real freight/pc).
+                          Excl. GST, branding &amp; shipping.
                         </p>
                         <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                           <span className="text-slate-600 font-medium">
-                            MOQ: {product.moq ? `${product.moq} pcs` : 'TODO: set real MOQ'}
+                            {product.moq ? `MOQ: ${product.moq} pcs` : 'Bulk & sample orders'}
                           </span>
                           <Link
                             to={`/bulk-orders?product=${encodeURIComponent(product.name)}&sample=1`}
@@ -224,7 +224,7 @@ const Home = () => {
               <div className="space-y-6">
                 {[
                   { title: "Custom Branding", desc: "Advanced printing and engraving technology.", icon: ShieldCheck },
-                  { title: "Reliable Nationwide Logistics", desc: "Fast, secure delivery across India, with expedited fulfillment throughout Maharashtra. Estimated landed cost = (Unit price × Qty) + GST (TODO: real GST %) + Branding (TODO: real branding/pc) + Freight (TODO: real freight).", icon: Truck },
+                  { title: "Reliable Nationwide Logistics", desc: "Fast, secure delivery across India, with expedited fulfillment throughout Maharashtra.", icon: Truck },
                   { title: "Personal Concierge", desc: "A dedicated manager to handle your bulk orders.", icon: Clock },
                 ].map((item, idx) => (
                   <div key={idx} className="flex gap-4 group">

@@ -461,9 +461,9 @@ const ProductDetail = () => {
             <span className="text-slate-900 truncate">{product.name}</span>
           </nav>
 
-          <div className="grid lg:grid-cols-[42%_58%] gap-6 lg:gap-12 items-start">
+          <div className="grid lg:grid-cols-[42%_58%] gap-6 lg:gap-12 items-start overflow-x-hidden">
             {/* Visual Area */}
-            <div className="lg:sticky lg:top-24">
+            <div className="lg:sticky lg:top-24 min-w-0">
               <motion.div
                 layout
                 className="glass-card overflow-hidden relative border-slate-200/50 bg-white min-h-[260px] sm:min-h-[360px] lg:min-h-[480px] flex items-center justify-center rounded-2xl sm:rounded-3xl"
@@ -659,9 +659,12 @@ const ProductDetail = () => {
                           {parseFloat(product.discount_price) > 0 && parseFloat(product.discount_price) < parseFloat(product.price) && (
                             <span className="text-slate-400 line-through font-medium mr-2">₹{product.price}</span>
                           )}
-                          <span className="text-5xl font-bold text-slate-900 tracking-tighter">
+                          <span className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tighter">
                             {bulkPricing.unitPrice <= 0 ? 'Call for Price' : <AnimatedPrice value={bulkPricing.unitPrice} />}
                           </span>
+                          {bulkPricing.unitPrice > 0 && (
+                            <span className="text-sm font-semibold text-slate-600">+ GST</span>
+                          )}
                           {bulkPricing.discount > 0 && (
                             <span className="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded-lg">-{bulkPricing.discount}% Bulk Discount</span>
                           )}
@@ -923,9 +926,10 @@ const ProductDetail = () => {
                         <div className="flex-grow relative">
                           <input
                             type="text"
+                            inputMode="numeric"
                             maxLength={6}
                             placeholder="Enter 6-digit Pincode"
-                            className="w-full px-5 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-primary text-sm font-bold placeholder:font-normal"
+                            className="w-full px-5 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-primary text-base font-semibold placeholder:text-slate-400 placeholder:font-normal"
                             value={pincode}
                             onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                           />
@@ -984,27 +988,39 @@ const ProductDetail = () => {
                         )}
                       </div>
 
-                      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-                        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-sm font-semibold text-slate-900">
-                          Product specifications
+                      {[
+                        ['Capacity', product.capacity],
+                        ['Material', product.material],
+                        ['Insulation duration', product.insulation],
+                        ['Size', product.dimensions],
+                        ['Print method', product.print_method],
+                        ['Branding area', product.branding_area],
+                        ['Minimum order quantity', product.moq ? `${product.moq} pcs` : null],
+                      ].filter(([, val]) => Boolean(val)).length > 0 && (
+                        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+                          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-sm font-semibold text-slate-900">
+                            Product specifications
+                          </div>
+                          <dl className="divide-y divide-slate-100 text-sm">
+                            {[
+                              ['Capacity', product.capacity],
+                              ['Material', product.material],
+                              ['Insulation duration', product.insulation],
+                              ['Size', product.dimensions],
+                              ['Print method', product.print_method],
+                              ['Branding area', product.branding_area],
+                              ['Minimum order quantity', product.moq ? `${product.moq} pcs` : null],
+                            ]
+                              .filter(([, val]) => Boolean(val))
+                              .map(([label, val]) => (
+                                <div key={label} className="grid grid-cols-2 px-4 py-2.5 gap-2">
+                                  <dt className="text-slate-600 font-medium">{label}</dt>
+                                  <dd className="text-slate-900 font-semibold text-right">{val}</dd>
+                                </div>
+                              ))}
+                          </dl>
                         </div>
-                        <dl className="divide-y divide-slate-100 text-sm">
-                          {[
-                            ['Capacity', product.capacity || '500 ml (standard)'],
-                            ['Material', product.material || 'Food-grade / Corporate grade'],
-                            ['Insulation duration', product.insulation || '12–24 hrs (if insulated)'],
-                            ['Size', product.dimensions || 'Standard corporate size'],
-                            ['Print method', product.print_method || 'Laser engraving / UV print'],
-                            ['Branding area', product.branding_area || 'Front / Cap (customizable)'],
-                            ['Minimum order quantity', product.moq ? `${product.moq} pcs` : '1 pc (bulk tiers from 50 pcs)'],
-                          ].map(([label, val]) => (
-                            <div key={label} className="grid grid-cols-2 px-4 py-2.5 gap-2">
-                              <dt className="text-slate-600 font-medium">{label}</dt>
-                              <dd className="text-slate-900 font-semibold text-right">{val}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
+                      )}
                     </div>
 
                     {/* Actions */}
@@ -1013,7 +1029,7 @@ const ProductDetail = () => {
                         type="button"
                         onClick={handleAddToCart}
                         disabled={product.stock <= 0}
-                        className="btn-primary flex-grow min-h-[48px] text-base"
+                        className="min-h-[48px] px-6 py-3 rounded-xl border-2 border-secondary bg-white text-secondary font-semibold text-base hover:bg-secondary hover:text-white transition-colors flex-grow disabled:opacity-50"
                       >
                         Add to quote list
                       </button>
@@ -1375,7 +1391,7 @@ const ProductDetail = () => {
         <motion.div
           initial={{ y: 100 }}
           animate={{ y: 0 }}
-          className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
+          className="lg:hidden fixed bottom-[calc(56px+env(safe-area-inset-bottom))] left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 py-3 z-[60] flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
         >
           <div className="flex flex-col">
             <span className="text-xs font-medium text-slate-600 leading-none mb-1">Price per piece (₹{bulkPricing.unitPrice})</span>

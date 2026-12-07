@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
+import BottomTabBar from './components/BottomTabBar';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 
 // Lazy load pages
@@ -59,13 +60,14 @@ function App() {
 
           {/* Public & Protected User Routes */}
           <Route element={
-            <div className="flex flex-col min-h-screen">
+            <div className="flex flex-col min-h-screen pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
               <Navbar />
               <main className="flex-grow">
                 <Outlet />
               </main>
               <Footer />
               <WhatsAppButton />
+              <BottomTabBar />
             </div>
           }>
             <Route path="/" element={<Home />} />

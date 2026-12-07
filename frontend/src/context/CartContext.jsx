@@ -196,12 +196,18 @@ export const CartProvider = ({ children }) => {
     };
 
     const moveToCart = async (savedItemId) => {
+        setSavedItems((prev) => prev.filter((s) => s.id !== savedItemId));
         try {
             const url = `orders/save-for-later/${savedItemId}/move_to_cart/${user ? '' : `?session_id=${sessionId}`}`;
             await api.post(url);
             fetchCart();
         } catch (err) {
+            if (err?.response?.status === 404) {
+                fetchCart();
+                return;
+            }
             console.error("Error moving to cart", err);
+            fetchCart();
         }
     };
 

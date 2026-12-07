@@ -7,11 +7,15 @@ import { useAuth } from '../context/AuthContext';
 import { ProductCardSkeleton } from '../components/Skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import VoiceSearch from '../components/VoiceSearch';
+import CategoryChips from '../components/CategoryChips';
+import FilterSheet from '../components/FilterSheet';
 import { getCachedData, setCachedData, warmImageCache } from '../utils/deviceCache';
 import { getAdaptiveBatchConfig, recordLoadTiming } from '../utils/adaptiveLoader';
+import { formatINR } from '../utils/formatINR';
 
 const productsCache = new Map();
 let categoriesCache = null;
+const PAGE_SIZE = 20;
 
 export async function prefetchDefaultProducts() {
   const { initialBatch } = getAdaptiveBatchConfig();
@@ -32,11 +36,10 @@ export async function prefetchDefaultProducts() {
 
 const ProductList = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const adaptiveConfig = getAdaptiveBatchConfig();
   const initialKey = JSON.stringify({
-    ordering: searchParams.get('ordering') || '-created_at',
+    ordering: searchParams.get('ordering') || '',
     page: parseInt(searchParams.get('page')) || 1,
-    page_size: adaptiveConfig.initialBatch,
+    page_size: PAGE_SIZE,
     ...(searchParams.get('category') ? { category: searchParams.get('category') } : {}),
     ...(searchParams.get('search') ? { search: searchParams.get('search') } : {}),
   });
@@ -49,14 +52,16 @@ const ProductList = () => {
   const [minPrice, setMinPrice] = useState(searchParams.get('min_price') || "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get('max_price') || "");
   const [viewMode, setViewMode] = useState('grid');
-  const [sortBy, setSortBy] = useState(searchParams.get('ordering') || '-created_at');
+  const [sortBy, setSortBy] = useState(searchParams.get('ordering') || '');
   const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get('page')) || 1);
   const [totalCount, setTotalCount] = useState(() => initialCached?.count || 0);
-  const [visibleCount, setVisibleCount] = useState(() => initialCached?.items?.length || adaptiveConfig.initialBatch);
+  const [visibleCount, setVisibleCount] = useState(() => initialCached?.items?.length || PAGE_SIZE);
   const [loadedPage, setLoadedPage] = useState(() => parseInt(searchParams.get('page')) || 1);
   const [hasMore, setHasMore] = useState(() => (initialCached ? initialCached.items.length < initialCached.count : true));
   const [loadingMore, setLoadingMore] = useState(false);
   const sentinelRef = useRef(null);
+  const filterBtnRef = useRef(null);
+  const activeFilterCount = (sortBy ? 1 : 0) + (minPrice || maxPrice ? 1 : 0);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [addingId, setAddingId] = useState(null);
   const [addedId, setAddedId] = useState(null);
@@ -149,7 +154,7 @@ const ProductList = () => {
         if (minRating) params.min_rating = minRating;
         if (sortBy) params.ordering = sortBy;
         params.page = currentPage;
-        params.page_size = adaptiveConfig.initialBatch;
+        params.page_size = PAGE_SIZE;
         
         const cacheKey = JSON.stringify(params);
         const cached = productsCache.get(cacheKey);
@@ -259,7 +264,7 @@ const ProductList = () => {
       if (minRating) nextParams.min_rating = minRating;
       if (sortBy) nextParams.ordering = sortBy;
       nextParams.page = nextPage;
-      nextParams.page_size = adaptiveConfig.initialBatch;
+      nextParams.page_size = PAGE_SIZE;
 
       const nextKey = JSON.stringify(nextParams);
       let nextItems = [];
@@ -309,7 +314,7 @@ const ProductList = () => {
     } finally {
       setLoadingMore(false);
     }
-  }, [loading, loadingMore, hasMore, loadedPage, selectedCategory, searchQuery, minPrice, maxPrice, isAvailable, onSale, minRating, sortBy, adaptiveConfig.initialBatch, totalCount]);
+  }, [loading, loadingMore, hasMore, loadedPage, selectedCategory, searchQuery, minPrice, maxPrice, isAvailable, onSale, minRating, sortBy, totalCount]);
 
   useEffect(() => {
     const el = sentinelRef.current;
@@ -498,15 +503,33 @@ const ProductList = () => {
               </p>
             </motion.div>
           </div>
+          <div className="mb-4 min-w-0 w-full">
+            <CategoryChips
+              categories={categories}
+              loading={loading}
+              selectedCategory={selectedCategory}
+              onSelectCategory={(val) => {
+                setSelectedCategory(val);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
           
-          <div className="flex items-center">
+          <div className="sticky top-14 sm:top-16 md:top-20 z-30 bg-white border-b border-slate-200 py-3 flex items-center gap-2">
             {/* Mobile Filter Toggle */}
             <button 
+              ref={filterBtnRef}
               onClick={() => setIsMobileFilterOpen(true)}
               aria-label="Open Filters"
-              className="lg:hidden w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold text-sm shadow-sm hover:border-primary/30 hover:bg-slate-50 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              className="lg:hidden w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm shadow-sm hover:border-primary/30 hover:bg-slate-50 transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none min-h-[44px]"
             >
-              <Filter size={18} /> Filters
+              <Filter size={18} />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="ml-1 px-2 py-0.5 rounded-full bg-[#d81b5a] text-white text-xs font-bold">
+                  {activeFilterCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -721,6 +744,10 @@ const ProductList = () => {
                             loading={idx < 8 ? 'eager' : 'lazy'}
                             fetchPriority={idx < 8 ? 'high' : 'auto'}
                             decoding="async"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = 'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=800&q=80';
+                            }}
                           />
                           
                           {/* Badges */}
@@ -747,7 +774,7 @@ const ProductList = () => {
                                 type="button"
                                 onClick={(e) => handleToggleWishlist(e, product)}
                                 aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-                                className={`w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition-colors ${
+                                className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shadow-sm border transition-colors ${
                                   isWishlisted ? 'bg-primary text-white border-primary' : 'bg-white/95 text-secondary hover:text-primary border-slate-200'
                                 }`}
                               >
@@ -791,35 +818,20 @@ const ProductList = () => {
                               )}
                             </div>
                             
-                            <div className="flex justify-between items-center gap-2">
-                              <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
-                                <p className="text-base sm:text-lg font-bold text-secondary tracking-tight">
-                                  {activePrice <= 0 ? "Call for Price" : `₹${activePrice.toLocaleString('en-IN')}`}
-                                </p>
-                                {discountPct > 0 && (
-                                  <p className="text-[11px] text-slate-400 line-through">₹{regularPrice.toLocaleString('en-IN')}</p>
-                                )}
-                              </div>
-                              {activePrice > 0 && !product.is_bulk_only ? (
-                                <button
-                                  type="button"
-                                  onClick={(e) => handleQuickAdd(e, product)}
-                                  disabled={addingId === product.id}
-                                  aria-label={`Add ${product.name} to cart`}
-                                  className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shadow-sm shrink-0 ${
-                                    addedId === product.id
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-[#F9FAFB] text-secondary hover:bg-primary hover:text-white border border-slate-200/80'
-                                  }`}
-                                >
-                                  {addedId === product.id ? <Check size={16} /> : <ShoppingCart size={16} />}
-                                </button>
-                              ) : (
-                                <div className="w-9 h-9 rounded-xl bg-[#F9FAFB] text-slate-500 flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all shadow-sm shrink-0">
-                                  <ChevronRight size={16} />
-                                </div>
+                            <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
+                              <p className="text-base sm:text-lg font-bold text-[#14183a] tracking-tight">
+                                {activePrice <= 0 ? "Call for Price" : formatINR(activePrice, 0)}
+                              </p>
+                              {activePrice > 0 && (
+                                <span className="text-xs font-medium text-slate-500">+ GST</span>
+                              )}
+                              {discountPct > 0 && (
+                                <p className="text-[11px] text-slate-400 line-through">{formatINR(regularPrice, 0)}</p>
                               )}
                             </div>
+                            <span className="mt-2.5 w-full min-h-[44px] rounded-xl border border-[#14183a] text-[#14183a] group-hover:border-[#d81b5a] group-hover:text-[#d81b5a] font-semibold text-sm flex items-center justify-center transition-colors">
+                              Get quote
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -847,11 +859,20 @@ const ProductList = () => {
                 </motion.div>
               )}
 
-            {/* Infinite Scroll Sentinel */}
-            <div ref={sentinelRef} className="h-4 w-full" aria-hidden="true" />
-            {loadingMore && (
-              <div className="mt-6 flex justify-center">
-                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" aria-label="Loading more products" />
+            {/* Load More Pagination */}
+            {!loading && products.length > 0 && hasMore && (
+              <div className="mt-10 flex flex-col items-center gap-3">
+                <p className="text-sm font-medium text-slate-600">
+                  Showing {products.length} of {totalCount || products.length}
+                </p>
+                <button
+                  type="button"
+                  disabled={loadingMore}
+                  onClick={loadNextPage}
+                  className="min-h-[48px] px-8 py-3 rounded-xl bg-[#14183a] text-white font-semibold text-sm hover:bg-[#d81b5a] transition-colors disabled:opacity-60"
+                >
+                  {loadingMore ? 'Loading...' : 'Load more'}
+                </button>
               </div>
             )}
 
@@ -926,6 +947,26 @@ const ProductList = () => {
           </div>
         </div>
       )}
+      <FilterSheet
+        isOpen={isMobileFilterOpen}
+        onClose={() => setIsMobileFilterOpen(false)}
+        returnFocusRef={filterBtnRef}
+        initialSort={sortBy}
+        initialMinPrice={minPrice}
+        initialMaxPrice={maxPrice}
+        onApply={({ sort, minPrice: minP, maxPrice: maxP }) => {
+          setSortBy(sort);
+          setMinPrice(minP);
+          setMaxPrice(maxP);
+          setCurrentPage(1);
+        }}
+        onClearAll={() => {
+          setSortBy('');
+          setMinPrice('');
+          setMaxPrice('');
+          setCurrentPage(1);
+        }}
+      />
     </div>
   );
 };

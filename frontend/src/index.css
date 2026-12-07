@@ -39,6 +39,10 @@
     @apply font-sans antialiased selection:bg-primary/20 selection:text-primary;
   }
 
+  img {
+    max-width: 100%;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
