@@ -42,7 +42,7 @@ const Profile = () => {
   useEffect(() => {
     const loadOrders = async () => {
       try {
-        const res = await api.get('orders/orders/');
+        const res = await api.get('orders/mine/');
         const list = Array.isArray(res.data) ? res.data : res.data?.results || [];
         setRecentOrders(list.slice(0, 3));
       } catch {

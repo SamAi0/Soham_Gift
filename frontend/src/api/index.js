@@ -166,7 +166,7 @@ export const fetchAddresses = () => api.get('orders/addresses/');
 export const addAddress = (data) => api.post('orders/addresses/', data);
 export const createOrder = (data) => api.post('orders/create-order/', data);
 export const verifyPayment = (data) => api.post('orders/verify-payment/', data);
-export const downloadInvoice = (orderId) => api.get(`orders/orders/${orderId}/invoice/`, { responseType: 'blob' });
+export const downloadInvoice = (orderId) => api.get(`orders/all-orders/${orderId}/invoice/`, { responseType: 'blob' });
 
 // Inquiry & Other endpoints
 export const fetchTestimonials = () => api.get('testimonials/');

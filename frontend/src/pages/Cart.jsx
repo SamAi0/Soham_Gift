@@ -26,7 +26,7 @@ const Cart = () => {
     setCouponLoading(true);
     setCouponError('');
     try {
-      const res = await api.post('orders/validate-coupon/', { code, total: subtotal });
+      const res = await api.get('orders/coupons/validate/', { params: { code } });
       setAppliedCoupon(res.data);
     } catch (err) {
       setAppliedCoupon(null);
