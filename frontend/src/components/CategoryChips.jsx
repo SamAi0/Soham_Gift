@@ -41,7 +41,9 @@ const CategoryChips = ({ categories = [], loading = false, selectedCategory = ''
       >
         All
       </button>
-      {categories.map((cat) => {
+      {categories
+        .filter((cat) => cat.product_count === undefined || cat.product_count > 0)
+        .map((cat) => {
         const val = String(cat.id);
         const isActive = String(selectedCategory) === val;
         return (

@@ -343,6 +343,7 @@ const ProductList = () => {
           <button 
             onClick={() => {
               setSelectedCategory("");
+              setSearchQuery("");
               setCurrentPage(1);
             }}
             aria-label="All Collections"
@@ -359,6 +360,7 @@ const ProductList = () => {
               key={cat.id}
               onClick={() => {
                 setSelectedCategory(cat.id.toString());
+                setSearchQuery("");
                 setCurrentPage(1);
               }}
               aria-label={`Filter by ${cat.name}`}
@@ -470,6 +472,7 @@ const ProductList = () => {
                 setMinPrice(""); 
                 setMaxPrice("");
                 setSelectedCategory("");
+              setSearchQuery("");
                 setIsAvailable(false);
                 setOnSale(false);
                 setMinRating("");
@@ -510,6 +513,7 @@ const ProductList = () => {
               selectedCategory={selectedCategory}
               onSelectCategory={(val) => {
                 setSelectedCategory(val);
+                setSearchQuery('');
                 setCurrentPage(1);
               }}
             />
@@ -741,6 +745,8 @@ const ProductList = () => {
                             src={getImageUrl(product.image) || `https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=800&q=80`} 
                             className="w-full h-full object-contain transition-all duration-500 ease-in-out group-hover:scale-105"
                             alt={product.name}
+                            width={600}
+                            height={600}
                             loading={idx < 8 ? 'eager' : 'lazy'}
                             fetchPriority={idx < 8 ? 'high' : 'auto'}
                             decoding="async"

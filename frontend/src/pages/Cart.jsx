@@ -90,6 +90,8 @@ const Cart = () => {
                         <img 
                           src={getImageUrl(item.customization_image || item.product_details?.image) || 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=400'} 
                           alt={item.product_details?.name || 'Product'}
+                          width={160}
+                          height={160}
                           className="max-w-full max-h-full object-contain"
                           loading={idx < 4 ? 'eager' : 'lazy'}
                           fetchPriority={idx < 4 ? 'high' : 'auto'}

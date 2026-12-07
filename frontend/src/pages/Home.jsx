@@ -183,13 +183,17 @@ const Home = () => {
                           <span className="text-slate-600 font-medium">
                             {product.moq ? `MOQ: ${product.moq} pcs` : 'Bulk & sample orders'}
                           </span>
-                          <Link
-                            to={`/bulk-orders?product=${encodeURIComponent(product.name)}&sample=1`}
-                            onClick={(e) => e.stopPropagation()}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              window.location.href = `/bulk-orders?product=${encodeURIComponent(product.name)}&sample=1`;
+                            }}
                             className="text-primary font-semibold hover:underline whitespace-nowrap"
                           >
                             Order sample kit
-                          </Link>
+                          </button>
                         </div>
                       </div>
                     </div>
