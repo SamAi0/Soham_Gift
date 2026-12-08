@@ -326,8 +326,9 @@ class CreateOrderView(views.APIView):
                 if payment_method == 'COD':
                     cart.items.all().delete()
 
+            import threading
             from core.email_utils import send_order_receipt_email
-            send_order_receipt_email(order)
+            threading.Thread(target=send_order_receipt_email, args=(order,), daemon=True).start()
 
             return Response({
                 "order_id": order.id,
@@ -388,8 +389,9 @@ class VerifyPaymentView(views.APIView):
                 order.status = 'CONFIRMED'
                 order.razorpay_payment_id = razorpay_payment_id
                 order.save()
+                import threading
                 from core.email_utils import send_payment_confirmation_email
-                send_payment_confirmation_email(order)
+                threading.Thread(target=send_payment_confirmation_email, args=(order,), daemon=True).start()
             return Response({"message": "Payment successful"})
         except Exception as e:
             logger.error(f"Payment Verification Error: {str(e)}")
