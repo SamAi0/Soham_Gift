@@ -33,7 +33,15 @@ const Register = () => {
       navigate('/', { replace: true });
     } catch (err) {
       console.error('Registration error:', err);
-      setError('Registration failed. The username or email might already be registered in our system.');
+      const data = err.response?.data;
+      if (data && typeof data === 'object') {
+        const firstKey = Object.keys(data)[0];
+        const firstVal = data[firstKey];
+        const msg = Array.isArray(firstVal) ? firstVal[0] : (typeof firstVal === 'string' ? firstVal : null);
+        setError(msg ? `${firstKey !== 'detail' && firstKey !== 'non_field_errors' ? `${firstKey}: ` : ''}${msg}` : 'Registration failed. Please check your details and try again.');
+      } else {
+        setError('Registration failed. Please check your details and try again.');
+      }
     }
   };
 
