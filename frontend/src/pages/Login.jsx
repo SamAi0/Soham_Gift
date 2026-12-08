@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LogIn, User, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
-import GoogleAuthButton from '../components/GoogleAuthButton';
 import { supabase } from '../lib/supabase';
 
 const Login = () => {
@@ -123,14 +122,6 @@ const Login = () => {
               Authorize Access <ArrowRight size={22} className="group-hover:translate-x-2 transition-transform" />
             </button>
           </form>
-
-          <div className="my-6 flex items-center gap-4">
-            <div className="flex-1 h-px bg-slate-200"></div>
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">OR</span>
-            <div className="flex-1 h-px bg-slate-200"></div>
-          </div>
-
-          <GoogleAuthButton label="Sign in with Google" onError={setError} />
 
           {resetMode && (
             <form onSubmit={handleForgotPassword} className="mt-6 p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">

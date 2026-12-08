@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { UserPlus, User, Mail, Lock, Phone, ArrowRight, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
-import GoogleAuthButton from '../components/GoogleAuthButton';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -164,14 +163,6 @@ const Register = () => {
               Initialize Account <ArrowRight size={22} className="group-hover:translate-x-2 transition-transform" />
             </button>
           </form>
-
-          <div className="my-6 flex items-center gap-4">
-            <div className="flex-1 h-px bg-slate-200"></div>
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">OR</span>
-            <div className="flex-1 h-px bg-slate-200"></div>
-          </div>
-
-          <GoogleAuthButton label="Sign up with Google" onError={setError} />
 
           <div className="mt-12 text-center">
             <p className="text-slate-400 font-medium mb-4">Already part of our network?</p>
