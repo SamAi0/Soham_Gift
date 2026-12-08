@@ -26,30 +26,7 @@ export const AuthProvider = ({ children }) => {
         checkAuth();
     }, []);
 
-    useEffect(() => {
-        if (!supabase) return;
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-            if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.access_token) {
-                if (syncedTokenRef.current === session.access_token) return;
-                syncedTokenRef.current = session.access_token;
-                try {
-                    const res = await api.post('auth/supabase-login/', { access_token: session.access_token });
-                    if (res.data?.access) {
-                        localStorage.setItem('access_token', res.data.access);
-                    }
-                    const profileResponse = await api.get('auth/profile/');
-                    setUser(profileResponse.data);
-                } catch (err) {
-                    console.error('Supabase-Django session sync failed:', err);
-                } finally {
-                    setLoading(false);
-                }
-            } else if (event === 'SIGNED_OUT') {
-                syncedTokenRef.current = null;
-            }
-        });
-        return () => subscription.unsubscribe();
-    }, []);
+    // Supabase Google auth sync disabled — using standard Django login/register only.
 
     const logout = async () => {
         try {
