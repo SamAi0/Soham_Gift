@@ -32,6 +32,15 @@
     }
   }
 
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     font-size: 16px;
     background-color: var(--surface-bg);
@@ -39,7 +48,7 @@
     @apply font-sans antialiased selection:bg-primary/20 selection:text-primary;
   }
 
-  img {
+  img, video, svg {
     max-width: 100%;
   }
 
