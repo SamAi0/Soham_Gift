@@ -1,0 +1,18 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Order #{{ order_id }} In Progress - {{ company_name }}{% endblock %}
+{% block heading %}Your Order Is Being Prepared{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  Your Order <strong>#{{ order_id }}</strong> is currently in progress (<strong>{{ status_label }}</strong>).
+</p>
+<div style="margin:18px 0;padding:16px;background-color:#f8f9fc;border:1px solid #e2e8f0;border-radius:12px;">
+  <p style="margin:0;font-size:13px;color:#334155;">
+    <strong>Order ID:</strong> #{{ order_id }}<br/>
+    <strong>Current Stage:</strong> {{ status_label }}<br/>
+    <strong>Order Total:</strong> INR {{ total_amount }}
+  </p>
+</div>
+<p style="margin:0;font-size:13px;color:#475569;">
+  We will send you another update as soon as your order is dispatched.
+</p>
+{% endblock %}

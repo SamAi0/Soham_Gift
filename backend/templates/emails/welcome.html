@@ -1,0 +1,19 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Welcome to {{ company_name }}{% endblock %}
+{% block heading %}Welcome to {{ company_name }}!{% endblock %}
+{% block content %}
+<p style="margin:0 0 14px;">
+  Your account has been verified and is now ready to use.
+</p>
+<p style="margin:0 0 14px;">
+  Explore our curated collection of corporate hampers, customized drinkware, desk accessories, and bespoke gift kits crafted for your brand.
+</p>
+<div style="margin:20px 0;padding:16px;background-color:#f8f9fc;border-radius:12px;border:1px solid #e2e8f0;">
+  <p style="margin:0;font-size:13px;color:#334155;">
+    <strong>What you can do next:</strong><br/>
+    &bull; Browse personalized &amp; corporate gifts<br/>
+    &bull; Preview your brand logo directly on products<br/>
+    &bull; Request custom bulk quotations or place orders online
+  </p>
+</div>
+{% endblock %}

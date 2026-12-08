@@ -1,0 +1,18 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Thank you for your order with {{ company_name }}!
+
+Order ID: #{{ order_id }}
+Status: {{ order_status }}
+Payment Method: {{ payment_method }}
+Total Amount: INR {{ total_amount }}
+{% if items %}
+Items:
+{% for item in items %}- {{ item.name }} x{{ item.quantity }} (INR {{ item.price }})
+{% endfor %}{% endif %}{% if shipping_address %}
+Delivery Address: {{ shipping_address }}
+{% endif %}
+View your orders: {{ cta_url|default:site_url }}
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

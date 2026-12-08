@@ -1,0 +1,22 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Verify Your Email - {{ company_name }}{% endblock %}
+{% block heading %}Verify Your Email Address{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  Thank you for signing up with <strong>{{ company_name }}</strong>. Enter the 6-digit verification code below to activate your account:
+</p>
+<div style="margin:24px 0;padding:20px;background-color:#f8f9fc;border:1px solid #e2e8f0;border-radius:12px;text-align:center;">
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#64748b;margin-bottom:8px;">
+    Your Verification OTP
+  </div>
+  <div style="font-family:'Courier New',Courier,monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:#14183a;">
+    {{ otp_code }}
+  </div>
+</div>
+<p style="margin:0 0 12px;">
+  This code expires in <strong>{{ expiry_minutes }} minutes</strong> and can only be used once.
+</p>
+<p style="margin:0;font-size:13px;color:#64748b;">
+  For your security, never share this verification code with anyone. If you did not create an account with {{ company_name }}, you can safely ignore this email.
+</p>
+{% endblock %}

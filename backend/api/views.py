@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import generics, permissions
 from inquiries.models import BulkOrder, ContactMessage
 from company_info.models import Testimonial, Settings
@@ -32,11 +33,20 @@ class ContactCreateView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         instance = serializer.save()
-        from core.email_utils import send_inquiry_notification_email
-        send_inquiry_notification_email(
-            subject=f"New Contact Inquiry from {getattr(instance, 'name', 'Customer')}",
-            body=f"Name: {getattr(instance, 'name', '')}\nEmail: {getattr(instance, 'email', '')}\nMessage: {getattr(instance, 'message', '')}",
-        )
+        from core.email_utils import send_inquiry_acknowledgement_email, send_inquiry_notification_email
+        transaction.on_commit(lambda inst=instance: send_inquiry_acknowledgement_email(
+            recipient_email=inst.email,
+            recipient_name=inst.name,
+            inquiry_type="contact inquiry",
+            reference_summary=(inst.message or "")[:200],
+            idempotency_key=f"contact:{inst.id}:ack",
+            related_object_type="ContactMessage",
+            related_object_id=str(inst.id),
+        ))
+        transaction.on_commit(lambda inst=instance: send_inquiry_notification_email(
+            subject=f"New Contact Inquiry from {getattr(inst, 'name', 'Customer')}",
+            body=f"Name: {getattr(inst, 'name', '')}\nEmail: {getattr(inst, 'email', '')}\nMessage: {getattr(inst, 'message', '')}",
+        ))
 
 class BulkOrderCreateView(generics.CreateAPIView):
     queryset = BulkOrder.objects.all()
@@ -44,11 +54,27 @@ class BulkOrderCreateView(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         instance = serializer.save()
-        from core.email_utils import send_inquiry_notification_email
-        send_inquiry_notification_email(
-            subject=f"New Bulk Order Inquiry from {getattr(instance, 'company_name', getattr(instance, 'name', 'Customer'))}",
-            body=f"Details: {instance}",
-        )
+        from core.email_utils import send_inquiry_acknowledgement_email, send_inquiry_notification_email
+        transaction.on_commit(lambda inst=instance: send_inquiry_acknowledgement_email(
+            recipient_email=inst.email,
+            recipient_name=inst.contact_person,
+            inquiry_type="bulk order inquiry",
+            company_label=inst.company_name,
+            reference_summary=(inst.message or "")[:200],
+            idempotency_key=f"bulk_order:{inst.id}:ack",
+            related_object_type="BulkOrder",
+            related_object_id=str(inst.id),
+        ))
+        transaction.on_commit(lambda inst=instance: send_inquiry_notification_email(
+            subject=f"New Bulk Order Inquiry from {getattr(inst, 'company_name', getattr(inst, 'name', 'Customer'))}",
+            body=(
+                f"Company: {getattr(inst, 'company_name', '')}\n"
+                f"Contact: {getattr(inst, 'contact_person', '')}\n"
+                f"Email: {getattr(inst, 'email', '')}\n"
+                f"Phone: {getattr(inst, 'phone', '')}\n"
+                f"Message: {getattr(inst, 'message', '')}"
+            ),
+        ))
 
 class AdminStatsView(APIView):
     permission_classes = [permissions.IsAdminUser]

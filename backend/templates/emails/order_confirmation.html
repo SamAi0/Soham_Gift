@@ -1,0 +1,49 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Order #{{ order_id }} Confirmation - {{ company_name }}{% endblock %}
+{% block heading %}Order #{{ order_id }} Confirmed{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  Thank you for placing your order with <strong>{{ company_name }}</strong>. Here is a summary of your order:
+</p>
+<div style="margin:18px 0;padding:18px;background-color:#f8f9fc;border:1px solid #e2e8f0;border-radius:12px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:13px;color:#334155;">
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Order ID</td>
+      <td align="right" style="padding:4px 0;font-weight:700;color:#14183a;">#{{ order_id }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Status</td>
+      <td align="right" style="padding:4px 0;font-weight:700;color:#14183a;">{{ order_status }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Payment Method</td>
+      <td align="right" style="padding:4px 0;font-weight:600;">{{ payment_method }}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 0 0;border-top:1px solid #e2e8f0;font-weight:700;color:#14183a;">Total Amount</td>
+      <td align="right" style="padding:8px 0 0;border-top:1px solid #e2e8f0;font-weight:700;font-size:15px;color:#d81b5a;">INR {{ total_amount }}</td>
+    </tr>
+  </table>
+</div>
+{% if items %}
+<div style="margin:18px 0;">
+  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;margin-bottom:8px;">
+    Order Items
+  </div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:13px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+    {% for item in items %}
+    <tr>
+      <td style="padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#14183a;font-weight:600;">{{ item.name }}</td>
+      <td align="center" style="padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#64748b;">x{{ item.quantity }}</td>
+      <td align="right" style="padding:10px 12px;border-bottom:1px solid #f1f5f9;color:#14183a;">INR {{ item.price }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% if shipping_address %}
+<p style="margin:12px 0 0;font-size:13px;color:#475569;">
+  <strong>Delivery Address:</strong> {{ shipping_address }}
+</p>
+{% endif %}
+{% endblock %}

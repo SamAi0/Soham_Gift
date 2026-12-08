@@ -1,0 +1,11 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Your Order #{{ order_id }} has been delivered. Thank you for choosing {{ company_name }}!
+
+Order ID: #{{ order_id }}
+Order Total: INR {{ total_amount }}
+
+View your orders: {{ cta_url|default:site_url }}
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

@@ -1,0 +1,15 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+{{ intro_text }}
+
+Quotation Number: {{ quote_number }}
+Company: {{ client_company }}
+Status: {{ quote_status }}
+{% if discount_amount and discount_amount != "0.00" %}Discount: INR {{ discount_amount }}
+{% endif %}Total Amount: INR {{ total_amount }}
+{% if admin_notes %}Notes: {{ admin_notes }}
+{% endif %}
+View your quotations: {{ cta_url|default:site_url }}
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

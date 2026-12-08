@@ -1,0 +1,11 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Thank you for contacting {{ company_name }}. We have received your {{ inquiry_type|default:"inquiry" }}{% if company_label %} for {{ company_label }}{% endif %}.
+
+{% if reference_summary %}Summary: {{ reference_summary }}
+{% endif %}
+Our team will review your request and respond shortly.
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}
+{{ site_url }}

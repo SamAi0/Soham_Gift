@@ -1,0 +1,9 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Welcome to {{ company_name }}! Your account has been verified and is ready to use.
+
+Explore our corporate and personalized gifting catalog anytime at {{ cta_url|default:site_url }}.
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}
+{{ site_url }}

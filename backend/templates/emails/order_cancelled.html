@@ -1,0 +1,16 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Order #{{ order_id }} Cancelled - {{ company_name }}{% endblock %}
+{% block heading %}Order #{{ order_id }} Cancelled{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  Your Order <strong>#{{ order_id }}</strong> has been cancelled.
+</p>
+<div style="margin:18px 0;padding:16px;background-color:#fef2f2;border:1px solid #fecaca;border-radius:12px;font-size:13px;color:#991b1b;">
+  <strong>Order ID:</strong> #{{ order_id }}<br/>
+  <strong>Order Total:</strong> INR {{ total_amount }}<br/>
+  <strong>Status:</strong> Cancelled
+</div>
+<p style="margin:0;font-size:13px;color:#475569;">
+  If a payment was already completed for this order, any eligible refund will be processed to your original payment method. Please contact support if you have questions.
+</p>
+{% endblock %}

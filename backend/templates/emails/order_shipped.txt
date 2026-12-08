@@ -1,0 +1,14 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Great news! Your Order #{{ order_id }} has been shipped and is on its way.
+
+Order ID: #{{ order_id }}
+Status: {{ status_label }}
+{% if tracking_number %}Tracking Number: {{ tracking_number }}
+{% endif %}{% if estimated_delivery %}Estimated Delivery: {{ estimated_delivery }}
+{% endif %}Order Total: INR {{ total_amount }}
+
+Track your order: {{ cta_url|default:site_url }}
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

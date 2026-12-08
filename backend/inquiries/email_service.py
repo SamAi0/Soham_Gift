@@ -1,20 +1,16 @@
-import os
-import certifi
+import logging
+from django.conf import settings
 from django.core.mail import EmailMessage
 
-os.environ.setdefault('SSL_CERT_FILE', certifi.where())
+logger = logging.getLogger(__name__)
 
 
 def send_transactional_email(to_email, subject, html_content, attachment_bytes=None, attachment_name=None):
-    """Send transactional email via Django's configured Hostinger SMTP."""
-    sender_email = os.getenv('DEFAULT_FROM_EMAIL', 'orders@sohamgifting.com').strip()
-    sender_name = os.getenv('DEFAULT_FROM_NAME', 'Soham Gifting').strip()
-    from_header = f"{sender_name} <{sender_email}>"
-
+    """Send transactional email via Django's configured SMTP backend using DEFAULT_FROM_EMAIL."""
     msg = EmailMessage(
         subject=subject,
         body=html_content,
-        from_email=from_header,
+        from_email=settings.DEFAULT_FROM_EMAIL,
         to=[to_email],
     )
     msg.content_subtype = 'html'
@@ -25,6 +21,7 @@ def send_transactional_email(to_email, subject, html_content, attachment_bytes=N
         sent_count = msg.send(fail_silently=False)
         return {'sent': sent_count > 0, 'count': sent_count}
     except Exception as e:
+        logger.warning("Failed to send transactional email to %s: %s", to_email, e)
         return {'sent': False, 'error': str(e)}
 
 

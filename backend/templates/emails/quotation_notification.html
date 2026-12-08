@@ -1,0 +1,39 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Quotation {{ quote_number }} - {{ company_name }}{% endblock %}
+{% block heading %}{{ heading_text|default:"Quotation Update" }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  {{ intro_text }}
+</p>
+<div style="margin:18px 0;padding:18px;background-color:#f8f9fc;border:1px solid #e2e8f0;border-radius:12px;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="font-size:13px;color:#334155;">
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Quotation Number</td>
+      <td align="right" style="padding:4px 0;font-weight:700;color:#14183a;">{{ quote_number }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Company</td>
+      <td align="right" style="padding:4px 0;font-weight:600;">{{ client_company }}</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Status</td>
+      <td align="right" style="padding:4px 0;font-weight:700;color:#d81b5a;">{{ quote_status }}</td>
+    </tr>
+    {% if discount_amount and discount_amount != "0.00" %}
+    <tr>
+      <td style="padding:4px 0;color:#64748b;">Discount</td>
+      <td align="right" style="padding:4px 0;">INR {{ discount_amount }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td style="padding:8px 0 0;border-top:1px solid #e2e8f0;font-weight:700;color:#14183a;">Total Amount</td>
+      <td align="right" style="padding:8px 0 0;border-top:1px solid #e2e8f0;font-weight:700;font-size:15px;color:#14183a;">INR {{ total_amount }}</td>
+    </tr>
+  </table>
+</div>
+{% if admin_notes %}
+<p style="margin:12px 0 0;font-size:13px;color:#475569;">
+  <strong>Notes from our team:</strong> {{ admin_notes }}
+</p>
+{% endif %}
+{% endblock %}

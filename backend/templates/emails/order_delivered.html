@@ -1,0 +1,15 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}Order #{{ order_id }} Delivered - {{ company_name }}{% endblock %}
+{% block heading %}Your Order Has Been Delivered{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  Your Order <strong>#{{ order_id }}</strong> has been delivered. Thank you for choosing <strong>{{ company_name }}</strong>!
+</p>
+<div style="margin:18px 0;padding:16px;background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;font-size:13px;color:#166534;">
+  <strong>Order ID:</strong> #{{ order_id }}<br/>
+  <strong>Order Total:</strong> INR {{ total_amount }}
+</div>
+<p style="margin:0;font-size:13px;color:#475569;">
+  If you have any feedback or need assistance with anything in your order, feel free to reach out to our team.
+</p>
+{% endblock %}

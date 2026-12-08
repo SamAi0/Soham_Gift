@@ -6,7 +6,7 @@ from django.http import HttpResponse
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
-from .email_service import send_brevo_email
+from core.email_utils import send_order_receipt_email, send_quotation_notification_email
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -91,12 +91,14 @@ class QuotationListCreateView(APIView):
                 except (TypeError, ValueError):
                     qty = 0
                 if qty < 1:
+                    transaction.set_rollback(True)
                     return Response(
                         {'error': 'Quantity must be at least 1.'},
                         status=status.HTTP_400_BAD_REQUEST,
                     )
                 product = Product.objects.filter(id=item.get('product')).first()
                 if not product:
+                    transaction.set_rollback(True)
                     return Response(
                         {'error': f'Product {item.get("product")} not found.'},
                         status=status.HTTP_404_NOT_FOUND,
@@ -112,15 +114,10 @@ class QuotationListCreateView(APIView):
                 total += unit_price * qty
 
             quotation.total_amount = total
+            quotation._suppress_update_email = True
             quotation.save(update_fields=['total_amount'])
+            transaction.on_commit(lambda q=quotation: send_quotation_notification_email(q, is_update=False))
 
-        from django.utils.html import escape
-        send_brevo_email(
-            to_email=quotation.email,
-            to_name=quotation.contact_name,
-            subject=f"Quotation Request Received - {quotation.quote_number}",
-            html_content=f"<p>Hi {escape(quotation.contact_name)},</p><p>We received your quotation request <strong>{escape(quotation.quote_number)}</strong> for {escape(quotation.company_name)}. Our team will review it shortly.</p>",
-        )
         return Response(QuotationSerializer(quotation).data, status=status.HTTP_201_CREATED)
 
 
@@ -260,5 +257,6 @@ class QuotationConvertToOrderView(APIView):
                 )
             quotation.status = 'CONVERTED'
             quotation.save(update_fields=['status'])
+            transaction.on_commit(lambda o=order: send_order_receipt_email(o))
 
         return Response({'order_id': order.id, 'quote_number': quotation.quote_number, 'status': 'CONVERTED'}, status=status.HTTP_201_CREATED)

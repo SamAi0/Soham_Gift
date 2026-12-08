@@ -1,0 +1,11 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Your Order #{{ order_id }} has been cancelled.
+
+Order ID: #{{ order_id }}
+Order Total: INR {{ total_amount }}
+
+If you have any questions or need assistance, please contact our support team.
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

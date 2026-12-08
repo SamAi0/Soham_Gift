@@ -1,0 +1,17 @@
+{% extends "emails/base_email.html" %}
+{% block email_title %}We Received Your Inquiry - {{ company_name }}{% endblock %}
+{% block heading %}Thank You for Contacting {{ company_name }}{% endblock %}
+{% block content %}
+<p style="margin:0 0 16px;">
+  We have received your {{ inquiry_type|default:"inquiry" }}{% if company_label %} for <strong>{{ company_label }}</strong>{% endif %}. Our corporate gifting team will review your details and get back to you shortly.
+</p>
+{% if reference_summary %}
+<div style="margin:18px 0;padding:16px;background-color:#f8f9fc;border:1px solid #e2e8f0;border-radius:12px;font-size:13px;color:#334155;">
+  <strong>Summary:</strong><br/>
+  {{ reference_summary }}
+</div>
+{% endif %}
+<p style="margin:0;font-size:13px;color:#475569;">
+  Our team typically responds within 1 business day.
+</p>
+{% endblock %}

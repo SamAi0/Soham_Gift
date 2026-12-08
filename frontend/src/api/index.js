@@ -120,6 +120,11 @@ api.interceptors.response.use(
 export const loginUser = (credentials) => api.post('auth/login/', credentials);
 export const logoutUser = () => api.post('auth/logout/');
 export const registerUser = (userData) => api.post('auth/register/', userData);
+export const sendSignupOtp = (userData) => api.post('auth/signup/send-otp/', userData);
+export const verifySignupOtp = (payload) => api.post('auth/signup/verify-otp/', payload);
+export const sendPasswordResetOtp = (email) => api.post('auth/password-reset/send-otp/', { email });
+export const verifyPasswordResetOtp = (email, otp) => api.post('auth/password-reset/verify-otp/', { email, otp });
+export const confirmPasswordReset = (payload) => api.post('auth/password-reset/confirm/', payload);
 export const fetchProfile = () => api.get('auth/profile/');
 
 // Product endpoints

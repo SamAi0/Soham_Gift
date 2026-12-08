@@ -1,0 +1,8 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+A refund for your Order #{{ order_id }} (INR {{ total_amount }}) has been processed.
+
+Depending on your bank or payment provider, please allow 5-7 business days for the refund to reflect in your account.
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

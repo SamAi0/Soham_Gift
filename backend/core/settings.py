@@ -11,9 +11,12 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import logging
 import os
+import sys
 # pyrefly: ignore [missing-import]
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Load .env file
@@ -92,7 +95,7 @@ ROOT_URLCONF = 'core.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -111,8 +114,16 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
+TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test' and not os.environ.get('USE_REMOTE_TEST_DB')
 DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
-if DATABASE_URL:
+if TESTING:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        }
+    }
+elif DATABASE_URL:
     if 'pooler.supabase.com:5432' in DATABASE_URL:
         DATABASE_URL = DATABASE_URL.replace('pooler.supabase.com:5432', 'pooler.supabase.com:6543')
     DATABASES = {
@@ -123,7 +134,6 @@ if DATABASE_URL:
     }
     DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 elif not DEBUG:
-    from django.core.exceptions import ImproperlyConfigured
     raise ImproperlyConfigured("DATABASE_URL environment variable is required when DEBUG is False.")
 else:
     DATABASES = {
@@ -249,6 +259,9 @@ REST_FRAMEWORK = {
         'anon': '1000/day',
         'login': '10/minute',  # Slightly more relaxed for dev
         'signup': '10/hour',
+        'otp_send': '30/hour',
+        'otp_verify': '60/hour',
+        'password_reset': '30/hour',
     }
 }
 
@@ -349,15 +362,33 @@ JAZZMIN_UI_TWEAKS = {
 
 
 # Email / SMTP Configuration
-EMAIL_BACKEND = (
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
     'django.core.mail.backends.smtp.EmailBackend'
     if os.environ.get('EMAIL_HOST_USER')
     else 'django.core.mail.backends.console.EmailBackend'
 )
 EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').strip().lower() in ('1', 'true', 'yes')
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 10))
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@sohamgifting.com')
+
+if EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend' and not TESTING:
+    _missing_email_vars = [
+        var_name
+        for var_name, val in (
+            ('EMAIL_HOST', EMAIL_HOST),
+            ('EMAIL_HOST_USER', EMAIL_HOST_USER),
+            ('EMAIL_HOST_PASSWORD', EMAIL_HOST_PASSWORD),
+            ('DEFAULT_FROM_EMAIL', DEFAULT_FROM_EMAIL),
+        )
+        if not str(val).strip()
+    ]
+    if _missing_email_vars:
+        msg = f"Incomplete SMTP email configuration; missing: {', '.join(_missing_email_vars)}"
+        if not DEBUG:
+            raise ImproperlyConfigured(msg)
+        logging.getLogger(__name__).warning(msg)

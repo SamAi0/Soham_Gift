@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from .models import Order
@@ -19,4 +20,5 @@ def _notify_order_status_change(sender, instance, created, **kwargs):
     prev = getattr(instance, "_previous_status", None)
     if prev and prev != instance.status:
         from core.email_utils import send_order_status_email
-        send_order_status_email(instance, instance.status)
+        status_value = instance.status
+        transaction.on_commit(lambda o=instance, st=status_value: send_order_status_email(o, st))

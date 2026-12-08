@@ -1,0 +1,12 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+Your Order #{{ order_id }} is currently in progress ({{ status_label }}).
+
+Order ID: #{{ order_id }}
+Order Total: INR {{ total_amount }}
+
+We will notify you once your order ships.
+View order details: {{ cta_url|default:site_url }}
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

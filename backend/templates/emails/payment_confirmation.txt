@@ -1,0 +1,12 @@
+Hello{% if recipient_name %} {{ recipient_name }}{% endif %},
+
+We have received and verified your payment for Order #{{ order_id }}.
+
+Order ID: #{{ order_id }}
+Amount Paid: INR {{ total_amount }}
+{% if payment_reference %}Payment Reference: {{ payment_reference }}
+{% endif %}
+View your order status: {{ cta_url|default:site_url }}
+
+{{ company_name }}
+{% if support_email %}Support: {{ support_email }}{% endif %}

@@ -83,8 +83,26 @@ export const AuthProvider = ({ children }) => {
         await api.post('auth/register/', userData);
     };
 
+    const completeOtpAuth = async (authPayload) => {
+        if (authPayload?.access) {
+            localStorage.setItem('access_token', authPayload.access);
+        }
+        try {
+            const profileResponse = await api.get('auth/profile/');
+            setUser(profileResponse.data);
+            setLoading(false);
+            return profileResponse.data;
+        } catch {
+            if (authPayload?.user) {
+                setUser(authPayload.user);
+            }
+            setLoading(false);
+            return authPayload?.user || null;
+        }
+    };
+
     return (
-        <AuthContext.Provider value={{ user, login, logout, register, loading }}>
+        <AuthContext.Provider value={{ user, login, logout, register, completeOtpAuth, loading }}>
             {children}
         </AuthContext.Provider>
     );
