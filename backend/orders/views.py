@@ -303,10 +303,11 @@ class CreateOrderView(views.APIView):
                 )
 
                 for item in cart.items.all():
-                    # Atomic stock decrement
-                    updated = Product.objects.filter(id=item.product.id, stock__gte=item.quantity).update(stock=F('stock') - item.quantity)
-                    if not updated:
-                        raise Exception(f"Insufficient stock for {item.product.name} during final processing.")
+                    if payment_method == 'COD':
+                        # Atomic stock decrement for immediate COD confirmation
+                        updated = Product.objects.filter(id=item.product.id, stock__gte=item.quantity).update(stock=F('stock') - item.quantity)
+                        if not updated:
+                            raise Exception(f"Insufficient stock for {item.product.name} during final processing.")
 
                     order_item = OrderItem.objects.create(
                         order=order,
@@ -322,7 +323,8 @@ class CreateOrderView(views.APIView):
                     for logo in item.logos.all():
                         OrderItemLogo.objects.create(order_item=order_item, file=logo.file)
                 
-                cart.items.all().delete()
+                if payment_method == 'COD':
+                    cart.items.all().delete()
 
             from core.email_utils import send_order_receipt_email
             send_order_receipt_email(order)
@@ -374,6 +376,15 @@ class VerifyPaymentView(views.APIView):
                     or int(payment_info.get('amount', -1)) != int(order.total_amount * 100)
                 ):
                     return Response({"error": "Payment capture or amount mismatch."}, status=status.HTTP_400_BAD_REQUEST)
+                for order_item in order.items.select_related('product').all():
+                    updated = Product.objects.filter(id=order_item.product.id, stock__gte=order_item.quantity).update(
+                        stock=F('stock') - order_item.quantity
+                    )
+                    if not updated:
+                        raise Exception(f"Insufficient stock for {order_item.product.name} during payment verification.")
+                user_cart = Cart.objects.filter(user=request.user).first()
+                if user_cart:
+                    user_cart.items.all().delete()
                 order.status = 'CONFIRMED'
                 order.razorpay_payment_id = razorpay_payment_id
                 order.save()
