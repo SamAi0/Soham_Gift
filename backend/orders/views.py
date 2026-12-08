@@ -225,8 +225,8 @@ class CreateOrderView(views.APIView):
 
         address_id = request.data.get('address_id')
         payment_method = request.data.get('payment_method', 'ONLINE')
-        if payment_method not in ('ONLINE', 'COD'):
-            return Response({"error": "Invalid payment method."}, status=status.HTTP_400_BAD_REQUEST)
+        if payment_method != 'ONLINE':
+            return Response({"error": "Only online payment is supported."}, status=status.HTTP_400_BAD_REQUEST)
         try:
             address = Address.objects.get(id=address_id, user=request.user)
             if not is_maharashtra_pincode(address.pincode):
