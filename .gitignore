@@ -281,3 +281,6 @@ frontend/audit.mjs
 
 # Large local data dump
 backend/data.json
+
+# Local static product images (already migrated to Supabase Storage)
+backend/static/
