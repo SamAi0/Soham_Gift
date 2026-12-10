@@ -42,6 +42,9 @@ if 'RENDER' in os.environ:
     DEBUG = False
     ENVIRONMENT = 'production'
 
+if not DEBUG and (not SECRET_KEY or SECRET_KEY == 'django-insecure-build-fallback-key'):
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set to a secure random value in production.')
+
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,soham-gift.onrender.com,.netlify.app').split(',')
 ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS if host.strip()]
 

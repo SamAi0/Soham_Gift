@@ -285,3 +285,5 @@ backend/data.json
 # Local static product images (already migrated to Supabase Storage)
 backend/static/
 Website_Launch_Security_Checklist_Cloudflare.pdf
+run-1/FINDINGS-DETAIL.md
+run-1/REPORT.md
