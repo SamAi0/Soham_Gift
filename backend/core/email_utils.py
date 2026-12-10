@@ -134,19 +134,44 @@ def dispatch_templated_email(
         text_body = render_to_string(f"emails/{template_name}.txt", merged_context)
         html_body = render_to_string(f"emails/{template_name}.html", merged_context)
 
-        msg = EmailMultiAlternatives(
-            subject=subject,
-            body=text_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            to=[recipient],
-        )
-        msg.attach_alternative(html_body, "text/html")
-        for filename, content_bytes, mimetype in attachments or []:
-            msg.attach(filename, content_bytes, mimetype)
+        brevo_key = os.environ.get("BREVO_API_KEY", "").strip()
+        if brevo_key:
+            import base64
+            import requests
+            payload = {
+                "sender": {"name": merged_context.get("company_name", BRAND_NAME), "email": settings.DEFAULT_FROM_EMAIL or "noreply@sohamgifting.com"},
+                "to": [{"email": recipient}],
+                "subject": subject,
+                "htmlContent": html_body,
+                "textContent": text_body,
+            }
+            if attachments:
+                payload["attachment"] = [
+                    {"name": fn, "content": base64.b64encode(cb).decode("ascii")}
+                    for fn, cb, _ in attachments
+                ]
+            resp = requests.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": brevo_key, "Content-Type": "application/json", "Accept": "application/json"},
+                json=payload,
+                timeout=10,
+            )
+            if resp.status_code not in (200, 201, 202):
+                raise RuntimeError(f"Brevo API error ({resp.status_code}): {resp.text}")
+        else:
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_body,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[recipient],
+            )
+            msg.attach_alternative(html_body, "text/html")
+            for filename, content_bytes, mimetype in attachments or []:
+                msg.attach(filename, content_bytes, mimetype)
 
-        sent_count = msg.send(fail_silently=False)
-        if sent_count <= 0:
-            raise RuntimeError("Email backend returned 0 sent messages.")
+            sent_count = msg.send(fail_silently=False)
+            if sent_count <= 0:
+                raise RuntimeError("Email backend returned 0 sent messages.")
 
         if log_obj:
             log_obj.status = EmailNotificationLog.STATUS_SENT
