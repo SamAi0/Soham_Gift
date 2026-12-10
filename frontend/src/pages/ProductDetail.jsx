@@ -864,12 +864,12 @@ const ProductDetail = () => {
 
                         {/* 3-Tier Quote-First CTA Hierarchy */}
                         <div ref={mainCtaRef} className="space-y-3 mt-4">
-                          <a
-                            href="#logo-personalisation"
+                          <Link
+                            to={`/bulk-orders?product=${encodeURIComponent(product.name)}&qty=${quantity}`}
                             className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3 px-6 bg-primary text-white rounded-xl font-semibold text-base shadow-sm hover:bg-primary-dark transition-colors"
                           >
                             Personalise with your logo
-                          </a>
+                          </Link>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <Link
                               to={`/bulk-orders?product=${encodeURIComponent(product.name)}&qty=${quantity}`}
