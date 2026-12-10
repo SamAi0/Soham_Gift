@@ -474,14 +474,16 @@ const MyOrders = () => {
                           </>
                         )}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadInvoice(order.id)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F9FAFB] border border-slate-200 text-xs font-bold text-[#0E172D] hover:border-[#D71656] hover:text-[#D71656] transition-colors"
-                      >
-                        <Download size={14} />
-                        Invoice
-                      </button>
+                      {!['PENDING', 'CANCELLED'].includes((order.status || '').toUpperCase()) && (
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadInvoice(order.id)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F9FAFB] border border-slate-200 text-xs font-bold text-[#0E172D] hover:border-[#D71656] hover:text-[#D71656] transition-colors"
+                        >
+                          <Download size={14} />
+                          Invoice
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleReorder(order)}
