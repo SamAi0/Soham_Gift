@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ShieldCheck, Truck, ArrowLeft, Wand2, Star, ChevronRight, CheckCircle2, Share2, Heart, Package, Phone, MapPin, AlertCircle } from 'lucide-react';
 import { fetchProductById, getImageUrl, fetchReviews, submitReview, updateReview, addToWishlist, removeFromWishlist, fetchWishlist } from '../api';
 import api from '../api';
@@ -451,8 +452,54 @@ const ProductDetail = () => {
     );
   }
 
+  const canonicalUrl = `https://sohamgifting.com/products/${product.slug}`;
+  const productImage = getImageUrl(product.image) || 'https://sohamgifting.com/logo.png';
+  const productDescription =
+    (product.description && product.description.replace(/\s+/g, ' ').trim().slice(0, 155)) ||
+    `Order ${product.name} with custom corporate branding and pan-India delivery from Soham Gifting.`;
+  const offerPrice = parseFloat(product.discount_price || product.price) || 0;
+
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: productImage,
+    description: productDescription,
+    brand: {
+      '@type': 'Brand',
+      name: 'Soham Gifting',
+    },
+    ...(offerPrice > 0 && {
+      offers: {
+        '@type': 'Offer',
+        url: canonicalUrl,
+        priceCurrency: 'INR',
+        price: offerPrice,
+        availability: 'https://schema.org/InStock',
+      },
+    }),
+    ...(parseFloat(product.average_rating) > 0 &&
+      parseInt(product.review_count, 10) > 0 && {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: parseFloat(product.average_rating).toFixed(1),
+          reviewCount: parseInt(product.review_count, 10),
+        },
+      }),
+  };
+
   return (
     <>
+      <Helmet>
+        <title>{`${product.name} | Soham Gifting`}</title>
+        <meta name="description" content={productDescription} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:title" content={`${product.name} | Soham Gifting`} />
+        <meta property="og:description" content={productDescription} />
+        <meta property="og:image" content={productImage} />
+        <meta property="og:url" content={canonicalUrl} />
+        <script type="application/ld+json">{JSON.stringify(productSchema)}</script>
+      </Helmet>
       <div className="pt-6 md:pt-10 pb-24 lg:pb-12 bg-slate-50 min-h-screen">
         <div className="container-product px-3 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}

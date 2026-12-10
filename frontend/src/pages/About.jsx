@@ -1,10 +1,25 @@
 import { Heart, Target, TrendingUp, ShieldCheck, Award, Zap, Users, Sparkles, Truck, PackageCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 const About = () => {
   return (
     <div className="pt-8 md:pt-12 bg-slate-50 min-h-screen">
+      <Helmet>
+        <title>About Us | Soham Gifting - Corporate Gifting Partner Since 2019</title>
+        <meta
+          name="description"
+          content="Learn about Soham Gifting, a corporate gifting partner in Navi Mumbai serving 500+ enterprise clients with custom-branded hampers and pan-India delivery since 2019."
+        />
+        <link rel="canonical" href="https://sohamgifting.com/about" />
+        <meta property="og:title" content="About Us | Soham Gifting" />
+        <meta
+          property="og:description"
+          content="Serving 500+ enterprise clients with custom-branded corporate gift hampers and pan-India delivery since 2019."
+        />
+        <meta property="og:url" content="https://sohamgifting.com/about" />
+      </Helmet>
       {/* Hero Section */}
       <section className="py-10 md:py-16 container-custom overflow-hidden relative">
          <div className="grid lg:grid-cols-2 gap-10 items-center">

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { Search, Filter, Package, LayoutGrid, List, X, Star, Heart, ShoppingCart, Eye } from 'lucide-react';
 import { fetchProducts, fetchCategories, getImageUrl, addToWishlist, removeFromWishlist, fetchWishlist } from '../api';
 import { useCart } from '../context/CartContext';
@@ -490,6 +491,20 @@ const ProductList = () => {
 
   return (
     <div className="pt-6 md:pt-10 pb-16 bg-slate-50 min-h-screen">
+      <Helmet>
+        <title>Corporate Gift Catalog | Soham Gifting</title>
+        <meta
+          name="description"
+          content="Browse curated corporate gift hampers, custom-branded drinkware, diaries, pen sets, and employee onboarding kits with pan-India delivery."
+        />
+        <link rel="canonical" href="https://sohamgifting.com/products" />
+        <meta property="og:title" content="Corporate Gift Catalog | Soham Gifting" />
+        <meta
+          property="og:description"
+          content="Explore custom-branded corporate gifts, onboarding kits, and bulk hampers."
+        />
+        <meta property="og:url" content="https://sohamgifting.com/products" />
+      </Helmet>
       <div className="max-w-screen-2xl mx-auto w-full px-3 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">

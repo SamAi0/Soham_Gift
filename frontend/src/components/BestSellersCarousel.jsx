@@ -99,11 +99,11 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
         {/* Section Header */}
         <div className="flex items-end justify-between gap-3 mb-6 sm:mb-8 md:mb-10">
           <div>
-            <span className="inline-block text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.2em] text-primary mb-1.5">
-              Customer Favorites
+            <span className="inline-block text-xs font-medium text-primary mb-1">
+              Customer favorites
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-secondary flex items-center gap-2">
-              <span aria-hidden="true">🔥</span> Best Sellers
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-secondary">
+              Best Sellers
             </h2>
           </div>
 
@@ -115,7 +115,7 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
                 onClick={() => scrollByCards('prev')}
                 disabled={!canScrollPrev}
                 aria-label="Previous best sellers"
-                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-slate-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95 touch-manipulation"
+                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-stone-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-colors active:scale-95 touch-manipulation"
               >
                 <ChevronLeft size={20} />
               </button>
@@ -124,7 +124,7 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
                 onClick={() => scrollByCards('next')}
                 disabled={!canScrollNext}
                 aria-label="Next best sellers"
-                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-slate-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-all active:scale-95 touch-manipulation"
+                className="w-10 h-10 md:w-11 md:h-11 rounded-full border border-stone-200 bg-white text-secondary flex items-center justify-center shadow-sm hover:border-primary hover:text-primary disabled:opacity-35 disabled:cursor-not-allowed transition-colors active:scale-95 touch-manipulation"
               >
                 <ChevronRight size={20} />
               </button>
@@ -146,7 +146,7 @@ const BestSellersCarousel = ({ products = [], loading = false }) => {
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="h-[290px] sm:h-[380px] rounded-2xl bg-slate-100 animate-pulse border border-slate-100"
+                className="h-[290px] sm:h-[380px] rounded-2xl bg-stone-100 border border-stone-200/60"
               />
             ))}
           </div>

@@ -42,7 +42,7 @@ const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary transition-all duration-300 group"
+                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center hover:bg-primary transition-colors duration-200 group"
                 >
                   <Icon className="w-4 h-4 text-slate-400 group-hover:text-white" />
                 </a>
@@ -58,7 +58,7 @@ const Footer = () => {
               aria-expanded={openSection === 'explore'}
               className="w-full flex items-center justify-between md:pointer-events-none mb-2 md:mb-4 text-left"
             >
-              <h4 className="text-white font-bold uppercase tracking-widest text-xs">Explore</h4>
+              <h4 className="text-white font-medium text-sm">Explore</h4>
               <ChevronDown
                 size={16}
                 className={`text-slate-400 md:hidden transition-transform duration-200 ${
@@ -95,7 +95,7 @@ const Footer = () => {
               aria-expanded={openSection === 'collections'}
               className="w-full flex items-center justify-between md:pointer-events-none mb-2 md:mb-4 text-left"
             >
-              <h4 className="text-white font-bold uppercase tracking-widest text-xs">Collections</h4>
+              <h4 className="text-white font-medium text-sm">Collections</h4>
               <ChevronDown
                 size={16}
                 className={`text-slate-400 md:hidden transition-transform duration-200 ${
@@ -118,7 +118,7 @@ const Footer = () => {
                     <span>{cat.name}</span>
                     <ArrowUpRight
                       size={14}
-                      className="opacity-0 group-hover:opacity-100 transition-all -translate-x-1 group-hover:translate-x-0"
+                      className="opacity-0 group-hover:opacity-100 transition-[transform,opacity] -translate-x-1 group-hover:translate-x-0"
                     />
                   </Link>
                 </li>
@@ -128,7 +128,7 @@ const Footer = () => {
 
           {/* Contact Info */}
           <div className="border-t border-white/10 pt-4 md:border-none md:pt-0">
-            <h4 className="text-white font-bold mb-4 uppercase tracking-widest text-xs">Get In Touch</h4>
+            <h4 className="text-white font-medium mb-4 text-sm">Get in touch</h4>
             <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-primary shrink-0 border border-white/5">

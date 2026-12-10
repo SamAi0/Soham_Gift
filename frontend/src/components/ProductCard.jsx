@@ -45,11 +45,11 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
   };
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-100 hover:border-primary/25 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.14)] transition-all duration-300 sm:hover:-translate-y-1 flex flex-col h-full overflow-hidden">
+    <div className="group bg-white rounded-2xl border border-stone-200/80 hover:border-primary/30 shadow-[0_1px_3px_rgba(24,24,27,0.04)] hover:shadow-[0_12px_28px_-8px_rgba(24,24,27,0.10)] transition-[border-color,box-shadow] duration-200 flex flex-col h-full overflow-hidden">
       {/* Product Image Area */}
       <Link
         to={`/products/${product.slug}`}
-        className="relative block aspect-[4/3] bg-slate-50/70 p-2 sm:p-3 overflow-hidden"
+        className="relative block aspect-[4/3] bg-stone-50/80 p-2 sm:p-3 overflow-hidden"
         aria-label={`View ${product.name}`}
       >
         <img
@@ -104,7 +104,7 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
       <div className="p-2.5 sm:p-4 md:p-5 flex flex-col flex-grow min-w-0">
         {/* Category Label */}
         {product.category_name && (
-          <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-primary mb-1 truncate">
+          <span className="text-[11px] sm:text-xs font-medium text-primary mb-1 truncate">
             {product.category_name}
           </span>
         )}
@@ -134,13 +134,13 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
         )}
 
         {/* Price + Action Footer (stacks cleanly on narrow 2-col mobile cards) */}
-        <div className="mt-auto pt-2.5 sm:pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div className="flex items-baseline gap-1.5 flex-wrap min-w-0">
-            <span className="text-sm sm:text-base md:text-lg font-bold text-secondary whitespace-nowrap">
+        <div className="mt-auto pt-2.5 sm:pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 flex-wrap min-w-0 tabular-nums">
+            <span className="text-sm sm:text-base md:text-lg font-semibold text-secondary whitespace-nowrap">
               {displayPrice <= 0 ? 'Call for Price' : `₹${displayPrice.toLocaleString('en-IN')}`}
             </span>
             {hasDiscount && (
-              <span className="text-[11px] sm:text-xs text-slate-400 line-through whitespace-nowrap">
+              <span className="text-[11px] sm:text-xs text-zinc-400 line-through whitespace-nowrap">
                 ₹{regularPrice.toLocaleString('en-IN')}
               </span>
             )}
@@ -148,7 +148,7 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
 
           <Link
             to={`/products/${product.slug}`}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-secondary text-white hover:bg-primary transition-colors shrink-0 w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-secondary text-white hover:bg-primary transition-colors shrink-0 w-full sm:w-auto"
           >
             <span>{ctaLabel}</span>
             <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />

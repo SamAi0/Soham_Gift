@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import {
   MapPin,
   Phone,
@@ -102,6 +103,20 @@ const Contact = () => {
 
   return (
     <div className="pt-6 md:pt-10 bg-slate-50 min-h-screen">
+      <Helmet>
+        <title>Contact Us | Soham Gifting - Corporate Gifting Enquiries</title>
+        <meta
+          name="description"
+          content="Contact Soham Gifting in Airoli, Navi Mumbai for custom corporate gift hampers, bulk merchandise quotes, and pan-India delivery."
+        />
+        <link rel="canonical" href="https://sohamgifting.com/contact" />
+        <meta property="og:title" content="Contact Us | Soham Gifting" />
+        <meta
+          property="og:description"
+          content="Reach out to Soham Gifting for custom corporate gift hampers and bulk order quotes."
+        />
+        <meta property="og:url" content="https://sohamgifting.com/contact" />
+      </Helmet>
       {/* Hero Section */}
       <section className="py-10 md:py-14 bg-white border-b border-slate-200">
         <div className="container-custom text-center">
