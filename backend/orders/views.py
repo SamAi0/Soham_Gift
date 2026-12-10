@@ -112,6 +112,9 @@ class CartItemViewSet(viewsets.ModelViewSet):
         
         # Check if item with same product and customization already exists
         product = serializer.validated_data.get('product')
+        effective_price = product.discount_price if (product.discount_price is not None and product.discount_price > 0) else product.price
+        if effective_price is None or effective_price <= 0:
+            raise serializers.ValidationError("This product is available on call for price only and cannot be ordered online.")
         customization_text = serializer.validated_data.get('customization_text', '')
         customization_data = serializer.validated_data.get('customization_data', '')
         

@@ -370,6 +370,9 @@ const ProductDetail = () => {
   const [showToast, setShowToast] = useState(false);
 
   const handleAddToCart = async () => {
+    if (bulkPricing.unitPrice <= 0) {
+      return;
+    }
     let imageFile = null;
     if (mockupImage) {
       try {
@@ -1379,30 +1382,42 @@ const ProductDetail = () => {
           className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] flex items-center justify-between gap-3 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]"
         >
           <div className="flex flex-col">
-            <span className="text-xs font-medium text-slate-600 leading-none mb-1">Price per piece (₹{bulkPricing.unitPrice})</span>
+            <span className="text-xs font-medium text-slate-600 leading-none mb-1">
+              {bulkPricing.unitPrice <= 0 ? 'Pricing on request' : `Price per piece (₹${bulkPricing.unitPrice})`}
+            </span>
             <span className="text-xl font-bold text-secondary tracking-tight">
               {bulkPricing.total <= 0 ? 'Call for Price' : <AnimatedPrice value={bulkPricing.total} />}
             </span>
           </div>
-          <button
-            disabled={!customizationConfig && (product.stock <= 0 || bulkPricing.unitPrice <= 0)}
-            onClick={() => {
-              if (customizationConfig) {
-                const el = document.getElementById('add-to-cart-btn');
-                if (el) {
-                  el.scrollIntoView({ behavior: 'smooth' });
+          {bulkPricing.unitPrice <= 0 ? (
+            <a
+              href="tel:+918169975287"
+              className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-primary/20 inline-flex items-center justify-center gap-2"
+            >
+              <Phone size={16} />
+              Call Now
+            </a>
+          ) : (
+            <button
+              disabled={!customizationConfig && product.stock <= 0}
+              onClick={() => {
+                if (customizationConfig) {
+                  const el = document.getElementById('add-to-cart-btn');
+                  if (el) {
+                    el.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    setIsCustomizing(true);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
                 } else {
-                  setIsCustomizing(true);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  handleAddToCart();
                 }
-              } else {
-                handleAddToCart();
-              }
-            }}
-            className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-primary/20 disabled:opacity-50 disabled:pointer-events-none"
-          >
-            {customizationConfig && !isCustomizing ? 'Personalise' : 'Add to quote list'}
-          </button>
+              }}
+              className="btn-primary py-3.5 px-8 text-sm shadow-xl shadow-primary/20 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              {customizationConfig && !isCustomizing ? 'Personalise' : 'Add to quote list'}
+            </button>
+          )}
           <a
             href={`https://wa.me/918169975287?text=${encodeURIComponent(`Hi Soham Gift, I would like a bulk quote for ${product?.name || 'this product'}.`)}`}
             target="_blank"
