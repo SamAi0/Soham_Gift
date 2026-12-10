@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Lock,
   ArrowRight,
+  Phone,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
@@ -22,6 +23,7 @@ const Profile = () => {
     first_name: '',
     last_name: '',
     email: '',
+    phone: '',
   });
   const [recentOrders, setRecentOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -35,6 +37,7 @@ const Profile = () => {
         first_name: user.first_name || '',
         last_name: user.last_name || '',
         email: user.email || '',
+        phone: user.phone || '',
       });
     }
   }, [user]);
@@ -165,6 +168,13 @@ const Profile = () => {
           <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
             <h2 className="text-lg font-bold text-slate-900 mb-5">Account Details</h2>
 
+            {!user?.phone && (
+              <div className="mb-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium flex items-center gap-2.5">
+                <Phone size={18} className="shrink-0 text-amber-600" />
+                <span>Please add your phone number below for faster order updates and checkout.</span>
+              </div>
+            )}
+
             {message && (
               <div className="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold flex items-center gap-2">
                 <CheckCircle2 size={18} /> {message}
@@ -197,12 +207,28 @@ const Profile = () => {
                   <label htmlFor="profile-last-name" className="block text-xs font-semibold text-slate-600 mb-1.5">
                     Last Name
                   </label>
+                    <input
+                      id="profile-last-name"
+                      type="text"
+                      value={formData.last_name}
+                      onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                      className="input-standard"
+                    />
+                  </div>
+                </div>
+              <div>
+                <label htmlFor="profile-phone" className="block text-xs font-semibold text-slate-600 mb-1.5">
+                  Phone Number
+                </label>
+                <div className="relative">
+                  <Phone size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
                   <input
-                    id="profile-last-name"
-                    type="text"
-                    value={formData.last_name}
-                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                    className="input-standard"
+                    id="profile-phone"
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="input-standard pl-10"
                   />
                 </div>
               </div>
