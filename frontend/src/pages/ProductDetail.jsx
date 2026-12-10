@@ -371,6 +371,9 @@ const ProductDetail = () => {
 
   const handleAddToCart = async () => {
     if (bulkPricing.unitPrice <= 0) {
+      setToastMessage('Call for Price: Please call +91 81699 75287 to order this product.');
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 5000);
       return;
     }
     let imageFile = null;
@@ -1359,16 +1362,23 @@ const ProductDetail = () => {
             exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
             className="fixed top-24 right-8 z-[100] flex items-center gap-4 bg-white/90 backdrop-blur-xl border border-primary/20 p-5 rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(217,22,86,0.2)]"
           >
-            <div className={`w-12 h-12 ${toastMessage.includes('Link') ? 'bg-blue-500' : toastMessage.includes('Review') ? 'bg-emerald-500' : 'bg-primary'} text-white rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20`}>
-              {toastMessage.includes('Link') ? <Share2 size={24} /> : <CheckCircle2 size={24} />}
+            <div className={`w-12 h-12 ${toastMessage.includes('Link') ? 'bg-blue-500' : toastMessage.includes('Review') ? 'bg-emerald-500' : toastMessage.includes('Call for Price') ? 'bg-amber-500' : 'bg-primary'} text-white rounded-2xl flex items-center justify-center shadow-lg shadow-primary/20`}>
+              {toastMessage.includes('Link') ? <Share2 size={24} /> : toastMessage.includes('Call for Price') ? <Phone size={24} /> : <CheckCircle2 size={24} />}
             </div>
             <div className="pr-4">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">
-                {toastMessage.includes('Link') ? 'Shared' : toastMessage.includes('Review') ? 'Success' : 'Added to Cart'}
+                {toastMessage.includes('Link') ? 'Shared' : toastMessage.includes('Review') ? 'Success' : toastMessage.includes('Call for Price') ? 'Call for Price' : 'Added to Cart'}
               </h3>
               <p className="text-[10px] text-slate-500 font-medium">{toastMessage}</p>
             </div>
-            {!toastMessage.includes('Link') && !toastMessage.includes('Review') && (
+            {toastMessage.includes('Call for Price') ? (
+              <a
+                href="tel:+918169975287"
+                className="px-4 py-2 bg-primary text-white rounded-xl text-[9px] font-black uppercase tracking-widest transition-all"
+              >
+                Call Now
+              </a>
+            ) : !toastMessage.includes('Link') && !toastMessage.includes('Review') && (
               <button
                 onClick={() => navigate('/cart')}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all"
