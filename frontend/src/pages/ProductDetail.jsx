@@ -170,8 +170,16 @@ const ProductDetail = () => {
       if (cached.product.variants?.length > 0) {
         setSelectedVariant(cached.product.variants[0]);
       }
-      setRelatedProducts(cached.related || []);
-      setTrendingProducts(cached.trending || []);
+      const shuffleList = (arr) => {
+        const copy = [...(arr || [])];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+      setRelatedProducts(shuffleList(cached.related));
+      setTrendingProducts(shuffleList(cached.trending));
       setLoading(false);
       loadReviews(cached.product.id);
       if (user) checkWishlist(cached.product.id);
@@ -212,12 +220,42 @@ const ProductDetail = () => {
         relatedData = relatedRes.data.results || relatedRes.data;
       }
 
-      setRelatedProducts(relatedData.filter(p => p.id !== productData.id).slice(0, 4));
-      setTrendingProducts(relatedData.filter(p => p.id !== productData.id).slice(0, 8));
+      const shuffleList = (arr) => {
+        const copy = [...(arr || [])];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const filteredRelated = shuffleList(relatedData.filter((p) => p.id !== productData.id));
+      const pickedRelated = filteredRelated.slice(0, 4);
+      const relatedIds = new Set(pickedRelated.map((p) => p.id));
+
+      // Fetch distinct trending/catalog products for "Customers Loved / Handpicked For You"
+      let trendingPool = [];
+      try {
+        const trendingRes = await api.get('/products/', { params: { is_trending: 'true' } });
+        trendingPool = trendingRes.data.results || trendingRes.data || [];
+      } catch {
+        trendingPool = [];
+      }
+      let distinctTrending = shuffleList(
+        trendingPool.filter((p) => p.id !== productData.id && !relatedIds.has(p.id))
+      );
+      if (distinctTrending.length < 4) {
+        const fallbackPool = filteredRelated.filter((p) => !relatedIds.has(p.id));
+        distinctTrending = [...distinctTrending, ...fallbackPool];
+      }
+      const pickedTrending = distinctTrending.slice(0, 8);
+
+      setRelatedProducts(pickedRelated);
+      setTrendingProducts(pickedTrending);
       productDetailCache.set(slug, {
         product: productData,
-        related: relatedData.filter(p => p.id !== productData.id).slice(0, 4),
-        trending: relatedData.filter(p => p.id !== productData.id).slice(0, 8),
+        related: pickedRelated,
+        trending: pickedTrending,
         ts: Date.now(),
       });
 
