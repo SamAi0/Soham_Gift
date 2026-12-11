@@ -44,6 +44,9 @@ class Brand(models.Model):
     def __str__(self):
         return self.name
 
+    video_url_1 = models.URLField(max_length=500, blank=True, null=True)
+    video_url_2 = models.URLField(max_length=500, blank=True, null=True)
+
 
 class Attribute(models.Model):
     """Generic attribute like Size, Color, RAM, Material."""
@@ -51,6 +54,9 @@ class Attribute(models.Model):
 
     def __str__(self):
         return self.name
+
+    video_url_1 = models.URLField(max_length=500, blank=True, null=True)
+    video_url_2 = models.URLField(max_length=500, blank=True, null=True)
 
 class AttributeValue(models.Model):
     attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE, related_name='values')
@@ -230,6 +236,9 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+    video_url_1 = models.URLField(max_length=500, blank=True, null=True)
+    video_url_2 = models.URLField(max_length=500, blank=True, null=True)
 
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')

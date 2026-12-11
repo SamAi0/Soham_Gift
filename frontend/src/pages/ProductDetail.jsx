@@ -57,6 +57,7 @@ const ProductDetail = () => {
   // Wishlist States
   const [isInWishlist, setIsInWishlist] = useState(false);
   const [wishlistItemId, setWishlistItemId] = useState(null);
+  const [activeVideo, setActiveVideo] = useState(null);
 
   // Customization State
   const [textEntries, setTextEntries] = useState(() => [{ id: Date.now(), text: '' }]);
@@ -580,6 +581,27 @@ const ProductDetail = () => {
                     onImageExport={setMockupImage}
                     onWarning={setWarningMessage}
                   />
+                ) : activeVideo ? (
+                  <div className="w-full h-full max-h-[450px] p-4 flex items-center justify-center">
+                    {activeVideo.includes('youtube.com') || activeVideo.includes('youtu.be') ? (
+                      <iframe
+                        src={activeVideo.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+                        title={`${product.name} video`}
+                        className="w-full aspect-video max-h-[420px] rounded-xl border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <video
+                        key={activeVideo}
+                        src={activeVideo}
+                        controls
+                        autoPlay
+                        playsInline
+                        className="w-full max-h-[420px] rounded-xl object-contain bg-black/5"
+                      />
+                    )}
+                  </div>
                 ) : (
                   <motion.img
                     key="static-image"
@@ -623,6 +645,52 @@ const ProductDetail = () => {
                   </button>
                 </div>
               </motion.div>
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {customizationConfig && !isCustomizing && (
                 <div className="mt-3 flex justify-end">
@@ -733,6 +801,53 @@ const ProductDetail = () => {
                       <ShieldCheck size={14} /> Your customization details will be verified by our designers.
                     </p>
                   </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                 ) : (
                   <motion.div
                     key="product-details"
@@ -916,6 +1031,53 @@ const ProductDetail = () => {
                                       </div>
                                       <div className="absolute bottom-full left-2 border-8 border-transparent border-b-slate-900"></div>
                                     </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                                   )}
                                 </AnimatePresence>
                               </div>
@@ -1093,6 +1255,53 @@ const ProductDetail = () => {
                           >
                             <CheckCircle2 size={14} /> Delivery available in your area
                           </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                         )}
                         {pincodeStatus === 'not_serviceable' && (
                           <motion.div
@@ -1102,6 +1311,53 @@ const ProductDetail = () => {
                           >
                             <AlertCircle size={14} /> Sorry, we do not deliver to this area currently.
                           </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                         )}
                         {pincodeStatus === 'error' && (
                           <motion.div
@@ -1111,6 +1367,53 @@ const ProductDetail = () => {
                           >
                             <AlertCircle size={14} /> Please enter a valid 6-digit pincode.
                           </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                         )}
                       </AnimatePresence>
                     </div>
@@ -1194,6 +1497,53 @@ const ProductDetail = () => {
                               </div>
                               <span>{feat}</span>
                             </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                           ))}
                         </div>
                         {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
@@ -1275,6 +1625,53 @@ const ProductDetail = () => {
                       </div>
                     )}
                   </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                 )}
               </AnimatePresence>
             </div>
@@ -1500,6 +1897,53 @@ const ProductDetail = () => {
                     </div>
                   </form>
                 </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               )}
             </AnimatePresence>
 
@@ -1558,6 +2002,53 @@ const ProductDetail = () => {
                       </button>
                     </div>
                   </motion.div>
+
+
+              {/* Media Thumbnail Strip (Images + Videos) */}
+              {((product.images && product.images.length > 0) || product.video_url_1 || product.video_url_2) && (
+                <div className="mt-3 flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar">
+                  {product.image && (
+                    <button
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(product.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && (!activeImage || activeImage === product.image)
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(product.image)} alt={product.name} className="w-full h-full object-contain" />
+                    </button>
+                  )}
+                  {(product.images || []).map((imgObj) => (
+                    <button
+                      key={imgObj.id}
+                      type="button"
+                      onClick={() => { setActiveVideo(null); setActiveImage(imgObj.image); }}
+                      className={`w-16 h-16 rounded-xl border-2 overflow-hidden shrink-0 bg-white p-1 transition-colors ${
+                        !activeVideo && activeImage === imgObj.image
+                          ? 'border-primary'
+                          : 'border-stone-200 hover:border-stone-300'
+                      }`}
+                    >
+                      <img src={getImageUrl(imgObj.image)} alt={imgObj.alt_text || product.name} className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                  {[product.video_url_1, product.video_url_2].filter(Boolean).map((vUrl, idx) => (
+                    <button
+                      key={vUrl}
+                      type="button"
+                      onClick={() => setActiveVideo(vUrl)}
+                      className={`w-16 h-16 rounded-xl border-2 shrink-0 bg-zinc-900 text-white flex flex-col items-center justify-center gap-1 transition-colors ${
+                        activeVideo === vUrl ? 'border-primary' : 'border-zinc-700 hover:border-zinc-500'
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">▶</span>
+                      <span className="text-[10px] font-medium">Video {idx + 1}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
                 ))
               ) : (
                 <div className="md:col-span-2 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-200">
