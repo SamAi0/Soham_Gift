@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Building2, Users, Package, ArrowRight, MessageCircle } from 'lucide-react';
+import { Building2, Users, Package, ArrowRight } from 'lucide-react';
+import WhatsAppLogo from './WhatsAppLogo';
 import { submitBulkOrder } from '../api';
 
 const BulkOrderForm = () => {
@@ -182,7 +183,7 @@ const BulkOrderForm = () => {
                     onClick={handleWhatsApp}
                     className="flex-1 py-3.5 bg-[#25D366] hover:bg-[#128C7E] text-white rounded-xl flex items-center justify-center gap-2 font-medium transition-colors"
                   >
-                    <MessageCircle size={18} /> WhatsApp Us
+                    <WhatsAppLogo size={18} /> WhatsApp Us
                   </button>
                 </div>
               </form>

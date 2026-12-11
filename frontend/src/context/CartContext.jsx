@@ -137,7 +137,6 @@ export const CartProvider = ({ children }) => {
         try {
             const url = `orders/cart-items/${itemId}/${user ? '' : `?session_id=${sessionId}`}`;
             await api.delete(url);
-            fetchCart();
         } catch (err) {
             if (err?.response?.status === 404) {
                 fetchCart();

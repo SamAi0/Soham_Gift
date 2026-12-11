@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Building2,
   CalendarHeart,
@@ -131,6 +131,18 @@ const shuffleList = (arr) => {
 };
 
 const BulkOrders = () => {
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get('product') || searchParams.get('qty')) {
+      const el = document.getElementById('bulk-enquiry-form');
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
+    }
+  }, [searchParams]);
   const [solutions] = useState(() => shuffleList(SOLUTIONS));
 
   const whatsappUrl =

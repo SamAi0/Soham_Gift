@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, MessageCircle, ArrowRight } from 'lucide-react';
+import { Star, ArrowRight } from 'lucide-react';
+import WhatsAppLogo from './WhatsAppLogo';
 import { getImageUrl } from '../api';
 import { useCart } from '../context/CartContext';
 
@@ -81,7 +82,7 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
           aria-label={`Get WhatsApp quote for ${product.name}`}
           className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md transition-colors duration-200 touch-manipulation bg-[#25D366] text-white hover:bg-[#128C7E] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
         >
-          <MessageCircle size={15} />
+          <WhatsAppLogo size={16} />
         </button>
       </Link>
 
