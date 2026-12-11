@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
+import WhatsAppPopup from './components/WhatsAppPopup';
 import BottomTabBar from './components/BottomTabBar';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 
@@ -67,6 +68,7 @@ function App() {
               </main>
               <Footer />
               <WhatsAppButton />
+              <WhatsAppPopup />
               <BottomTabBar />
             </div>
           }>

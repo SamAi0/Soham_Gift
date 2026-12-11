@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, ShoppingCart, ArrowRight, Check } from 'lucide-react';
+import { Star, MessageCircle, ArrowRight } from 'lucide-react';
 import { getImageUrl } from '../api';
 import { useCart } from '../context/CartContext';
 
@@ -28,20 +28,12 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
   const reviewCount = parseInt(product.review_count, 10) || 0;
   const hasGenuineRating = avgRating > 0 && reviewCount > 0;
 
-  const handleQuickAdd = async (e) => {
+  const handleWhatsAppQuote = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (adding || added || displayPrice === 0 || product.is_bulk_only) return;
-    setAdding(true);
-    try {
-      await addToCart(product.id, 1);
-      setAdded(true);
-      setTimeout(() => setAdded(false), 1800);
-    } catch (err) {
-      console.error('Quick add to cart failed:', err);
-    } finally {
-      setAdding(false);
-    }
+    const productUrl = `${window.location.origin}/products/${product.slug}`;
+    const message = `Hi Soham Gifting, I'm interested in "${product.name}". Please share details: ${productUrl}`;
+    window.open(`https://wa.me/918169975287?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -82,22 +74,15 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
           )}
         </div>
 
-        {/* Quick Add to Cart button */}
-        {displayPrice > 0 && !product.is_bulk_only && (
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            disabled={adding}
-            aria-label={`Add ${product.name} to cart`}
-            className={`absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 touch-manipulation ${
-              added
-                ? 'bg-emerald-600 text-white opacity-100'
-                : 'bg-white text-secondary hover:bg-primary hover:text-white border border-slate-200/80 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100'
-            }`}
-          >
-            {added ? <Check size={15} /> : <ShoppingCart size={15} />}
-          </button>
-        )}
+        {/* Quick WhatsApp Quote button */}
+        <button
+          type="button"
+          onClick={handleWhatsAppQuote}
+          aria-label={`Get WhatsApp quote for ${product.name}`}
+          className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-10 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md transition-colors duration-200 touch-manipulation bg-[#25D366] text-white hover:bg-[#128C7E] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+        >
+          <MessageCircle size={15} />
+        </button>
       </Link>
 
       {/* Card Body */}
@@ -150,7 +135,7 @@ const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
             to={`/products/${product.slug}`}
             className="inline-flex items-center justify-center gap-1 px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-secondary text-white hover:bg-primary transition-colors shrink-0 w-full sm:w-auto"
           >
-            <span>{ctaLabel}</span>
+            <span>{ctaLabel === 'Explore' ? 'Get Quote' : ctaLabel}</span>
             <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>

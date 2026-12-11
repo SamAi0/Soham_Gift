@@ -371,6 +371,19 @@ const ProductDetail = () => {
   const [showToast, setShowToast] = useState(false);
 
   const handleAddToCart = async () => {
+    if (quantity > 10) {
+      const productUrl = `${window.location.origin}/products/${product.slug}`;
+      const customTexts = textEntries.map((t) => t.text?.trim()).filter(Boolean).join(', ');
+      const parts = [
+        `Hi Soham Gifting, I'd like a bulk quote for "${product.name}" (Quantity: ${quantity} pcs).`,
+        customTexts ? `Custom text: ${customTexts}` : null,
+        designInstructions?.trim() ? `Instructions: ${designInstructions.trim()}` : null,
+        logoFiles?.length > 0 ? `Logo: Uploaded (${logoFiles.length} file${logoFiles.length > 1 ? 's' : ''} — will share here)` : null,
+        `Product link: ${productUrl}`,
+      ].filter(Boolean);
+      window.open(`https://wa.me/918169975287?text=${encodeURIComponent(parts.join('\n'))}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (bulkPricing.unitPrice <= 0) {
       setToastMessage('Call for Price: Please call +91 81699 75287 to order this product.');
       setShowToast(true);
@@ -721,50 +734,48 @@ const ProductDetail = () => {
                             <span className="text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded-lg">-{bulkPricing.discount}% Bulk Discount</span>
                           )}
                         </div>
-                        {quantity > 1 && bulkPricing.unitPrice > 0 && (
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
                           <div className="flex items-center gap-2">
                             <span className="text-slate-600 text-sm font-medium">
                               Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
                             </span>
-                            {bulkPricing.savings > 0 && (
-                              <span className="text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-md border border-green-200">
-                                Saving <AnimatedPrice value={bulkPricing.savings} />
-                              </span>
-                            )}
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
                           </div>
                         )}
                       </div>
 
-                      {/* Bulk Pricing Tiers Table (1-49, 50-99, 100-499, 500+) */}
+                      {/* Bulk Quantity Tiers (1-49, 50-99, 100-499, 500+) */}
                       {bulkPricing.unitPrice > 0 && (
-                        <div className="mb-6 rounded-2xl border border-slate-200 bg-white overflow-hidden">
-                          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <span className="text-sm font-semibold text-slate-900">Bulk pricing tiers</span>
-                            <span className="text-xs text-slate-500">Live per-piece rate</span>
+                        <div className="mb-6 rounded-2xl border border-stone-200 bg-white overflow-hidden">
+                          <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+                            <span className="text-sm font-semibold text-zinc-900">Bulk quantity tiers</span>
+                            <span className="text-xs text-zinc-500">Select quantity for WhatsApp quote</span>
                           </div>
-                          <div className="grid grid-cols-4 divide-x divide-slate-200 text-center">
+                          <div className="grid grid-cols-4 divide-x divide-stone-200 text-center">
                             {[
-                              { label: '1–49', min: 1, max: 49, disc: 0 },
-                              { label: '50–99', min: 50, max: 99, disc: 0.05 },
-                              { label: '100–499', min: 100, max: 499, disc: 0.10 },
-                              { label: '500+', min: 500, max: Infinity, disc: 0.15 },
+                              { label: '1–49', min: 1, max: 49 },
+                              { label: '50–99', min: 50, max: 99 },
+                              { label: '100–499', min: 100, max: 499 },
+                              { label: '500+', min: 500, max: Infinity },
                             ].map((tier) => {
                               const isActive = quantity >= tier.min && quantity <= tier.max;
-                              const base = parseFloat(product.discount_price) > 0 ? parseFloat(product.discount_price) : parseFloat(product.price);
-                              const tierPrice = Math.round(base * (1 - tier.disc));
                               return (
                                 <button
                                   key={tier.label}
                                   type="button"
                                   onClick={() => setQuantity(tier.min)}
                                   className={`p-3 transition-colors text-center ${
-                                    isActive ? 'bg-primary/10 ring-1 ring-inset ring-primary' : 'hover:bg-slate-50'
+                                    isActive ? 'bg-primary/10 ring-1 ring-inset ring-primary' : 'hover:bg-stone-50'
                                   }`}
                                 >
-                                  <div className={`text-xs font-medium ${isActive ? 'text-primary font-semibold' : 'text-slate-600'}`}>
+                                  <div className={`text-xs font-medium ${isActive ? 'text-primary font-semibold' : 'text-zinc-600'}`}>
                                     {tier.label} pcs
                                   </div>
-                                  <div className="text-sm font-bold text-slate-900 mt-0.5">₹{tierPrice}</div>
+                                  <div className="text-xs font-medium text-zinc-500 mt-0.5">Get quote</div>
                                 </button>
                               );
                             })}
@@ -943,6 +954,18 @@ const ProductDetail = () => {
                             </button>
                           </div>
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -962,6 +985,18 @@ const ProductDetail = () => {
                           <p className="text-xs text-gray-600 font-medium">Delivery</p>
                           <p className="text-sm font-semibold text-slate-900">Ships from Mumbai, 7-10 days after logo approval.</p>
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                       <div className="bg-white p-6 rounded-3xl border border-slate-100 flex items-center gap-4">
                         <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-primary shadow-sm">
@@ -971,6 +1006,18 @@ const ProductDetail = () => {
                           <p className="text-xs text-gray-600 font-bold uppercase tracking-widest">Warranty</p>
                           <p className="text-sm font-bold text-slate-900">12 Months</p>
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -1111,6 +1158,18 @@ const ProductDetail = () => {
                             </motion.div>
                           ))}
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="pt-6 border-t border-slate-200">
@@ -1132,6 +1191,18 @@ const ProductDetail = () => {
                             </div>
                           ))}
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -1151,6 +1222,18 @@ const ProductDetail = () => {
                             </tbody>
                           </table>
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                     )}
                   </motion.div>
@@ -1188,6 +1271,18 @@ const ProductDetail = () => {
                             <StarRating rating={parseFloat(rel.average_rating) || 0} size={14} />
                           )}
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                     </div>
                   </Link>
@@ -1273,6 +1368,18 @@ const ProductDetail = () => {
                             </button>
                           ))}
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
 
                       <div>
@@ -1323,6 +1430,18 @@ const ProductDetail = () => {
                             </button>
                           )}
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
 
                       {reviewError && (
@@ -1366,6 +1485,18 @@ const ProductDetail = () => {
                           <h4 className="font-bold text-slate-900">{review.user_name}</h4>
                           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Verified Purchase</p>
                         </div>
+                        {quantity > 1 && quantity <= 10 && bulkPricing.unitPrice > 0 && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-slate-600 text-sm font-medium">
+                              Estimated total: <span className="text-slate-900 font-bold"><AnimatedPrice value={bulkPricing.total} /></span>
+                            </span>
+                          </div>
+                        )}
+                        {quantity > 10 && (
+                          <div className="text-xs font-medium text-[#128C7E] bg-[#25D366]/10 px-3 py-1.5 rounded-lg inline-block">
+                            Bulk order (10+ pcs) — get custom pricing on WhatsApp
+                          </div>
+                        )}
                       </div>
                       <StarRating rating={review.rating} size={14} />
                     </div>
