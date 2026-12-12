@@ -89,12 +89,37 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
+  async (error) => {
     if (error.response) {
       const status = error.response.status;
-      const url = error.config.url;
+      const originalRequest = error.config;
+      const url = originalRequest?.url || '';
       
       if (status === 401) {
+        if (
+          !originalRequest._retry &&
+          !url.includes('auth/token/refresh/') &&
+          !url.includes('auth/login/') &&
+          !url.includes('auth/logout/')
+        ) {
+          originalRequest._retry = true;
+          try {
+            const refreshRes = await axios.post(
+              `${API_BASE_URL}/auth/token/refresh/`,
+              {},
+              { withCredentials: true }
+            );
+            const newAccess = refreshRes.data?.access;
+            if (newAccess) {
+              localStorage.setItem('access_token', newAccess);
+              originalRequest.headers.Authorization = `Bearer ${newAccess}`;
+              return api(originalRequest);
+            }
+          } catch {
+            // Refresh failed; fall through to clear stale token
+          }
+        }
+        localStorage.removeItem('access_token');
         // Don't warn for initial profile check or login attempts
         if (!url.includes('auth/profile/') && !url.includes('auth/logout/') && !url.includes('auth/login/')) {
           console.warn('Unauthorized request detected. Redirecting to login or clearing session.');
