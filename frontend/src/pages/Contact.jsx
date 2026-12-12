@@ -13,9 +13,10 @@ import {
 } from 'lucide-react';
 import api from '../api';
 
-const OFFICE_ADDRESS = 'Shop C, Jai Ganesh Society, Sector 3, Airoli, Navi Mumbai - 400708';
-const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(OFFICE_ADDRESS)}`;
-const MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(OFFICE_ADDRESS)}&t=&z=16&ie=UTF8&iwloc=A&output=embed`;
+const OFFICE_ADDRESS = 'Shop C, Jai Ganesh Society, opposite railway station, Sector 3, Airoli, Navi Mumbai, Maharashtra 400708';
+const MAPS_QUERY = `Soham Gifting, ${OFFICE_ADDRESS}`;
+const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAPS_QUERY)}`;
+const MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(MAPS_QUERY)}&t=&z=17&ie=UTF8&iwloc=B&output=embed`;
 const WHATSAPP_URL = `https://wa.me/918169975287?text=${encodeURIComponent('Hi Soham Gift, I would like to discuss corporate gifting requirements.')}`;
 
 const FAQS = [
