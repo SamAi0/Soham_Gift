@@ -472,6 +472,7 @@ const Navbar = () => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
+                onMouseLeave={() => setIsMobileSearchOpen(false)}
                 className="md:hidden overflow-hidden border-t border-slate-100 pb-3 pt-2.5"
               >
                 <form onSubmit={handleSearchSubmit} className="relative flex items-center">
