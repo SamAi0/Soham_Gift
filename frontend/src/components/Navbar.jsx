@@ -208,6 +208,7 @@ const Navbar = () => {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 8, scale: 0.97 }}
                       transition={{ duration: 0.16 }}
+                      onMouseLeave={() => setIsSearchOpen(false)}
                       className="absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 z-[100]"
                     >
                       <form onSubmit={handleSearchSubmit} className="relative flex items-center">
