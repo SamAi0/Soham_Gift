@@ -219,7 +219,7 @@ const Navbar = () => {
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search corporate gifts, mugs, diaries..."
                           aria-label="Search gifts"
-                          className="w-full pl-10 pr-20 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:outline-none transition-colors"
+                          className="w-full pl-10 pr-20 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:outline-none transition-colors"
                         />
                         <button
                           type="submit"
@@ -482,7 +482,7 @@ const Navbar = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search corporate gifts, mugs, diaries..."
                     aria-label="Search gifts"
-                    className="w-full pl-10 pr-20 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:outline-none"
+                    className="w-full pl-10 pr-20 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-primary focus:outline-none"
                   />
                   <button
                     type="submit"
