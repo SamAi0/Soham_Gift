@@ -6,7 +6,8 @@ import {
   Edit2, 
   Trash2, 
   XCircle,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Percent
 } from 'lucide-react';
 
 const ProductManagement = () => {
@@ -31,6 +32,14 @@ const ProductManagement = () => {
   });
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+
+  // Bulk Price Update State
+  const [isBulkPriceOpen, setIsBulkPriceOpen] = useState(false);
+  const [bulkCategory, setBulkCategory] = useState('all');
+  const [bulkDirection, setBulkDirection] = useState('increase');
+  const [bulkPercentage, setBulkPercentage] = useState('');
+  const [bulkApplyDiscount, setBulkApplyDiscount] = useState(true);
+  const [bulkUpdating, setBulkUpdating] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -216,13 +225,22 @@ const ProductManagement = () => {
             className="w-full bg-[#161b2a] border border-white/5 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-[#D91656] transition-colors"
           />
         </div>
-        <button 
-          onClick={() => openModal()}
-          className="w-full sm:w-auto bg-[#D91656] hover:bg-[#ff1e66] text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center transition-all duration-300 shadow-lg shadow-[#D91656]/20"
-        >
-          <Plus size={20} className="mr-2" />
-          Add Product
-        </button>
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+          <button
+            onClick={() => setIsBulkPriceOpen(true)}
+            className="flex items-center justify-center gap-2 bg-[#161b2a] border border-white/10 hover:border-[#D91656] text-white px-5 py-3 rounded-xl font-bold transition-all"
+          >
+            <Percent size={18} />
+            <span>Bulk Price (%)</span>
+          </button>
+          <button 
+            onClick={() => openModal()}
+            className="w-full sm:w-auto bg-[#D91656] hover:bg-[#ff1e66] text-white px-6 py-3 rounded-xl font-bold flex items-center justify-center transition-all duration-300 shadow-lg shadow-[#D91656]/20"
+          >
+            <Plus size={20} className="mr-2" />
+            Add Product
+          </button>
+        </div>
       </div>
 
       <div className="bg-[#161b2a] border border-white/5 rounded-2xl overflow-hidden">
@@ -357,7 +375,26 @@ const ProductManagement = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Price (₹)</label>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-sm font-medium text-gray-400">Price (₹)</label>
+                    <div className="flex items-center gap-1">
+                      {[-10, -5, 5, 10].map((pct) => (
+                        <button
+                          key={pct}
+                          type="button"
+                          onClick={() => {
+                            const current = parseFloat(formData.price);
+                            if (!Number.isFinite(current) || current <= 0) return;
+                            const next = Math.max(1, Math.round(current * (1 + pct / 100) * 100) / 100);
+                            setFormData({ ...formData, price: String(next) });
+                          }}
+                          className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-white/5 hover:bg-[#D91656]/20 text-gray-300 border border-white/10"
+                        >
+                          {pct > 0 ? `+${pct}%` : `${pct}%`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <input 
                     type="number" 
                     required
@@ -474,6 +511,167 @@ const ProductManagement = () => {
           </div>
         </div>
       )}
+
+      {/* Bulk Price Update Modal */}
+      {isBulkPriceOpen && (() => {
+        const matchingProducts = bulkCategory === 'all'
+          ? products
+          : products.filter((p) => String(p.category) === String(bulkCategory));
+        const pctNum = parseFloat(bulkPercentage);
+        const signedPct = Number.isFinite(pctNum) && pctNum > 0
+          ? (bulkDirection === 'increase' ? pctNum : -pctNum)
+          : 0;
+
+        const handleBulkSubmit = async (e) => {
+          e.preventDefault();
+          if (!signedPct) {
+            alert('Please enter a valid percentage greater than 0.');
+            return;
+          }
+          setBulkUpdating(true);
+          try {
+            const res = await api.post('products/bulk-update-price/', {
+              category_id: bulkCategory,
+              percentage: signedPct,
+              apply_to_discount: bulkApplyDiscount,
+            });
+            alert(res.data?.message || `Updated ${res.data?.updated_count || matchingProducts.length} product(s).`);
+            setIsBulkPriceOpen(false);
+            setBulkPercentage('');
+            fetchData();
+          } catch (err) {
+            alert(err.response?.data?.detail || 'Failed to update prices.');
+          } finally {
+            setBulkUpdating(false);
+          }
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+            <div className="bg-[#161b2a] border border-white/10 rounded-2xl w-full max-w-2xl p-6 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-bold text-white">Bulk Price Update (%)</h3>
+                <button
+                  type="button"
+                  onClick={() => setIsBulkPriceOpen(false)}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <XCircle size={22} />
+                </button>
+              </div>
+
+              <form onSubmit={handleBulkSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">Category</label>
+                    <select
+                      value={bulkCategory}
+                      onChange={(e) => setBulkCategory(e.target.value)}
+                      className="w-full bg-[#0f131f] border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#D91656] outline-none"
+                    >
+                      <option value="all">All Categories ({products.length})</option>
+                      {categories.map((cat) => {
+                        const count = products.filter((p) => String(p.category) === String(cat.id)).length;
+                        return (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name} ({count})
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-400 mb-2">Action & Percentage (%)</label>
+                    <div className="flex gap-2">
+                      <select
+                        value={bulkDirection}
+                        onChange={(e) => setBulkDirection(e.target.value)}
+                        className="bg-[#0f131f] border border-white/10 rounded-xl px-3 py-3 text-white focus:border-[#D91656] outline-none"
+                      >
+                        <option value="increase">+ Increase</option>
+                        <option value="decrease">- Decrease</option>
+                      </select>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        max="500"
+                        required
+                        placeholder="e.g. 10"
+                        value={bulkPercentage}
+                        onChange={(e) => setBulkPercentage(e.target.value)}
+                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-[#D91656] outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={bulkApplyDiscount}
+                    onChange={(e) => setBulkApplyDiscount(e.target.checked)}
+                    className="rounded border-white/20"
+                  />
+                  Also update discount price proportionally
+                </label>
+
+                <div className="bg-[#0f131f] border border-white/10 rounded-xl p-3">
+                  <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
+                    <span>Products to be updated: <strong className="text-white">{matchingProducts.length}</strong></span>
+                    {signedPct !== 0 && (
+                      <span className={signedPct > 0 ? 'text-emerald-400' : 'text-amber-400'}>
+                        {signedPct > 0 ? `+${signedPct}%` : `${signedPct}%`} preview
+                      </span>
+                    )}
+                  </div>
+                  <div className="max-h-48 overflow-y-auto divide-y divide-white/5 text-sm">
+                    {matchingProducts.length === 0 ? (
+                      <p className="py-4 text-center text-gray-500">No products in this category.</p>
+                    ) : (
+                      matchingProducts.map((p) => {
+                        const oldPrice = parseFloat(p.price) || 0;
+                        const newPrice = signedPct
+                          ? Math.max(1, Math.round(oldPrice * (1 + signedPct / 100) * 100) / 100)
+                          : oldPrice;
+                        return (
+                          <div key={p.id} className="py-2 flex items-center justify-between gap-3">
+                            <span className="text-gray-200 truncate">{p.name}</span>
+                            <span className="shrink-0 font-mono text-xs">
+                              <span className="text-gray-400">₹{oldPrice}</span>
+                              {signedPct !== 0 && (
+                                <span className="text-[#D91656] font-bold ml-2">→ ₹{newPrice}</span>
+                              )}
+                            </span>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsBulkPriceOpen(false)}
+                    className="px-5 py-2.5 rounded-xl border border-white/10 text-gray-300 hover:bg-white/5 text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={bulkUpdating || matchingProducts.length === 0}
+                    className="px-6 py-2.5 rounded-xl bg-[#D91656] text-white font-bold disabled:opacity-50"
+                  >
+                    {bulkUpdating ? 'Updating...' : `Update ${matchingProducts.length} Product(s)`}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

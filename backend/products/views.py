@@ -157,6 +157,66 @@ class ProductViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(products, many=True)
         return Response(serializer.data)
 
+    @action(
+        detail=False,
+        methods=['post'],
+        url_path='bulk-update-price',
+        permission_classes=[permissions.IsAdminUser],
+    )
+    def bulk_update_price(self, request):
+        from decimal import Decimal, ROUND_HALF_UP
+        from django.db import transaction
+
+        raw_percentage = request.data.get('percentage')
+        category_id = request.data.get('category_id')
+        product_id = request.data.get('product_id')
+        apply_to_discount = request.data.get('apply_to_discount', True)
+
+        try:
+            percentage = Decimal(str(raw_percentage))
+        except Exception:
+            return Response(
+                {'detail': 'Invalid percentage value.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if percentage == 0 or percentage <= Decimal('-100') or percentage > Decimal('500'):
+            return Response(
+                {'detail': 'Percentage must be between -99.99% and 500% (and not 0).'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        queryset = Product.objects.all()
+        if product_id:
+            queryset = queryset.filter(id=product_id)
+        elif category_id and str(category_id) != 'all':
+            queryset = queryset.filter(category_id=category_id)
+
+        products = list(queryset)
+        if not products:
+            return Response(
+                {'detail': 'No matching products found.', 'updated_count': 0},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        multiplier = Decimal('1') + (percentage / Decimal('100'))
+        quantize_exp = Decimal('0.01')
+
+        with transaction.atomic():
+            for product in products:
+                new_price = (product.price * multiplier).quantize(quantize_exp, rounding=ROUND_HALF_UP)
+                product.price = max(new_price, Decimal('1.00'))
+                if apply_to_discount and product.discount_price:
+                    new_discount = (product.discount_price * multiplier).quantize(quantize_exp, rounding=ROUND_HALF_UP)
+                    product.discount_price = max(new_discount, Decimal('1.00'))
+            Product.objects.bulk_update(products, ['price', 'discount_price'])
+
+        return Response({
+            'updated_count': len(products),
+            'percentage': float(percentage),
+            'message': f'Updated prices for {len(products)} product(s).',
+        })
+
 class CategoryViewSet(viewsets.ModelViewSet):
     """
     ViewSet for viewing and editing categories.
