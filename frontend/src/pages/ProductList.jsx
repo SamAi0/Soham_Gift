@@ -350,7 +350,7 @@ const ProductList = () => {
             aria-label="All Collections"
             className={`w-full text-left px-4 py-2.5 rounded-xl transition-all duration-300 ease-in-out font-bold text-xs flex items-center justify-between group focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
               selectedCategory === "" 
-              ? 'bg-primary text-white shadow-md shadow-primary/20' 
+              ? 'bg-primary text-white shadow-sm' 
               : 'text-slate-600 hover:bg-slate-50 hover:text-primary'
             }`}
           >
@@ -367,7 +367,7 @@ const ProductList = () => {
               aria-label={`Filter by ${cat.name}`}
               className={`w-full text-left px-4 py-2.5 rounded-xl transition-all duration-300 ease-in-out font-bold text-xs flex justify-between items-center group focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
                 selectedCategory === cat.id.toString() 
-                ? 'bg-primary text-white shadow-md shadow-primary/20' 
+                ? 'bg-primary text-white shadow-sm' 
                 : 'text-slate-600 hover:bg-slate-50 hover:text-primary'
               }`}
             >

@@ -250,7 +250,7 @@ const Checkout = () => {
         <div className="flex flex-col sm:flex-row gap-4">
            <button 
                onClick={() => navigate('/products')}
-               className="btn-primary px-6 py-3 text-base shadow-2xl shadow-primary/30"
+               className="btn-primary px-6 py-3 text-base shadow-sm"
            >
              Continue Gifting
            </button>
@@ -504,7 +504,7 @@ const Checkout = () => {
                  <button 
                    onClick={handleCheckout}
                    disabled={isProcessing || !cart?.items?.length}
-                   className={`btn-primary w-full py-6 text-2xl shadow-2xl shadow-primary/30 group flex items-center justify-center gap-3 ${isProcessing ? 'opacity-50 grayscale' : ''}`}
+                   className={`btn-primary w-full py-4 sm:py-5 text-lg font-semibold shadow-sm group flex items-center justify-center gap-3 ${isProcessing ? 'opacity-50 grayscale' : ''}`}
                  >
                    {isProcessing ? (
                      <>

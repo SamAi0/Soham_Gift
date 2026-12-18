@@ -161,7 +161,7 @@ const BulkOrders = () => {
 
       {/* 1. Hero Section */}
       <section className="bg-[#0E172D] text-white pt-28 pb-16 md:pt-36 md:pb-24 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D71656]/20 rounded-full blur-[120px] pointer-events-none" />
+
         <div className="container-custom relative z-10 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div>
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D71656]/15 border border-[#D71656]/30 text-[#FF4D8D] text-xs font-bold uppercase tracking-widest mb-5">

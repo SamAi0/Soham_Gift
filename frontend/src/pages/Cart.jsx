@@ -289,7 +289,7 @@ const Cart = () => {
               <div className="space-y-4">
                  <Link 
                    to="/checkout" 
-                   className={`btn-primary w-full py-4 sm:py-5 text-lg shadow-2xl shadow-primary/30 group ${(!cart || cart.items.length === 0) ? 'opacity-50 pointer-events-none' : ''}`}
+                   className={`btn-primary w-full py-4 sm:py-5 text-base font-semibold shadow-sm group ${(!cart || cart.items.length === 0) ? 'opacity-50 pointer-events-none' : ''}`}
                  >
                    Proceed to Checkout <ArrowRight size={20} className="group-hover:translate-x-1.5 transition-transform" />
                  </Link>
