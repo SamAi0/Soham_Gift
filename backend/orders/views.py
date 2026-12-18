@@ -93,8 +93,18 @@ class CartItemViewSet(viewsets.ModelViewSet):
     serializer_class = CartItemSerializer
     permission_classes = [permissions.AllowAny]
 
+    def _get_valid_session_id(self):
+        import uuid
+        raw = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
+        if not raw:
+            return None
+        try:
+            return str(uuid.UUID(str(raw)))
+        except (ValueError, TypeError):
+            return None
+
     def get_queryset(self):
-        session_id = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
+        session_id = self._get_valid_session_id()
         if self.request.user.is_authenticated:
             return CartItem.objects.filter(cart__user=self.request.user)
         elif session_id:
@@ -102,7 +112,7 @@ class CartItemViewSet(viewsets.ModelViewSet):
         return CartItem.objects.none()
 
     def perform_create(self, serializer):
-        session_id = self.request.headers.get('X-Cart-Session') or self.request.query_params.get('session_id')
+        session_id = self._get_valid_session_id()
         if self.request.user.is_authenticated:
             cart, _ = Cart.objects.get_or_create(user=self.request.user)
         elif session_id:
