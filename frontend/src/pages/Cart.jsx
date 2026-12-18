@@ -11,6 +11,7 @@ const Cart = () => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
+  const [bulkLimitItem, setBulkLimitItem] = useState(null);
 
   const subtotal = parseFloat(cart?.total_price || 0);
   const freeDeliveryThreshold = 5000;
@@ -150,7 +151,13 @@ const Cart = () => {
                           </button>
                           <span className="font-bold text-slate-900 w-6 text-center text-sm sm:text-base">{item.quantity}</span>
                           <button 
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            onClick={() => {
+                              if (item.quantity >= 10) {
+                                setBulkLimitItem(item);
+                                return;
+                              }
+                              updateQuantity(item.id, item.quantity + 1);
+                            }}
                             aria-label="Increase quantity"
                             className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-500 hover:bg-white hover:text-primary rounded-xl transition-all shadow-sm active:scale-95"
                           >
@@ -158,9 +165,6 @@ const Cart = () => {
                           </button>
                         </div>
                         <div className="text-right ml-auto">
-                           <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-0.5">
-                             Unit: ₹{item.quantity > 0 && item.subtotal ? (parseFloat(item.subtotal) / item.quantity).toFixed(2).replace(/\.00$/, '') : (item.product_details?.discount_price || item.product_details?.price || '0')}
-                           </p>
                            <p className="text-xl sm:text-3xl font-black text-secondary tracking-tighter">₹{item.subtotal || '0'}</p>
                         </div>
                       </div>
@@ -331,6 +335,42 @@ const Cart = () => {
           </div>
         </div>
       </div>
+
+      {/* Bulk Order (>10 units) WhatsApp Popup */}
+      {bulkLimitItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto font-black text-xl">
+              10+
+            </div>
+            <h3 className="text-xl font-black text-slate-900">Need More Than 10 Units?</h3>
+            <p className="text-sm text-slate-600">
+              Online checkout is limited to <strong>10 units</strong> per product. For bulk corporate orders of{' '}
+              <strong>{bulkLimitItem.product_details?.name || 'this item'}</strong>, chat with us directly on WhatsApp for special pricing!
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setBulkLimitItem(null)}
+                className="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50"
+              >
+                Close
+              </button>
+              <a
+                href={`https://wa.me/918169975287?text=${encodeURIComponent(
+                  `Hi Soham Gifting, I want to order more than 10 units of "${bulkLimitItem.product_details?.name || 'Product'}". Please share bulk pricing.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setBulkLimitItem(null)}
+                className="flex-1 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm text-center transition-colors"
+              >
+                Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

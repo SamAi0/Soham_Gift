@@ -56,7 +56,7 @@ const OrderManagement = () => {
           <input 
             type="text" 
             placeholder="Search orders..." 
-            className="w-full bg-[#161b2a] border border-white/5 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-[#D91656] transition-colors"
+            className="w-full bg-[#161b2a] border border-white/5 rounded-xl py-3 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:border-[#D91656] transition-colors"
           />
         </div>
         <div className="flex gap-2 w-full sm:w-auto">

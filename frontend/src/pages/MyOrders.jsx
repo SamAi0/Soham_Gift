@@ -237,7 +237,7 @@ const MyOrders = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by Order ID or product name..."
                 aria-label="Search orders"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#E9ECF2] text-xs sm:text-sm focus:outline-none focus:border-[#D71656]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F8FC] border border-[#E9ECF2] text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm focus:outline-none focus:border-[#D71656]"
               />
             </div>
             <div className="flex flex-wrap gap-2.5">

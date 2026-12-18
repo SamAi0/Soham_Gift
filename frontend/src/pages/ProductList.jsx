@@ -631,7 +631,7 @@ const ProductList = () => {
                       type="text" 
                       placeholder="Search gifts..."
                       aria-label="Search products"
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-100 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-inner transition-all text-sm"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-inner transition-all text-sm"
                       value={searchQuery}
                       onChange={(e) => {
                         setSearchQuery(e.target.value);
@@ -648,52 +648,7 @@ const ProductList = () => {
                       }} />
                     </div>
                     
-                    {/* Search Suggestions Dropdown */}
-                    <AnimatePresence>
-                      {showSuggestions && (searchQuery.length >= 2) && (
-                        <motion.div 
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 10 }}
-                          className="absolute top-full right-0 mt-2 w-full sm:w-72 bg-white rounded-2xl shadow-2xl border border-slate-100 z-[100] overflow-hidden"
-                        >
-                          <div className="p-3 border-b border-slate-50 flex justify-between items-center">
-                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Suggestions</span>
-                             <button onClick={() => setShowSuggestions(false)}><X size={14} className="text-slate-300 hover:text-primary" /></button>
-                          </div>
-                          {isSearching ? (
-                            <div className="p-8 text-center"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div></div>
-                          ) : suggestions.length > 0 ? (
-                            <div className="py-2">
-                              {suggestions.map((item) => (
-                                <Link 
-                                  key={item.id} 
-                                  to={`/products/${item.slug}`}
-                                  className="flex items-center gap-4 px-4 py-3 hover:bg-slate-50 transition-colors group"
-                                  onClick={() => setShowSuggestions(false)}
-                                >
-                                   <div className="w-10 h-10 rounded-lg bg-slate-100 overflow-hidden flex-shrink-0">
-                                      <img src={getImageUrl(item.image)} className="w-full h-full object-cover" alt="" />
-                                   </div>
-                                   <div className="flex-grow">
-                                      <p className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors">{item.name}</p>
-                                      <p className="text-[10px] text-slate-400">{parseFloat(item.price) <= 0 ? "Call for Price" : `₹${item.price}`} • {item.category_name || item.type}</p>
-                                   </div>
-                                </Link>
-                              ))}
-                              <button 
-                                onClick={() => setShowSuggestions(false)}
-                                className="w-full py-3 text-center text-[10px] font-black text-primary hover:bg-primary/5 transition-all uppercase tracking-widest border-t border-slate-50"
-                              >
-                                View All Results
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="p-8 text-center text-xs text-slate-400 font-medium">No matches found for "{searchQuery}"</div>
-                          )}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {/* Search results render directly in the product grid below */}
                   </div>
 
                   <div className="h-6 w-px bg-slate-200 hidden sm:block"></div>

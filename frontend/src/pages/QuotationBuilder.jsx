@@ -147,7 +147,7 @@ const QuotationBuilder = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search products by name or SKU..."
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F7F8FC] border border-[#E9ECF2] text-sm focus:outline-none focus:border-[#D71656]"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F7F8FC] border border-[#E9ECF2] text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#D71656]"
                 />
               </div>
               {searchResults.length > 0 && (

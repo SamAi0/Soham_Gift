@@ -857,39 +857,7 @@ const ProductDetail = () => {
                       </div>
 
                       {/* Bulk Quantity Tiers (1-49, 50-99, 100-499, 500+) */}
-                      {bulkPricing.unitPrice > 0 && (
-                        <div className="mb-6 rounded-2xl border border-stone-200 bg-white overflow-hidden">
-                          <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
-                            <span className="text-sm font-semibold text-zinc-900">Bulk quantity tiers</span>
-                            <span className="text-xs text-zinc-500">Select quantity for WhatsApp quote</span>
-                          </div>
-                          <div className="grid grid-cols-4 divide-x divide-stone-200 text-center">
-                            {[
-                              { label: '1–49', min: 1, max: 49 },
-                              { label: '50–99', min: 50, max: 99 },
-                              { label: '100–499', min: 100, max: 499 },
-                              { label: '500+', min: 500, max: Infinity },
-                            ].map((tier) => {
-                              const isActive = quantity >= tier.min && quantity <= tier.max;
-                              return (
-                                <button
-                                  key={tier.label}
-                                  type="button"
-                                  onClick={() => setQuantity(tier.min)}
-                                  className={`p-3 transition-colors text-center ${
-                                    isActive ? 'bg-primary/10 ring-1 ring-inset ring-primary' : 'hover:bg-stone-50'
-                                  }`}
-                                >
-                                  <div className={`text-xs font-medium ${isActive ? 'text-primary font-semibold' : 'text-zinc-600'}`}>
-                                    {tier.label} pcs
-                                  </div>
-                                  <div className="text-xs font-medium text-zinc-500 mt-0.5">Get quote</div>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
+
 
                       {/* Color Variant Selection */}
                       {product.variants && product.variants.length > 0 && (
@@ -1011,7 +979,7 @@ const ProductDetail = () => {
                               <input
                                 type="number"
                                 value={quantity}
-                                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                                onChange={(e) => setQuantity(Math.min(10, Math.max(1, parseInt(e.target.value) || 1)))}
                                 className="w-20 text-center font-bold text-xl text-slate-900 bg-transparent outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               />
                               <button

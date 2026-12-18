@@ -148,18 +148,34 @@ export const CartProvider = ({ children }) => {
     };
 
     const updateQuantity = async (itemId, quantity) => {
+        const clampedQty = Math.min(10, Math.max(1, quantity));
         setCart((prev) => {
             if (!prev?.items) return prev;
+            const updatedItems = prev.items.map((i) => {
+                if (i.id !== itemId) return i;
+                const unitPrice = i.quantity > 0 && i.subtotal
+                    ? parseFloat(i.subtotal) / i.quantity
+                    : parseFloat(i.product_details?.discount_price || i.product_details?.price || 0);
+                return {
+                    ...i,
+                    quantity: clampedQty,
+                    subtotal: (unitPrice * clampedQty).toFixed(2),
+                };
+            });
+            const newTotal = updatedItems
+                .reduce((sum, i) => sum + (parseFloat(i.subtotal) || 0), 0)
+                .toFixed(2);
             const next = {
                 ...prev,
-                items: prev.items.map((i) => (i.id === itemId ? { ...i, quantity } : i)),
+                items: updatedItems,
+                total_price: newTotal,
             };
             try { localStorage.setItem('soham_cart_cache_v1', JSON.stringify(next)); } catch { /* ignore */ }
             return next;
         });
         try {
             const url = `orders/cart-items/${itemId}/${user ? '' : `?session_id=${sessionId}`}`;
-            await api.patch(url, { quantity });
+            await api.patch(url, { quantity: clampedQty });
             fetchCart();
         } catch (err) {
             if (err?.response?.status === 404) {
