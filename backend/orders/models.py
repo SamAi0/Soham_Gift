@@ -1,4 +1,21 @@
+import os
+from django.core.exceptions import ValidationError
 from django.db import models
+
+ALLOWED_LOGO_EXTENSIONS = {
+    '.png', '.jpg', '.jpeg', '.webp', '.gif',
+    '.svg', '.pdf', '.ai', '.eps', '.heic', '.heif',
+}
+
+
+def validate_logo_file(value):
+    ext = os.path.splitext(value.name or '')[1].lower()
+    if ext not in ALLOWED_LOGO_EXTENSIONS:
+        raise ValidationError(
+            f"Unsupported file format '{ext or 'unknown'}'. Allowed: PNG, JPG, WEBP, GIF, SVG, PDF, AI, EPS, HEIC."
+        )
+    if getattr(value, 'size', 0) > 10 * 1024 * 1024:
+        raise ValidationError("Logo file size must be 10 MB or less.")
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from products.models import Product
@@ -46,7 +63,7 @@ class CartItem(models.Model):
     customization_text = models.CharField(max_length=255, null=True, blank=True)
     customization_image = models.ImageField(upload_to='cart_customizations/', null=True, blank=True)
     customization_data = models.TextField(null=True, blank=True)
-    logo_image = models.ImageField(upload_to='cart_logos/', null=True, blank=True) # Keeping for backward compat
+    logo_image = models.FileField(upload_to='cart_logos/', null=True, blank=True, validators=[validate_logo_file]) # Keeping for backward compat
 
     def __str__(self):
         return f"{self.quantity} x {self.product.name}"
@@ -120,7 +137,7 @@ class OrderItem(models.Model):
     customization_text = models.CharField(max_length=255, null=True, blank=True)
     customization_image = models.ImageField(upload_to='order_customizations/', null=True, blank=True)
     customization_data = models.TextField(null=True, blank=True)
-    logo_image = models.ImageField(upload_to='order_logos/', null=True, blank=True)
+    logo_image = models.FileField(upload_to='order_logos/', null=True, blank=True, validators=[validate_logo_file])
 
     def __str__(self):
         return f"{self.quantity} x {self.product.name} (Order {self.order.id})"

@@ -455,7 +455,9 @@ const ProductDetail = () => {
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
     } catch (err) {
-      const detail = err.response?.data?.detail || (Array.isArray(err.response?.data) ? err.response.data[0] : null) || 'Could not add item to cart.';
+      const data = err.response?.data;
+      const logoErr = Array.isArray(data?.logo_image) ? data.logo_image[0] : data?.logo_image;
+      const detail = logoErr || data?.detail || (Array.isArray(data) ? data[0] : null) || 'Could not add item to cart.';
       setToastMessage(detail);
       setShowToast(true);
       setTimeout(() => setShowToast(false), 4000);
@@ -1509,7 +1511,7 @@ const ProductDetail = () => {
                             )}
                             <input
                               type="file"
-                              accept="image/*"
+                              accept="image/*,.svg,.pdf,.ai,.eps,.heic,.heif"
                               className="hidden"
                               onChange={(e) => setNewReview({ ...newReview, image: e.target.files[0] })}
                             />

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Cart, CartItem, CartItemLogo, Order, OrderItem, OrderItemLogo, Address, SaveForLater
+from .models import Cart, CartItem, CartItemLogo, Order, OrderItem, OrderItemLogo, Address, SaveForLater, validate_logo_file
 from .utils import is_maharashtra_pincode
 from api.serializers import ProductSerializer
 
@@ -35,7 +35,7 @@ class CartItemSerializer(serializers.ModelSerializer):
     product_details = ProductSerializer(source='product', read_only=True)
     subtotal = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     customization_image = serializers.ImageField(required=False, allow_null=True)
-    logo_image = serializers.ImageField(required=False, allow_null=True)
+    logo_image = serializers.FileField(required=False, allow_null=True, validators=[validate_logo_file])
     logos = CartItemLogoSerializer(many=True, read_only=True)
 
     class Meta:
@@ -95,7 +95,7 @@ class OrderItemLogoSerializer(serializers.ModelSerializer):
 class OrderItemSerializer(serializers.ModelSerializer):
     product_details = ProductSerializer(source='product', read_only=True)
     customization_image = serializers.ImageField(required=False, allow_null=True)
-    logo_image = serializers.ImageField(required=False, allow_null=True)
+    logo_image = serializers.FileField(required=False, allow_null=True, validators=[validate_logo_file])
     logos = OrderItemLogoSerializer(many=True, read_only=True)
 
     class Meta:
