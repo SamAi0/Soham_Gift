@@ -135,7 +135,7 @@ def dispatch_templated_email(
         html_body = render_to_string(f"emails/{template_name}.html", merged_context)
 
         brevo_key = os.environ.get("BREVO_API_KEY", "").strip()
-        if brevo_key:
+        if brevo_key and not getattr(settings, "TESTING", False):
             import base64
             import requests
             payload = {

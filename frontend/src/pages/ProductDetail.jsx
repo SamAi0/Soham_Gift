@@ -104,7 +104,7 @@ const ProductDetail = () => {
     observer.observe(el);
     return () => observer.disconnect();
   }, [product?.id]);
-  const [activeImage] = useState(null);
+  const [activeImage, setActiveImage] = useState(null);
   const [, setIsZoomed] = useState(false);
 
   // UX Flow States

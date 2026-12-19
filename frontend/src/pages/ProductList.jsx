@@ -122,11 +122,11 @@ const ProductList = () => {
   const [onSale, setOnSale] = useState(searchParams.get('on_sale') === 'true');
   const [minRating, setMinRating] = useState(searchParams.get('min_rating') || "");
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  
+
   // Search Suggestion States
-  const [suggestions, setSuggestions] = useState([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
+  const [, setSuggestions] = useState([]);
+  const [, setShowSuggestions] = useState(false);
+  const [, setIsSearching] = useState(false);
 
   useEffect(() => {
     const updateURL = () => {

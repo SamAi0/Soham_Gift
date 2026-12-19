@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, ArrowRight } from 'lucide-react';
 import WhatsAppLogo from './WhatsAppLogo';
 import { getImageUrl } from '../api';
-import { useCart } from '../context/CartContext';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=800';
@@ -13,9 +11,6 @@ const FALLBACK_IMAGE =
  * Optimized for 2-column mobile grids (320px+) and 4-column desktop grids.
  */
 const ProductCard = ({ product, ctaLabel = 'Explore' }) => {
-  const { addToCart } = useCart();
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState(false);
 
   const regularPrice = parseFloat(product.price) || 0;
   const discountPrice = product.discount_price ? parseFloat(product.discount_price) : null;
