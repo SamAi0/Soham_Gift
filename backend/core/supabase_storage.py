@@ -95,7 +95,7 @@ def get_public_url(bucket: str, path: str) -> str:
     return client.storage.from_(bucket).get_public_url(path)
 
 
-def get_signed_url(bucket: str, path: str, expires_in: int = 300) -> str:
+def get_signed_url(bucket: str, path: str, expires_in: int = 3600) -> str:
     """Return a short-lived signed URL for an object in a private Supabase bucket."""
     client = get_supabase_client()
     res = client.storage.from_(bucket).create_signed_url(path, expires_in)
@@ -150,7 +150,7 @@ def upload_user_scoped_file(file_obj, bucket: str, prefix: str, user_id: int) ->
     return f"{SB_PREFIX}{bucket}/{obj_path}"
 
 
-def get_owned_signed_url(stored_name: str, requesting_user, owner_user_id: int, expires_in: int = 300) -> str:
+def get_owned_signed_url(stored_name: str, requesting_user, owner_user_id: int, expires_in: int = 3600) -> str:
     """
     Generate a short-lived signed URL only after verifying that requesting_user
     owns the resource (or is staff).
@@ -218,5 +218,5 @@ class SupabaseMediaStorage(Storage):
             bucket, obj_path = parsed
             if bucket == "products":
                 return get_public_url(bucket, obj_path)
-            return get_signed_url(bucket, obj_path, expires_in=300)
+            return get_signed_url(bucket, obj_path, expires_in=3600)
         return self._fallback.url(name)
