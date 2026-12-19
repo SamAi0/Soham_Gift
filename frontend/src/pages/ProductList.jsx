@@ -206,17 +206,19 @@ const ProductList = () => {
         setVisibleCount(items.length);
         setLoadedPage(currentPage);
         setHasMore(nextExists);
-        // Prefetch next page in background
-        const nextParams = { ...params, page: currentPage + 1 };
-        const nextKey = JSON.stringify(nextParams);
-        if (!productsCache.has(nextKey) && items.length >= batchCfg.initialBatch) {
-          fetchProducts(nextParams)
-            .then((nextRes) => {
-              const nextItems = nextRes.data.results || nextRes.data;
-              const nextCount = nextRes.data.count || (nextRes.data.results ? nextRes.data.results.length : nextRes.data.length);
-              productsCache.set(nextKey, { items: nextItems, count: nextCount, ts: Date.now() });
-            })
-            .catch(() => {});
+        // Prefetch next page in background only if a next page exists
+        if (nextExists) {
+          const nextParams = { ...params, page: currentPage + 1 };
+          const nextKey = JSON.stringify(nextParams);
+          if (!productsCache.has(nextKey) && items.length >= batchCfg.initialBatch) {
+            fetchProducts(nextParams)
+              .then((nextRes) => {
+                const nextItems = nextRes.data.results || nextRes.data;
+                const nextCount = nextRes.data.count || (nextRes.data.results ? nextRes.data.results.length : nextRes.data.length);
+                productsCache.set(nextKey, { items: nextItems, count: nextCount, ts: Date.now() });
+              })
+              .catch(() => {});
+          }
         }
       } catch (error) {
         console.error("Error loading products:", error);
