@@ -192,9 +192,35 @@ class SupabaseMediaStorage(Storage):
         if not is_supabase_storage_configured():
             return self._fallback._save(name, content)
 
-        raw_bytes, mime_type, ext = validate_image_file(content)
-        bucket = resolve_bucket_for_name(name)
         prefix = os.path.dirname(name).strip("/")
+        if prefix.startswith(("cart_logos", "order_logos")):
+            ext = os.path.splitext(name)[1].lstrip(".").lower() or "bin"
+            logo_mime_map = {
+                "png": "image/png",
+                "jpg": "image/jpeg",
+                "jpeg": "image/jpeg",
+                "webp": "image/webp",
+                "gif": "image/gif",
+                "svg": "image/svg+xml",
+                "pdf": "application/pdf",
+                "ai": "application/postscript",
+                "eps": "application/postscript",
+                "heic": "image/heic",
+                "heif": "image/heif",
+            }
+            if ext not in logo_mime_map:
+                raise ValidationError(f"Unsupported logo file format '.{ext}'.")
+            content.seek(0)
+            raw_bytes = content.read()
+            content.seek(0)
+            if not raw_bytes:
+                raise ValidationError("Uploaded logo file is empty.")
+            if len(raw_bytes) > MAX_IMAGE_SIZE_BYTES:
+                raise ValidationError("Logo file size must not exceed 10 MB.")
+            mime_type = logo_mime_map[ext]
+        else:
+            raw_bytes, mime_type, ext = validate_image_file(content)
+        bucket = resolve_bucket_for_name(name)
         obj_path = build_storage_path(prefix=prefix, user_id=None, ext=ext)
         upload_to_supabase(bucket=bucket, path=obj_path, raw_bytes=raw_bytes, mime_type=mime_type)
         return f"{SB_PREFIX}{bucket}/{obj_path}"
