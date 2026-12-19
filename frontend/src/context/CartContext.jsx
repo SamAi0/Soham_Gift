@@ -124,6 +124,7 @@ export const CartProvider = ({ children }) => {
             fetchCart();
         } catch (err) {
             console.error("Error adding to cart", err.response?.data || err);
+            throw err;
         }
     };
 

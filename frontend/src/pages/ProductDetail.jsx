@@ -448,12 +448,18 @@ const ProductDetail = () => {
       timestamp: new Date().toISOString()
     };
 
-    addToCart(product.id, quantity, textEntries[0]?.text || '', imageFile, customizationData, logoFiles);
-
-    // Show Premium Toast
-    setToastMessage(`Added ${product.name} to collection`);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    try {
+      await addToCart(product.id, quantity, textEntries[0]?.text || '', imageFile, customizationData, logoFiles);
+      // Show Premium Toast
+      setToastMessage(`Added ${product.name} to collection`);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (err) {
+      const detail = err.response?.data?.detail || (Array.isArray(err.response?.data) ? err.response.data[0] : null) || 'Could not add item to cart.';
+      setToastMessage(detail);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 4000);
+    }
   };
 
   const [toastMessage, setToastMessage] = useState("");
