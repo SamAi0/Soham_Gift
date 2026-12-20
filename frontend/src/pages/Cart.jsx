@@ -137,6 +137,35 @@ const Cart = () => {
                               <span className="text-xs font-bold text-slate-600 italic">"{item.customization_text}"</span>
                            </div>
                         )}
+
+                        {((item.logos && item.logos.length > 0) || item.logo_image) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Uploaded Logo:</span>
+                            {(item.logos && item.logos.length > 0 ? item.logos : [{ id: 'legacy', file: item.logo_image }]).map((logoObj, idx) => {
+                              const fileUrl = getImageUrl(logoObj.file);
+                              const ext = (logoObj.file || '').split('?')[0].split('.').pop()?.toLowerCase() || '';
+                              const isPreviewableImage = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext);
+                              return (
+                                <a
+                                  key={logoObj.id || idx}
+                                  href={fileUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+                                >
+                                  {isPreviewableImage ? (
+                                    <img src={fileUrl} alt={`Logo ${idx + 1}`} className="w-5 h-5 object-contain rounded" />
+                                  ) : (
+                                    <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-black uppercase">
+                                      {ext || 'FILE'}
+                                    </span>
+                                  )}
+                                  <span>Logo {idx + 1}</span>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap justify-between items-end gap-3 mt-5 sm:mt-8">
