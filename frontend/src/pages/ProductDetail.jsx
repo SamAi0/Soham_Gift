@@ -1400,9 +1400,9 @@ const ProductDetail = () => {
                 <span className="text-primary font-black uppercase tracking-[0.3em] text-xs mb-4 inline-block">Customer Voice</span>
                 <h2 className="text-4xl font-bold text-slate-900 tracking-tight">Product <span className="text-primary italic">Reviews</span></h2>
                 <div className="flex items-center gap-4 mt-6">
-                  <div className="text-5xl font-black text-slate-900">{parseFloat(product.average_rating).toFixed(1)}</div>
+                  <div className="text-5xl font-black text-slate-900">{product.review_count > 0 ? parseFloat(product.average_rating).toFixed(1) : '0.0'}</div>
                   <div>
-                    <StarRating rating={parseFloat(product.average_rating)} size={20} />
+                    <StarRating rating={product.review_count > 0 ? parseFloat(product.average_rating) : 0} size={20} />
                     <p className="text-xs text-slate-400 font-bold mt-1">Based on {product.review_count} verified reviews</p>
                   </div>
                 </div>

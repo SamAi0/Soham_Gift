@@ -12,6 +12,11 @@ export const AuthProvider = ({ children }) => {
     // Fetch user profile on mount to check if already logged in via cookie
     useEffect(() => {
         const checkAuth = async () => {
+            if (!localStorage.getItem('access_token')) {
+                setUser(null);
+                setLoading(false);
+                return;
+            }
             try {
                 const response = await api.get('auth/profile/');
                 setUser(response.data);
