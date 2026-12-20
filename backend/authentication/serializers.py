@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import exceptions, serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import PendingSignup
+from .models import PendingSignup, UserProfile
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -48,10 +48,30 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
+
     class Meta:
         model = User
-        fields = ("id", "username", "email", "first_name", "last_name", "is_staff", "is_superuser")
+        fields = ("id", "username", "email", "first_name", "last_name", "phone", "is_staff", "is_superuser")
         read_only_fields = ("id", "email", "is_staff", "is_superuser")
+
+    def to_representation(self, instance):
+        ret = super().to_representation(instance)
+        try:
+            ret["phone"] = instance.profile.phone or ""
+        except UserProfile.DoesNotExist:
+            ret["phone"] = ""
+        return ret
+
+    def update(self, instance, validated_data):
+        phone = validated_data.pop("phone", None)
+        instance = super().update(instance, validated_data)
+        if phone is not None:
+            UserProfile.objects.update_or_create(
+                user=instance,
+                defaults={"phone": phone.strip()},
+            )
+        return instance
 
 
 class RegisterSerializer(serializers.ModelSerializer):
